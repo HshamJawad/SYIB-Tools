@@ -113,3 +113,8 @@
 .rk-brb{font-size:12px}
 .rk-post{margin:14px 0;padding:10px 12px;border:1px dashed #24A8E088;border-radius:12px}
 .rk-clear{justify-content:flex-start;margin-top:14px}
+
+/* Phase 4: additional record books */
+.rk-bk-sum{margin:12px 0}
+.rk-bk-table .rk-rowact{white-space:normal}
+.rk-bk-table .rk-rowact .rk-btn{margin:2px}
