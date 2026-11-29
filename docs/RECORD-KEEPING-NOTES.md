@@ -76,3 +76,11 @@ Answer values are letters/ids (`t`/`f`, `a`–`c`, word ids), not digits, becaus
 **Source ambiguities left un-automated**: (1) years used – the p.32 register counts the purchase year, Activity 6 (p.48) counts one year Dec 2013→Dec 2014, so years used is typed; (2) p.38 column of "Black cotton drill 2,000" cannot be read with certainty from the print (flagged in the UI); (3) the manual does not state VAT treatment on creditor payments – none assumed; (4) "principle" typo (p.39) read as principal; (5) Salary example "Social and Health Insurance" vs blank form "Benefits and Insurance" – all three columns offered; (6) the "Year bought" column asks for the purchase date but the example shows a year – free text.
 
 **Not implemented (Phase 5+)**: Use Records to Improve Your Business (calculations, P&L, balance sheet, tax-payable calculation), reports/PDF, backup/import, cash control.
+
+## Help module — Source and licence (v0.33.0)
+
+A new sidebar entry **المساعدة / Help** (module `help`, `src/modules/help.js`, `styles/help.css`, `.hp-*` selectors, last in the sidebar, outside the IYB group) holds shared information cards. Card 1 is **Source and licence**: ILO as source, CC BY-SA 3.0 IGO with link, the four ILO-based modules (GYB, Marketing, Planning, Record Keeping – 2015) as a table, the adaptation and translation disclaimers (English original + Arabic), the preliminary-translation note, and the no-emblem / SIYB-brand statement. More cards: append an entry to `CARDS` in `help.js` (sub-menu and page are built from it). Help stores nothing.
+
+**De-duplication**: Planning and Record Keeping no longer repeat the full attribution card on every section page; the overview page keeps the full card, section pages show a one-line credit (ILO source, CC BY-SA 3.0 IGO, not endorsed / not an official translation) with a link to Help → Source and licence. GYB (About page) and Marketing (one card) were not repeating and are unchanged.
+
+**Shell changes**: sidebar and top-bar tool titles now follow the interface language (registry titles carry both languages; Marketing/Planning/Record Keeping previously stayed Arabic in English mode); the UI translator skips elements marked `translate="no"` (keeps official English names such as "International Labour Office" intact inside Arabic text).

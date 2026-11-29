@@ -118,3 +118,5 @@
 .rk-bk-sum{margin:12px 0}
 .rk-bk-table .rk-rowact{white-space:normal}
 .rk-bk-table .rk-rowact .rk-btn{margin:2px}
+.rk-linkbtn{border:0;background:none;padding:0;color:#0a6a99;text-decoration:underline;font:inherit;cursor:pointer}
+.rk-linkbtn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}

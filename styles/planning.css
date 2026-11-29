@@ -114,3 +114,5 @@
 .pyp-root .pyp-ro{background:#f3f6f8;color:inherit;resize:none}
 .pyp-root .pyp-riskref{list-style:none;padding:0}
 .pyp-root .pyp-riskref li{margin:0 0 6px}
+.pyp-linkbtn{border:0;background:none;padding:0;color:#0a6a99;text-decoration:underline;font:inherit;cursor:pointer}
+.pyp-linkbtn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}

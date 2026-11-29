@@ -134,7 +134,7 @@
   function translateUiNode(node){
     if(!node||node.nodeType!==Node.TEXT_NODE)return;
     const parent=node.parentElement;
-    if(!parent||parent.closest("script,style,noscript,code,pre,[contenteditable='true']"))return;
+    if(!parent||parent.closest("script,style,noscript,code,pre,[translate='no'],[contenteditable='true']"))return;
     const next=translateUiText(node.nodeValue);
     if(next!==node.nodeValue)node.nodeValue=next;
   }
@@ -180,7 +180,18 @@
 
   const REG = window.SIYBModules;
   const toolOf = (mode) => { const m = REG.byMode(mode); return m ? m.id : null; };
-  const toolTitle = (tool) => { const m = REG.get(tool); return m ? m.title.ar : ""; };
+  const uiLang = () => (language === "en" ? "en" : "ar");
+  const toolTitle = (tool) => { const m = REG.get(tool); return m ? (m.title[uiLang()] || m.title.ar) : ""; };
+  // Sidebar tool titles and the top-bar title follow the interface language (registry titles carry both languages).
+  function syncToolTitles() {
+    REG.list().forEach((m) => {
+      const el = document.querySelector('[data-tool-head="' + m.id + '"] .global-nav-label');
+      if (el && m.title) el.textContent = m.title[uiLang()] || m.title.ar;
+    });
+    const name = $("topbarToolName");
+    if (name && activeMode) name.textContent = toolTitle(toolOf(activeMode));
+  }
+  window.addEventListener("siyb:languagechange", syncToolTitles);
 
   // Builds the sidebar tool blocks from the module registry (one block per registered module, in order).
   function renderSidebarTools() {
@@ -193,7 +204,7 @@
       block.dataset.tool = m.id;
       block.innerHTML =
         '<button type="button" class="sidebar-tool-head" data-tool-head="' + m.id + '" aria-expanded="false">' +
-        '<span class="global-nav-icon">' + m.icon + '</span><span class="global-nav-label">' + m.title.ar + '</span>' +
+        '<span class="global-nav-icon">' + m.icon + '</span><span class="global-nav-label">' + (m.title[uiLang()] || m.title.ar) + '</span>' +
         '<span class="sidebar-tool-chevron" aria-hidden="true"></span></button>' +
         '<div class="sidebar-tool-body" hidden></div>';
       const body = block.querySelector(".sidebar-tool-body");
@@ -329,7 +340,7 @@
     if (!costingScriptPromise) {
       costingScriptPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = assetUrl("src/modules/business-costing.js") + "?v=0.32.0";
+        script.src = assetUrl("src/modules/business-costing.js") + "?v=0.33.0";
         script.onload = resolve;
         script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
         document.body.appendChild(script);
@@ -350,7 +361,7 @@
     if (!trainingScriptPromise) {
       trainingScriptPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = assetUrl("src/modules/training.js") + "?v=0.32.0";
+        script.src = assetUrl("src/modules/training.js") + "?v=0.33.0";
         script.onload = resolve;
         script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
         document.body.appendChild(script);
@@ -367,7 +378,7 @@
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = assetUrl(src) + "?v=0.32.0";
+      script.src = assetUrl(src) + "?v=0.33.0";
       script.async = false; // download in parallel, execute in insertion order
       script.onload = resolve;
       script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
@@ -433,7 +444,7 @@
 
     try {
       const htmlUrl = assetUrl("src/modules/business-costing.html");
-      const response = await fetch(htmlUrl + "?v=0.32.0");
+      const response = await fetch(htmlUrl + "?v=0.33.0");
       if (!response.ok) throw new Error("تعذر تحميل ملف HTML: " + response.status + " — " + htmlUrl);
 
       host.innerHTML = await response.text();

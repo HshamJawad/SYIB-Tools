@@ -76,5 +76,13 @@
     }
   });
 
+  registry.register({
+    id: 'help', order: 99, icon: '?',
+    desc: { ar: 'معلومات مشتركة عن الأداة: المصدر والترخيص، وبطاقات أخرى لاحقاً.', en: 'Shared information about the tool: source and licence, with more cards to come.' },
+    title: { ar: 'المساعدة', en: 'Help' },
+    modes: ['help'],
+    external: { global: 'SIYBHelp', rootSelector: '#helpRoot', bodyClass: 'mode-help', badge: '?', defaultSection: 'sources', scripts: ['src/modules/help.js'] }
+  });
+
   window.SIYBModules = registry;
 })();
