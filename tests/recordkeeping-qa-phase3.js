@@ -88,7 +88,7 @@ const MF_EXP = [[8600, 257000, 1400], [18600, 257000, 490], [174600, 257000, -13
   rec('Engine', 'Number/date parsing: thousands, Arabic-Indic digits, bad input and impossible dates rejected', JSON.stringify(pm) === JSON.stringify([1560.5, 294.5, null, null, null, 0, null, '10/11', '31/12/2026', null, null, null]), JSON.stringify(pm));
 
   // ---------- Basic Record Book UI ----------
-  rec('BRB', 'Forms page: three interactive tabs; ten forms still listed by name', (await pg.$$('[data-fm-act="tab"]')).length === 3 && (await pg.$$('#rkRoot .rk-forms li')).length === 10);
+  rec('BRB', 'Forms page: ten interactive tabs; ten forms still listed by name', (await pg.$$('[data-fm-act="tab"]')).length === 10 && (await pg.$$('#rkRoot .rk-forms li')).length === 10);
   const hdr = ad(await pg.evaluate(() => [...document.querySelectorAll('.rk-brb thead th')].map((t) => t.innerText.trim()).join('|')));
   rec('BRB', 'Column order follows p.15: Date, Details, Voucher No., Cash, Bank, Sales, Material, Labour, Overhead (VAT hidden until registered)', /^.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*\|.*$/.test(hdr) && !/ضريبة القيمة|VAT/.test(await pg.evaluate(() => document.querySelector('.rk-brb thead').innerText)));
   await pg.fill('#rk-fm-oc', '380'); await pg.dispatchEvent('#rk-fm-oc', 'change'); await pg.waitForFunction(() => document.querySelector('.rk-bf'));
@@ -235,7 +235,7 @@ const MF_EXP = [[8600, 257000, 1400], [18600, 257000, 490], [174600, 257000, -13
   // ---------- Packaging ----------
   const sw = fs.readFileSync('service-worker.js', 'utf8'); const reg = fs.readFileSync('src/modules/registry.js', 'utf8');
   rec('Packaging', 'recordkeeping-forms.js is in APP_SHELL and in the registry scripts (before the module script)', sw.includes('./src/modules/recordkeeping-forms.js') && reg.includes('recordkeeping-forms.js') && reg.indexOf('recordkeeping-forms.js') < reg.indexOf("recordkeeping.js']") && fs.existsSync('src/modules/recordkeeping-forms.js'));
-  rec('Packaging', 'Version 0.31.0 consistent in service worker, app.js and index.html', /v0\.31\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.31.0') && fs.readFileSync('index.html', 'utf8').includes('0.31.0') && !/0\.30\.0/.test(sw));
+  rec('Packaging', 'Version 0.32.0 consistent in service worker, app.js and index.html', /v0\.32\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.32.0') && fs.readFileSync('index.html', 'utf8').includes('0.32.0') && !/0\.30\.0/.test(sw));
   const css = await pg.evaluate(async () => { const t = await (await fetch('styles/recordkeeping.css')).text(); return t.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean).flatMap((x) => x.split(',').map((y) => y.trim())).filter((x) => !/^(@media.*|\.rk-.*)$/.test(x)); });
   rec('Packaging', 'Every selector in recordkeeping.css is rk- prefixed', css.length === 0, css.slice(0, 3).join());
   rec('Packaging', 'No JavaScript errors during the whole run', errs.length === 0, errs.slice(0, 3).join('|'));

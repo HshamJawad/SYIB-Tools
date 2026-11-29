@@ -50,17 +50,17 @@
     withdraw: { t: B('سحب من المصرف إلى صندوق النقد', 'Withdrawal from the bank into the cash box'), pg: '27–28', f: ['amount'], amt: B('المبلغ المسحوب', 'Amount withdrawn'),
       eff: B('«النقد الوارد» و«المصرف الصادر» فقط. ليس بيعاً ولا يُكتب في «المبيعات».', '“Cash in” and “Bank out” only. It is not a sale and is not written in “Sales”.') },
     loanin: { t: B('استلام قرض', 'Loan received'), pg: '39', f: ['where', 'amount'], amt: B('مبلغ القرض', 'Loan amount'),
-      eff: B('«النقد الوارد» أو «المصرف الوارد» فقط بحسب مكان وضع المال. القرض ليس مبيعات. ويُسجَّل أيضاً في سجل القروض (مرحلة لاحقة).', '“Cash in” or “Bank in” only, depending on where you put the money. A loan is not sales. It is also recorded in the Loan Record (later phase).') },
+      eff: B('«النقد الوارد» أو «المصرف الوارد» فقط بحسب مكان وضع المال. القرض ليس مبيعات. ويُسجَّل أيضاً في سجل القروض.', '“Cash in” or “Bank in” only, depending on where you put the money. A loan is not sales. It is also recorded in the Loan Record.') },
     loanpay: { t: B('سداد دفعة قرض', 'Loan payment'), pg: '39', f: ['where', 'amount', 'interest'], amt: B('المبلغ المدفوع', 'Amount paid'),
       eff: B('«النقد الصادر» أو «المصرف الصادر» بالمبلغ كاملاً، وجزء الفائدة فقط في «النفقات العامة».', '“Cash out” or “Bank out” for the full amount; only the interest part goes in “Overhead Expenses”.') },
     asset: { t: B('شراء أصل (آلة أو معدات)', 'Purchase of an asset (machine / equipment)'), pg: '30–33', f: ['where', 'amount', 'vat'], amt: B('المبلغ المدفوع', 'Amount paid'),
-      eff: B('«النقد الصادر» أو «المصرف الصادر» وضريبة القيمة المضافة «وارد» فقط؛ لا يُكتب في أعمدة التكاليف. ويُسجَّل في سجل الأصول (مرحلة لاحقة).', '“Cash out” or “Bank out” and “VAT in” only; nothing in the cost columns. It is also recorded in the Asset Register (later phase).') },
+      eff: B('«النقد الصادر» أو «المصرف الصادر» وضريبة القيمة المضافة «وارد» فقط؛ لا يُكتب في أعمدة التكاليف. ويُسجَّل في سجل الأصول.', '“Cash out” or “Bank out” and “VAT in” only; nothing in the cost columns. It is also recorded in the Asset Register.') },
     stockbuy: { t: B('شراء مخزون لعدة أشهر', 'Purchase of stock for several months'), pg: '36–37', f: ['where', 'amount', 'vat'], amt: B('المبلغ المدفوع', 'Amount paid'),
-      eff: B('«النقد الصادر» أو «المصرف الصادر» وضريبة القيمة المضافة «وارد» فقط؛ لا تُكتب تكاليف المواد إلا عند الاستخدام. ويُسجَّل في سجل المخزون (مرحلة لاحقة).', '“Cash out” or “Bank out” and “VAT in” only; Material Costs are recorded only when the stock is used. It is also recorded in the Inventory Record (later phase).') },
+      eff: B('«النقد الصادر» أو «المصرف الصادر» وضريبة القيمة المضافة «وارد» فقط؛ لا تُكتب تكاليف المواد إلا عند الاستخدام. ويُسجَّل في سجل المخزون.', '“Cash out” or “Bank out” and “VAT in” only; Material Costs are recorded only when the stock is used. It is also recorded in the Inventory Record.') },
     stockused: { t: B('مواد مخزون مستخدمة في الشهر', 'Stock used during the month'), pg: '36–37', f: ['amount'], amt: B('قيمة المواد المستخدمة', 'Value of material used'),
       eff: B('«تكاليف المواد» فقط، دون حركة نقد أو مصرف.', '“Material Costs” only, with no cash or bank movement.') },
     tax: { t: B('تقديم/دفع ضريبة', 'Tax submitted / paid'), pg: '41', f: ['where', 'amount'], amt: B('المبلغ المدفوع', 'Amount paid'),
-      eff: B('«النقد الصادر» أو «المصرف الصادر» فقط. ويُسجَّل أيضاً في سجل الضرائب المستحقة (مرحلة لاحقة).', '“Cash out” or “Bank out” only. It is also recorded in the Tax Payable Record (later phase).') },
+      eff: B('«النقد الصادر» أو «المصرف الصادر» فقط. ويُسجَّل أيضاً في سجل الضرائب المستحقة.', '“Cash out” or “Bank out” only. It is also recorded in the Tax Payable Record.') },
     depreciation: { t: B('إهلاك (آخر قيد في السنة)', 'Depreciation (last entry of the year)'), pg: '33–34', f: ['amount'], amt: B('الإهلاك السنوي', 'Yearly depreciation'),
       eff: B('«النفقات العامة» فقط، دون حركة نقد أو مصرف.', '“Overhead Expenses” only, with no cash or bank movement.') }
   };
@@ -262,9 +262,10 @@
   /* ---------- container ---------- */
   const TABS = [['brb', B('السجل الأساسي', 'Basic Record Book')], ['dcsr', B('سجل المبيعات النقدية اليومية', 'Daily Cash Sales Record')], ['car', B('سجل حسابات العملاء', 'Customers’ Accounts Record')]];
   function render() {
-    const nav = `<nav class="rk-subnav" aria-label="${esc(X('النماذج التفاعلية', 'Interactive forms'))}">${TABS.map((t) => `<button type="button" class="rk-sub${ui.tab === t[0] ? ' active' : ''}" data-fm-act="tab" data-id="${t[0]}"${ui.tab === t[0] ? ' aria-current="true"' : ''}>${esc(T(t[1]))}</button>`).join('')}</nav>`;
-    const view = ui.tab === 'dcsr' ? renderDcsr() : ui.tab === 'car' ? renderCar() : renderBrb();
-    return `<section class="rk-panel rk-forms-live" id="rk-forms-live" aria-labelledby="rk-forms-h"><h3 id="rk-forms-h">${X('النماذج التفاعلية الأساسية (المرحلة 3)', 'Core interactive forms (Phase 3)')}</h3><p class="rk-small">${X('بياناتك تُحفظ على هذا الجهاز فقط داخل مفتاح هذه الوحدة. النماذج السبعة الأخرى تأتي في المرحلة 4.', 'Your data is kept on this device only, under this module’s own key. The other seven forms arrive in phase 4.')}</p>${nav}<div id="rk-fm-view">${view}</div></section>`;
+    const ALL = TABS.concat(window.SIYBRKBooks ? window.SIYBRKBooks.TABS : []);
+    const nav = `<nav class="rk-subnav" aria-label="${esc(X('النماذج التفاعلية', 'Interactive forms'))}">${ALL.map((t) => `<button type="button" class="rk-sub${ui.tab === t[0] ? ' active' : ''}" data-fm-act="tab" data-id="${t[0]}"${ui.tab === t[0] ? ' aria-current="true"' : ''}>${esc(T(t[1]))}</button>`).join('')}</nav>`;
+    const BK = window.SIYBRKBooks; const view = BK && BK.has(ui.tab) ? BK.render(ui.tab) : ui.tab === 'dcsr' ? renderDcsr() : ui.tab === 'car' ? renderCar() : renderBrb();
+    return `<section class="rk-panel rk-forms-live" id="rk-forms-live" aria-labelledby="rk-forms-h"><h3 id="rk-forms-h">${X('النماذج التفاعلية (المرحلتان 3 و4)', 'Interactive forms (Phases 3 and 4)')}</h3><p class="rk-small">${X('بياناتك تُحفظ على هذا الجهاز فقط داخل مفتاح هذه الوحدة. النماذج العشرة كلها متاحة هنا: السجل الأساسي وسجل المبيعات النقدية اليومية وسجل حسابات العملاء، ثم سجلات الأصول والأجور والمخزون والتكاليف التفصيلي والقروض والدائنين والضرائب المستحقة.', 'Your data is kept on this device only, under this module’s own key. All ten forms are here: the Basic Record Book, Daily Cash Sales Record and Customers’ Accounts Record, then the Asset, Salary, Inventory, Detailed Cost, Loan, Creditors’ and Tax Payable records.')}</p>${nav}<div id="rk-fm-view">${view}</div></section>`;
   }
 
   /* ---------- events ---------- */
@@ -357,5 +358,5 @@
       }
     });
   }
-  window.SIYBRKForms = { render, bind, compute, cols, validateRow, parseMoney, parseDate, fmt, TYPES, brb, addRow, dcsr, car, ui };
+  window.SIYBRKForms = { render, bind, compute, cols, validateRow, parseMoney, parseDate, fmt, TYPES, brb, addRow, dcsr, car, ui, h: { get, num, isObj, c100, esc, X, T, B, nextSeq, MSG, norm } };
 })();

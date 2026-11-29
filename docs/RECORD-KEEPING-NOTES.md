@@ -57,4 +57,22 @@ Answer values are letters/ids (`t`/`f`, `a`–`c`, word ids), not digits, becaus
 
 **Storage (schema 1, header unchanged)**: `forms.brb` {unit, vat, openCash, openBank, seq, rows{r<n>}}, `forms.dcsr` {seq, days{d<n>{date, items{i<n>}, posted}}}, `forms.car` {seq, customers{c<n>{name,address,tel,limit,entries{e<n>}}}}. Keys appear only when the learner acts; Phase 1/2 data is untouched.
 
-**Not implemented (Phase 4+)**: the seven additional record books, receipts as attachments (not required for the first release), cash control comparison (FR-11), reports/PDF, backup/import.
+**Not implemented (Phase 5+)**: receipts as attachments (not required for the first release), cash control comparison (FR-11), reports/PDF, backup/import.
+
+## Phase 4 — Additional record books (v0.32.0)
+
+**Implemented** (seven more tabs on the Forms page, 10 of the manual's 10 forms now interactive): Asset Register (pp.31–34), Salary Register (pp.34–36), Inventory Record (pp.36–37), Detailed Cost Record (pp.37–38), Loan Record (p.39), Creditors' Record (pp.39–40), Tax Payable Record (pp.40–41). File `src/modules/recordkeeping-books.js` (schema-driven specs + engines + UI, global `SIYBRKBooks`); `recordkeeping-forms.js` exports helpers (`SIYBRKForms.h`) and renders the extra tabs; wired in `recordkeeping.js`, registry, service worker (APP_SHELL, v0.32.0), `.rk-*` CSS.
+
+**Fields (from the English forms)**: Asset – name, serial, year bought, cost (VAT excluded), years to be used, years used (learner input) → depreciation per year, accumulated, remaining, totals; "date (as at)" setting. Salary – name, group, wages, benefits, insurance (or total only) → total; groups by business type (multi: Direct/Indirect/Non-production; single: Production/Non-production; trade: Non-production). Inventory – date, details, voucher, In, Out, balance + balance brought forward. Detailed Cost – date, details, voucher, Direct Material ×3, Direct Labour ×3, Indirect Manufacturing, Overhead (product names editable). Loan / Creditors / Tax Payable – date, details, voucher, increase, amount paid, balance (loan: optional interest typed on payments).
+
+**Only manual-stated calculations**: depreciation per year = cost ÷ years; accumulated = per year × years used; remaining = cost − accumulated (p.32); salary total = wages + benefits + insurance, production labour = direct + indirect (pp.34–36); running balances; column totals. No depreciation-by-date, interest, tax-rate, stock-valuation or cost-allocation formula; no currency.
+
+**Verified against the manual**: Reliable Tailors Asset Register rows and totals (9,200 / 2,100 / 4,900 / 4,300), Activity 6 (125 / 125 / 375), Salary Register (660 / 810 / 730 = 2,200; labour 1,470), Inventory (1,400 → 8,900 → 6,400), Detailed Cost wages row (480 / 180 / 810 / 730), Loan (12,000 → 11,000), Creditors (1,200 → 400), Tax Payable (540 → 1,960 → 1,420).
+
+**Optional posts to the Basic Record Book** (each creates a separate BRB row tagged `src: "bk:<book>:<id>"`; guarded so one record can be sent once, re-allowed if the BRB row is deleted): asset → asset row (cost + typed VAT); payday → wages row (total, labour = production total; one per month label); inventory In → stock purchase (In + typed VAT), Out → stock used; loan → loan received / payment (principal + typed interest, interest in Overhead); creditor payment → purchase, Material Costs; tax paid → tax row. Credit purchases and tax payable are not cash and are not posted. Customer payments are still not auto-posted (Phase 3 decision).
+
+**Storage (schema 1, header unchanged)**: `books.<id>` = `{ seq, s: {settings}, rows: { r<n>: {…} } }`; salary also `posts.p<n> {label, brb}`. Keys appear only on learner action; corrupted values are ignored defensively.
+
+**Source ambiguities left un-automated**: (1) years used – the p.32 register counts the purchase year, Activity 6 (p.48) counts one year Dec 2013→Dec 2014, so years used is typed; (2) p.38 column of "Black cotton drill 2,000" cannot be read with certainty from the print (flagged in the UI); (3) the manual does not state VAT treatment on creditor payments – none assumed; (4) "principle" typo (p.39) read as principal; (5) Salary example "Social and Health Insurance" vs blank form "Benefits and Insurance" – all three columns offered; (6) the "Year bought" column asks for the purchase date but the example shows a year – free text.
+
+**Not implemented (Phase 5+)**: Use Records to Improve Your Business (calculations, P&L, balance sheet, tax-payable calculation), reports/PDF, backup/import, cash control.
