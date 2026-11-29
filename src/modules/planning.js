@@ -20,6 +20,7 @@
   const pill = (s) => (s.live ? L.progBar(s.id, '') : `<span class="pyp-status">${esc(later(s))}</span>`);
   const appTag = () => `<span class="pyp-apptag">${X('إرشاد التطبيق', 'Application guidance')}</span>`;
 
+  const creditLine = () => `<p class="pyp-small pyp-credit-line" role="note">${X('المصدر: منظمة العمل الدولية (ILO)، رخصة CC BY-SA 3.0 IGO. هذا تكييف لا يحظى بتأييد المنظمة، وترجمته غير رسمية. ', 'Source: International Labour Office (ILO), CC BY-SA 3.0 IGO. This adaptation is not endorsed by the ILO and its translation is not official. ')}<button type="button" class="pyp-linkbtn" data-welcome-tool="help">${X('التفاصيل في المساعدة ← المصدر والترخيص', 'Details in Help → Source and licence')}</button></p>`;
   const credit = () => `<section class="pyp-panel pyp-credit" aria-labelledby="pypCreditH"><h3 id="pypCreditH">${X('المصدر والترخيص', 'Source and licence')}</h3>
     <p>${X('المصدر: منظمة العمل الدولية (ILO)، «حسّن مشروعك (IYB): التخطيط لمشروعك»، 2015، ويُوزَّع بموجب رخصة CC BY-SA 3.0 IGO. تُنسب الأفكار والمنهجية إلى المنظمة، وتسري رخصة المشاركة بالمثل على أي تكييف للمحتوى المرخّص.', 'Source: International Labour Office (ILO), “Improve Your Business (IYB): Planning for Your Business”, 2015, distributed under the CC BY-SA 3.0 IGO licence. The ideas and methodology are credited to the ILO; the ShareAlike requirement applies to any adaptation of the licensed content.')}</p>
     <p>${X('هذا تكييف لعمل أصلي أصدره مكتب العمل الدولي (ILO). المسؤولية عن الآراء الواردة في هذا التكييف تقع على عاتق مؤلفيه وحدهم، ولا يحظى بتأييد منظمة العمل الدولية.', 'This is an adaptation of an original work by the International Labour Office (ILO). Responsibility for the views and opinions expressed in the adaptation rests solely with the author or authors of the adaptation and are not endorsed by the ILO.')}</p>
@@ -68,7 +69,7 @@
     const i = NAV.findIndex((x) => x.id === id); const p = NAV[i - 1], n = NAV[i + 1];
     let body;
     if (s.live) {
-      return L.renderPart(s.id) + credit() + pager(p, n, ar);
+      return L.renderPart(s.id) + creditLine() + pager(p, n, ar);
     }
     if (s.id === 'data') {
       body = `<p>${X('النسخ الاحتياطي والاستيراد ومسح البيانات وتقرير PDF ستتوفر في المرحلة 7.', 'Backup, import, erase and the PDF report will be available in phase 7.')}</p>
@@ -81,7 +82,7 @@
     }
     return `<div class="pyp-actions"><button type="button" class="pyp-btn" data-act="go" data-id="home">${ar ? '→' : '←'} ${X('العودة إلى اللوحة', 'Back to overview')}</button></div>
       <section class="pyp-panel"><div class="pyp-panel-head">${s.no && s.id !== 'data' ? `<span class="pyp-card-no">${s.id === 'end' ? '✔' : s.no}</span>` : ''}<h2>${esc((s.id !== 'end' && s.id !== 'data' ? X('الجزء ', 'Part ') + s.no + (ar ? ': ' : ': ') : '') + T(s.title))}</h2>${s.id === 'data' ? '' : (s.id === 'end' ? '' : '')}${pill(s)}</div>${body}</section>
-      ${s.id === 'data' ? '' : credit()}
+      ${s.id === 'data' ? '' : creditLine()}
       <div class="pyp-pager">${p ? `<button type="button" class="pyp-btn" data-act="go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="pyp-btn primary" data-act="go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
   }
 

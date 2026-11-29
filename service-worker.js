@@ -1,4 +1,4 @@
-const CACHE_NAME = "siyb-workshop-shell-v0.32.0";
+const CACHE_NAME = "siyb-workshop-shell-v0.33.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./styles/marketing.css",
   "./styles/planning.css",
   "./styles/recordkeeping.css",
+  "./styles/help.css",
   "./src/locales/translations.js",
   "./src/app.js",
   "./src/modules/business-costing.html",
@@ -59,6 +60,7 @@ const APP_SHELL = [
   "./src/modules/recordkeeping-forms.js",
   "./src/modules/recordkeeping-books.js",
   "./src/modules/recordkeeping.js",
+  "./src/modules/help.js",
   "./src/modules/arabic-pdf.js",
   "./src/modules/report-pdf.js",
   "./font/Cairo-Regular.ttf",
@@ -87,7 +89,7 @@ self.addEventListener("activate", (event) => {
   );
   self.clients.claim();
   self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-    clients.forEach((client) => client.postMessage({ type: "SIYB_APP_UPDATED", version: "0.32.0" }));
+    clients.forEach((client) => client.postMessage({ type: "SIYB_APP_UPDATED", version: "0.33.0" }));
   });
 });
 
@@ -127,7 +129,7 @@ self.addEventListener("fetch", (event) => {
   })());
 });
 
-// Release note: v0.32.0 update flow is ready for the Pages deployment.
+// Release note: v0.33.0 update flow is ready for the Pages deployment.
 // The update is activated only after an explicit user action in the app banner.
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SIYB_SKIP_WAITING") self.skipWaiting();

@@ -26,6 +26,7 @@
     ['سجل التكاليف التفصيلي', 'Detailed Cost Record'], ['سجل القروض', 'Loan Record'], ['سجل الدائنين', 'Creditors’ Record'], ['سجل الضرائب المستحقة', 'Tax Payable Record']
   ];
 
+  const creditLine = () => `<p class="rk-small rk-credit-line" role="note">${X('المصدر: منظمة العمل الدولية (ILO)، رخصة CC BY-SA 3.0 IGO. هذا تكييف لا يحظى بتأييد المنظمة، وترجمته غير رسمية. ', 'Source: International Labour Office (ILO), CC BY-SA 3.0 IGO. This adaptation is not endorsed by the ILO and its translation is not official. ')}<button type="button" class="rk-linkbtn" data-welcome-tool="help">${X('التفاصيل في المساعدة ← المصدر والترخيص', 'Details in Help → Source and licence')}</button></p>`;
   const credit = () => `<section class="rk-panel rk-credit" aria-labelledby="rkCreditH"><h3 id="rkCreditH">${X('المصدر والترخيص', 'Source and licence')}</h3>
     <p>${X('المصدر: منظمة العمل الدولية (ILO)، «حسّن مشروعك (IYB): مسك السجلات»، 2015، ويُوزَّع بموجب رخصة CC BY-SA 3.0 IGO. تُنسب الأفكار والمنهجية إلى المنظمة، وتسري رخصة المشاركة بالمثل على أي تكييف للمحتوى المرخّص.', 'Source: International Labour Office (ILO), “Improve Your Business (IYB): Record Keeping”, 2015, distributed under the CC BY-SA 3.0 IGO licence. The ideas and methodology are credited to the ILO; the ShareAlike requirement applies to any adaptation of the licensed content.')}</p>
     <p>${X('هذا تكييف لعمل أصلي أصدره مكتب العمل الدولي (ILO). المسؤولية عن الآراء الواردة في هذا التكييف تقع على عاتق مؤلفيه وحدهم، ولا يحظى بتأييد منظمة العمل الدولية.', 'This is an adaptation of an original work by the International Labour Office (ILO). Responsibility for the views and opinions expressed in the adaptation rests solely with the author or authors of the adaptation and are not endorsed by the ILO.')}</p>
@@ -89,7 +90,7 @@
     }
     return `<div class="rk-actions"><button type="button" class="rk-btn" data-act="go" data-id="home">${ar ? '→' : '←'} ${X('العودة إلى اللوحة', 'Back to overview')}</button></div>
       <section class="rk-panel"><div class="rk-panel-head">${s.no ? `<span class="rk-card-no">${s.no}</span>` : ''}<h2>${esc((s.no ? X('الجزء ', 'Part ') + s.no + ': ' : '') + T(s.title))}</h2>${s.id === 'data' ? '' : pill(s)}</div>${rp ? prelim() : ''}${body}</section>
-      ${s.id === 'data' ? '' : credit()}${pager(p, n, ar)}`;
+      ${s.id === 'data' ? '' : creditLine()}${pager(p, n, ar)}`;
   }
 
   function render(keepScroll) {
