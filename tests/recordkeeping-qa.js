@@ -32,8 +32,8 @@ async function openRk(pg) {
   await openRk(pg);
   const st = await pg.evaluate(() => ({ cls: document.body.classList.contains('mode-recordkeeping'), others: ['gyb', 'stock', 'marketing', 'planning'].some((m) => document.body.classList.contains('mode-' + m)), nav: document.querySelectorAll('[data-nav-group="recordkeeping"] .global-nav-item').length, cards: document.querySelectorAll('#rkRoot .rk-card').length, badge: document.querySelector('#workspaceBadgeNumber').textContent, dir: document.documentElement.dir, h: document.querySelector('#rkRoot h2').textContent }));
   rec('Open', 'Opens with body class, no other mode class, no errors', st.cls && !st.others && errs.length === 0, errs.join('|'));
-  rec('Open', 'Sub-menu: overview + 7 sections (intro, I, II, III, end, forms, data)', st.nav === 8, String(st.nav));
-  rec('Open', 'Overview shows 6 cards (data page has no card)', st.cards === 6, String(st.cards));
+  rec('Open', 'Sub-menu: overview + 8 sections (intro, I, II, III, analysis, end, forms, data)', st.nav === 9, String(st.nav));
+  rec('Open', 'Overview shows 7 cards (data page has no card)', st.cards === 7, String(st.cards));
   rec('Open', 'Badge RK; Arabic default is RTL', st.badge === 'RK' && st.dir === 'rtl');
   const txt = ad(await pg.evaluate(() => document.querySelector('#rkRoot').innerText));
   rec('Content', 'Preliminary-translation notice and ILO attribution/disclaimers present (Arabic)', /ترجمة أولية/.test(txt) && /CC BY-SA 3\.0 IGO/.test(txt) && /لم يُعدّها مكتب العمل الدولي/.test(txt) && /تأييد/.test(txt));

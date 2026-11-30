@@ -84,3 +84,22 @@ A new sidebar entry **المساعدة / Help** (module `help`, `src/modules/hel
 **De-duplication**: Planning and Record Keeping no longer repeat the full attribution card on every section page; the overview page keeps the full card, section pages show a one-line credit (ILO source, CC BY-SA 3.0 IGO, not endorsed / not an official translation) with a link to Help → Source and licence. GYB (About page) and Marketing (one card) were not repeating and are unchanged.
 
 **Shell changes**: sidebar and top-bar tool titles now follow the interface language (registry titles carry both languages; Marketing/Planning/Record Keeping previously stayed Arabic in English mode); the UI translator skips elements marked `translate="no"` (keeps official English names such as "International Labour Office" intact inside Arabic text).
+
+## Phase 5 — Use Records to Improve Your Business (v0.34.0)
+
+**Implemented**: new section «حسابات وقوائم من سجلاتك / Calculations and statements from your records» after Part III (`src/modules/recordkeeping-analysis.js`, global `SIYBRKAnalysis`; tabs: Manage your cash, Manage your debtors, Profit and Loss Statement, Tax Payable, Balance Sheet). Every figure shows its source and how it is calculated. Nothing is stored except the learner's own inputs under `analysis.*` (cash counted/date/note; P&L period, month filter, typed totals; tax rate; Balance Sheet date and the step 6/7 alternatives). The Part III educational content page is unchanged.
+
+**Formulas used (all stated in the manual)**: Gross Profit = Sales − Material Costs − Labour Costs; Net Profit = Gross Profit − Overhead Expenses (pp.52–54); Income tax payable = Net Profit × tax rate (p.55) and Net Income = Net Profit − tax (p.55, summary p.59); VAT payable = final balance of the VAT column (p.55); Balance Sheet steps 1–10 with Net worth = Total assets − Total liabilities (pp.57–58); cash check = counted cash vs the last Cash balance (pp.49–50); debtors = Customers' Accounts Record balances vs credit limits (p.51).
+
+**Verified against the manual**: 540 vs 320 (less by 220); 7,000 − 4,000 − 1,500 = 1,500 − 500 = 1,000; Modern Furniture 2013: 36,213 / 11,600 / 15,800 → 8,813 → 4,713 → 4,100; 4,100 × 15% = 615 (Net Income 3,485); VAT (314.6); Balance Sheet 2,000 / 1,500 / 4,730 / 3,500 = 11,730; 3,250 / 250 / 0 = 3,500; net worth 8,230.
+
+**Decisions on source ambiguities (please review)**
+1. **No tax rate is assumed**: the rate field is empty and nothing is calculated until the learner types a rate; the 15 % is only the manual's example in the text.
+2. **Loss / zero Net Profit and tax**: the manual does not say what to do; no income tax is calculated and Net Income = Net Profit (the page says so).
+3. **VAT balance sign**: shown as in the VAT column; a negative balance in brackets is read as VAT payable (as the manual's (314.6) example); the manual does not explain a positive balance, so the page says to ask the tax authority.
+4. **P&L period**: the Basic Record Book here is one continuous record, so the statement can use all entries or one calendar month (matched on the month of the entry date; the year is ignored), and any of the four lines can be replaced by the learner's own total (the manual adds monthly totals by hand). Sales come from the Sales column (VAT excluded).
+5. **Balance Sheet**: Cash = cash balance + bank balance from the Basic Record Book; Receivable = sum of all customer balances (as the manual says, including negative ones); Inventory = Inventory Record balance (zero without records, p.58); Property = total Remaining value of the Asset Register; Payable / Taxes / Loans = balances of the Creditors', Tax Payable and Loan records, with the manual's alternatives (unpaid invoices / tax bills) typed for steps 6–7. Net worth is not split into invested money and retained profit (no method in the manual).
+6. **Debtors**: status compares each balance with the credit limit the learner entered (within / reached / over / none / overpaid); no late-payment or days-overdue rule is invented.
+7. Customer payments are still not auto-posted to the Basic Record Book (Phase 3 decision), so Cash and Balance Sheet cash follow what the learner recorded there.
+
+**Not implemented (Phase 6+)**: What Did You Learn, Can You Help? cases, Action Plan, Answers, Useful Business Words, printable forms; Phase 7 backup/report.
