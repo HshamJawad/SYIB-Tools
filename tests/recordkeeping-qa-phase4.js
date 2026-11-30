@@ -244,7 +244,7 @@ const AR = /[؀-ۿ]/;
   // ---------- Packaging ----------
   const sw = fs.readFileSync('service-worker.js', 'utf8'); const reg = fs.readFileSync('src/modules/registry.js', 'utf8');
   rec('Packaging', 'recordkeeping-books.js is in APP_SHELL and in the registry scripts (after forms, before the module script)', sw.includes('./src/modules/recordkeeping-books.js') && reg.indexOf('recordkeeping-forms.js') < reg.indexOf('recordkeeping-books.js') && reg.indexOf('recordkeeping-books.js') < reg.indexOf("'src/modules/recordkeeping.js'"));
-  rec('Packaging', 'Version 0.33.0 consistent in service worker, app.js and index.html', /v0\.33\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.33.0') && fs.readFileSync('index.html', 'utf8').includes('0.33.0') && !/0\.31\.0/.test(sw));
+  rec('Packaging', 'Version 0.34.0 consistent in service worker, app.js and index.html', /v0\.34\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.34.0') && fs.readFileSync('index.html', 'utf8').includes('0.34.0') && !/0\.31\.0/.test(sw));
   const css = await pg.evaluate(async () => { const x = await (await fetch('styles/recordkeeping.css')).text(); return x.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean).flatMap((a) => a.split(',').map((y) => y.trim())).filter((s2) => s2 && !/^(@|from|to|\d)/.test(s2) && !/rk-/.test(s2) && !/^:root/.test(s2)); });
   rec('Packaging', 'Every selector in recordkeeping.css is rk- prefixed', css.length === 0, css.slice(0, 3).join());
   const src = fs.readFileSync('src/modules/recordkeeping-books.js', 'utf8');

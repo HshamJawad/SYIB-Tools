@@ -120,3 +120,11 @@
 .rk-bk-table .rk-rowact .rk-btn{margin:2px}
 .rk-linkbtn{border:0;background:none;padding:0;color:#0a6a99;text-decoration:underline;font:inherit;cursor:pointer}
 .rk-linkbtn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+
+/* Phase 5: analysis */
+.rk-an .rk-src{display:block;color:#4a6572;font-size:12px}
+.rk-an .rk-grp th{background:#eef5f8;text-align:start}
+.rk-an textarea{width:100%;max-width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #bcd0d8;border-radius:8px}
+.rk-an .rk-det{margin:10px 0}
+.rk-an .rk-det summary{cursor:pointer;font-weight:700}
+.rk-an h5{margin:14px 0 6px;font-size:14px}
