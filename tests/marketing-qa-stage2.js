@@ -12,7 +12,7 @@ async function open(pg, card) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await pg.goto(URL_); await pg.waitForTimeout(900); await open(pg);
+  await pg.goto(URL_).catch(() => {}); await pg.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pg.goto(URL_).catch(() => {}); await pg.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pg.waitForTimeout(900); await open(pg);
   // ---- content presence
   const expect = { c01: [], c02: ['act1'], c03: ['act2', 'act3', 'act4'], c04: ['act5', 'act6', 'act7', 'act8', 'act9'], c05: ['act10', 'act11', 'act12', 'act13', 'act14', 'act15', 'act16'], c06: ['act17', 'act18', 'act19', 'act20', 'act21', 'act22'], c07: ['act23'] };
   const partsExp = { c02: 'I', c03: 'II', c04: 'III,IV', c05: 'V,VI', c06: 'VII,VIII', c07: 'IX' };
@@ -100,7 +100,7 @@ async function open(pg, card) {
   // no external requests
   // responsive
   for (const [n, vp] of [['phone', { width: 390, height: 800 }], ['tablet', { width: 820, height: 1000 }]]) {
-    const p2 = await (await browser.newContext({ viewport: vp })).newPage(); await p2.goto(URL_); await p2.waitForTimeout(900);
+    const p2 = await (await browser.newContext({ viewport: vp })).newPage(); await p2.goto(URL_).catch(() => {}); await p2.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await p2.goto(URL_).catch(() => {}); await p2.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await p2.waitForTimeout(900);
     await p2.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await p2.waitForTimeout(900);
     let bad = [];
     for (const c of ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07']) {
@@ -113,9 +113,9 @@ async function open(pg, card) {
   // arabic RTL render screenshot
   rec('Console', 'No console/page errors', errs.length === 0, errs.join(' | ').slice(0, 300));
   // offline
-  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); await pw.goto(URL_); await pw.waitForTimeout(2500);
-  const cache = await pw.evaluate(async () => { const k = (await caches.keys()).find((x) => x.includes('v0.35.0')); if (!k) return null; return (await (await caches.open(k)).keys()).map((r) => r.url.split('/').pop().split('?')[0]); });
-  rec('PWA', 'Cache v0.35.0 holds all marketing content files', !!cache && ['marketing-content-a.js', 'marketing-content-b.js', 'marketing-content-c.js', 'marketing-content-d.js', 'marketing.js'].every((f) => cache.includes(f)), String(cache && cache.length));
+  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); await pw.goto(URL_).catch(() => {}); await pw.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pw.goto(URL_).catch(() => {}); await pw.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pw.waitForTimeout(2500);
+  const cache = await pw.evaluate(async () => { const k = (await caches.keys()).find((x) => x.includes('v0.36.0')); if (!k) return null; return (await (await caches.open(k)).keys()).map((r) => r.url.split('/').pop().split('?')[0]); });
+  rec('PWA', 'Cache v0.36.0 holds all marketing content files', !!cache && ['marketing-content-a.js', 'marketing-content-b.js', 'marketing-content-c.js', 'marketing-content-d.js', 'marketing.js'].every((f) => cache.includes(f)), String(cache && cache.length));
   await pw.context().setOffline(true); await pw.reload().catch(() => {}); await pw.waitForTimeout(1500);
   await pw.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()).catch(() => {}); await pw.waitForTimeout(1000);
   await pw.evaluate(() => SIYBMarketing.open('c04')).catch(() => {}); await pw.waitForTimeout(300);

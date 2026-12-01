@@ -169,3 +169,11 @@
   .rk-printing .rk-pf-sheet:last-child{page-break-after:auto;break-after:auto}
   .rk-printing .rk-pf-table th,.rk-printing .rk-pf-table td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---- Phase 7: data, backup and report ---- */
+.rk-msg{margin-top:10px;min-height:1px}
+.rk-msg.ok,.rk-msg.bad{padding:8px 12px;border-radius:8px;border:1px solid}
+.rk-msg.ok{background:#A4CF0626;border-color:#A4CF06}.rk-msg.bad{background:#F48D0120;border-color:#F48D01}
+.rk-report table{border-collapse:collapse;width:100%;margin:8px 0}
+.rk-report th,.rk-report td{border:1px solid #cfd9e0;padding:5px 8px;text-align:start;vertical-align:top}
+.rk-report th{background:#f3f8fa}

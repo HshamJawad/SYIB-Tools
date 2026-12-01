@@ -8,7 +8,7 @@ const ad = (x) => String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.in
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const pg = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await pg.goto(URL_); await pg.waitForTimeout(900);
+  await pg.goto(URL_).catch(() => {}); await pg.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pg.goto(URL_).catch(() => {}); await pg.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pg.waitForTimeout(900);
   await pg.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await pg.waitForTimeout(900);
   const op = async (c) => { await pg.evaluate((x) => SIYBMarketing.open(x), c); await pg.waitForTimeout(200); };
   const placement = { asmt1: 'c02', asmt2: 'c03', asmt3: 'c04', asmt4: 'c04', asmt5: 'c05', asmt6: 'c05', asmt7: 'c06', asmt8: 'c06', asmt9: 'c07' };
@@ -104,7 +104,7 @@ const ad = (x) => String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.in
   rec('Scope', 'No ILO/SIYB logo images anywhere in Card 08', await (async () => { await op('c08'); return pg.evaluate(() => document.querySelectorAll('#mkRoot img').length === 0); })());
   // responsive
   for (const [n, vp] of [['phone', { width: 390, height: 800 }], ['tablet', { width: 820, height: 1000 }]]) {
-    const p2 = await (await browser.newContext({ viewport: vp })).newPage(); await p2.goto(URL_); await p2.waitForTimeout(900);
+    const p2 = await (await browser.newContext({ viewport: vp })).newPage(); await p2.goto(URL_).catch(() => {}); await p2.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await p2.goto(URL_).catch(() => {}); await p2.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await p2.waitForTimeout(900);
     await p2.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await p2.waitForTimeout(900);
     const bad = [];
     for (const c of ['c01', 'c02', 'c04', 'c05', 'c06', 'c07', 'c08']) { await p2.evaluate((x) => SIYBMarketing.open(x), c); await p2.waitForTimeout(150); if (await p2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) bad.push(c); }
@@ -112,9 +112,9 @@ const ad = (x) => String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.in
     if (n === 'phone') { await p2.evaluate(() => { SIYBMarketing.open('c08'); document.getElementById('plan').scrollIntoView(); }); await p2.screenshot({ path: '/tmp/mk-s3-phone.png' }); }
   }
   rec('Console', 'No console/page errors', errs.length === 0, errs.join(' | ').slice(0, 300));
-  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); await pw.goto(URL_); await pw.waitForTimeout(2500);
-  const cache = await pw.evaluate(async () => { const k = (await caches.keys()).find((x) => x.includes('v0.35.0')); if (!k) return null; return (await (await caches.open(k)).keys()).map((r) => r.url.split('/').pop().split('?')[0]); });
-  rec('PWA', 'Cache v0.35.0 holds Stage 3 files', !!cache && ['marketing-assess-a.js', 'marketing-assess-b.js', 'marketing-card8.js', 'marketing-glossary.js'].every((f) => cache.includes(f)));
+  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); await pw.goto(URL_).catch(() => {}); await pw.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pw.goto(URL_).catch(() => {}); await pw.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pw.waitForTimeout(2500);
+  const cache = await pw.evaluate(async () => { const k = (await caches.keys()).find((x) => x.includes('v0.36.0')); if (!k) return null; return (await (await caches.open(k)).keys()).map((r) => r.url.split('/').pop().split('?')[0]); });
+  rec('PWA', 'Cache v0.36.0 holds Stage 3 files', !!cache && ['marketing-assess-a.js', 'marketing-assess-b.js', 'marketing-card8.js', 'marketing-glossary.js'].every((f) => cache.includes(f)));
   await pw.context().setOffline(true); await pw.reload().catch(() => {}); await pw.waitForTimeout(1500);
   await pw.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()).catch(() => {}); await pw.waitForTimeout(1000);
   await pw.evaluate(() => SIYBMarketing.open('c08')).catch(() => {}); await pw.waitForTimeout(300);

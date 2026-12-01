@@ -129,3 +129,16 @@ Source ambiguities (documented, decided conservatively)
 - The Daily Cash Sales form shows columns (1), (2), (3), (5), (6), (7): the VAT rate column carries no number in the manual and none is added.
 - The Customers' Accounts form has a "Time limit" field that the Laundry exercise does not use.
 - The Phase 2 assessments use "قائمة المركز المالي" for Balance Sheet; the glossary uses the approved "الميزانية العمومية". Phase 2 wording was not changed (unrelated, already merged); flag for a terminology pass.
+
+## Phase 7 — Data & Report (v0.36.0)
+
+Scope: the `data` section — JSON backup, import with validation, erase, learner report and PDF. Modelled on Marketing Stage 4 (same flows and confirmations); no other module's code or storage was touched.
+
+Files: `recordkeeping-store.js` (adds `FORMAT`, `GROUPS`, `hasData`, `exportJson`, `parseBackup`, `applyBackup`; `reset` now also removes the safety copies), `recordkeeping-datareport.js` (global `SIYBRKData`), small edits in `recordkeeping.js` (data branch, `fmCtx.reset`, overview link and status text), registry, service worker, CSS (`.rk-*`), `tests/recordkeeping-qa-phase7.js` (37 checks).
+
+- Backup: `siyb-iyb-recordkeeping-backup-YYYY-MM-DD.json`, format `siyb-tools.iyb-recordkeeping.backup`, schema 1. It contains only the learner-entered groups (`activities`, `assessments`, `forms`, `books`, `analysis`, `practice`) plus the module header. It never includes other modules' data.
+- Import validation (before anything changes): size ≤ 2 MB; valid JSON; right format and module id; schema ≤ current; each group must be a plain object; leaves limited to string (≤ 50,000 chars), finite number, boolean, null, arrays (≤ 2,000) and objects (depth ≤ 9, keys ≤ 120 chars); `__proto__` / `constructor` / `prototype` keys refused. Unknown top-level keys are dropped. Any failure shows a message and changes nothing.
+- Import replaces the module's data (restore, not merge). If data exists the learner confirms first, and a safety copy is kept at `<key>.beforeImport`.
+- Erase: confirmation plus a typed word (مسح / ERASE). Removes the module key and its `.beforeImport` / `.unreadable` copies. Other modules are untouched. After erase, the next page render writes the small header (`lastSection`) again; no learner group is stored.
+- Learner report (HTML on the page, saved with the shared PDF helper `SIYBReportPdf` like Marketing): notice (not a certificate, not ILO-endorsed, not accounting or tax advice), progress per Part (activities answered; assessment self-check against the manual's key), number of entries per record, whether analysis and the two Can You Help? cases were started, the learner's Action Plan, and the source line. **It reports only what the learner entered**: no computed profit, tax or balances, no scoring beyond the manual's own assessment key.
+- Decision: restore is atomic and whole-module (no merge) so a backup is always a coherent snapshot. Arabic is preliminary.

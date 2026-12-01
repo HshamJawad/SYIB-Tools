@@ -63,7 +63,8 @@
       ${storageNote()}${prelim()}${edu()}
       <div class="rk-grid">${cards}</div>
       <section class="rk-panel" aria-labelledby="rkFoundH"><h3 id="rkFoundH">${X('حالة التطوير', 'Development status')}</h3>
-        <p class="rk-small">${X('المحتوى التعليمي للمقدمة والأجزاء الثلاثة والأنشطة والتقييمات الثلاثة متاح الآن، ومعه النماذج التفاعلية العشرة (السجل الأساسي وسجل المبيعات النقدية اليومية وسجل حسابات العملاء وسجلات الأصول والأجور والمخزون والتكاليف التفصيلي والقروض والدائنين والضرائب المستحقة) في صفحة النماذج. أما الحسابات والتقرير والنسخ الاحتياطي فتأتي في المراحل التالية بعد مراجعتك.', 'The educational content of the introduction and the three parts, with the activities and the three assessments, is available now, together with the ten interactive forms (Basic Record Book, Daily Cash Sales Record, Customers’ Accounts Record, and the Asset, Salary, Inventory, Detailed Cost, Loan, Creditors’ and Tax Payable records) on the Forms page. The calculations, report and backup come in later phases after your review.')}</p></section>
+        <p class="rk-small">${X('وحدة مسك السجلات مكتملة الآن: المحتوى التعليمي والأنشطة والتقييمات، والنماذج التفاعلية العشرة، وسجلات الأعمال الإضافية، وتحليل الأعمال (الأرباح والخسائر والضريبة والميزانية العمومية)، وتمارين نهاية الدليل والنماذج القابلة للطباعة، ثم النسخ الاحتياطي والاستيراد والمسح وتقرير المتعلم في صفحة «البيانات والتقرير».', 'The Record Keeping module is now complete: the educational content, activities and assessments, the ten interactive forms, the additional record books, the business analysis (profit and loss, tax, balance sheet), the end-of-manual exercises and printable forms, and backup, import, erase and the learner report on the Data & Report page.')}</p>
+        <p><button type="button" class="rk-btn" data-act="go" data-id="data">⛁ ${X('بياناتك: نسخ احتياطي، استيراد، مسح وتقرير', 'Your data: backup, import, erase and report')}</button></p></section>
       ${credit()}`;
   }
 
@@ -83,8 +84,7 @@
       subs[s.id] = rp.subId;
       body = rp.html;
     } else if (s.id === 'data') {
-      body = `<p>${X('النسخ الاحتياطي والاستيراد ومسح البيانات والتقرير ستتوفر في المرحلة 7.', 'Backup, import, erase and the report will be available in phase 7.')}</p>
-        <p class="rk-small">${X('مفتاح التخزين المعزول لهذه الوحدة: ', 'This module’s isolated storage key: ')}<code dir="ltr">${esc(store.KEY)}</code></p>`;
+      body = window.SIYBRKData ? window.SIYBRKData.render() : '';
     } else {
       body = `<p class="rk-cov"><strong>${X('محتويات الدليل (حسب الفهرس): ', 'Manual contents (per its table of contents): ')}</strong></p>
         <ul class="rk-topics">${s.topics.map((t) => `<li>${esc(T(t))}</li>`).join('')}</ul>
@@ -123,12 +123,13 @@
       const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
       if (b.dataset.act === 'go') open(b.dataset.id);
     });
-    const fmCtx = { refresh: (sel) => { render(true); const el = sel && root.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (_) { /* ignore */ } } } };
+    const fmCtx = { reset: () => { currentId = 'data'; buildNav(); render(false); }, refresh: (sel) => { render(true); const el = sel && root.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (_) { /* ignore */ } } } };
     if (window.SIYBRKForms) window.SIYBRKForms.bind(root, fmCtx);
     if (window.SIYBRKBooks) window.SIYBRKBooks.bind(root, fmCtx);
     if (window.SIYBRKAnalysis) window.SIYBRKAnalysis.bind(root, fmCtx);
     if (window.SIYBRKPractice) window.SIYBRKPractice.bind(root, fmCtx);
     if (window.SIYBRKPrint) window.SIYBRKPrint.bind(root, fmCtx);
+    if (window.SIYBRKData) window.SIYBRKData.bind(root, fmCtx);
     if (window.SIYBRKContent) window.SIYBRKContent.bind(root, {
       sub: (id) => { subs[currentId] = id; store.flush(); render(false); },
       refresh: (sel) => { render(true); const el = sel && root.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (_) { /* ignore */ } } }

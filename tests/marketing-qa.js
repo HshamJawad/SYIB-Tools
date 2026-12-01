@@ -11,7 +11,7 @@ async function newPage(browser, vp) {
   pg.on('console', (m) => { if (m.type() === 'error') pg.errs.push(m.text()); });
   return pg;
 }
-const go = async (pg) => { await pg.goto(URL_); await pg.waitForTimeout(2500); };
+const go = async (pg) => { await pg.goto(URL_).catch(() => {}); await pg.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pg.goto(URL_).catch(() => {}); await pg.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pg.waitForTimeout(2500); };
 const head = async (pg, id) => { await pg.evaluate((t) => document.querySelector(`[data-tool-head="${t}"]`).click(), id); await pg.waitForTimeout(1000); };
 const lang = async (pg, l) => { await pg.evaluate((x) => { localStorage.setItem('siyb-language', x); }, l); };
 
@@ -72,12 +72,12 @@ const lang = async (pg, l) => { await pg.evaluate((x) => { localStorage.setItem(
   rec('Storage', 'Last card restored after reload', await pg.evaluate(() => SIYBMarketing.current() === 'c04'));
   rec('Storage', 'Other modules\' keys untouched (no gyb/costing keys created by Marketing)', await pg.evaluate(() => !localStorage.getItem('siyb.gyb.v1')));
   await pg.evaluate(() => localStorage.setItem('siyb.iyb.marketing.v1', '{bad'));
-  const pg2 = await pg.context().newPage(); await pg2.goto(URL_); await pg2.waitForTimeout(2500);
+  const pg2 = await pg.context().newPage(); await pg2.goto(URL_).catch(() => {}); await pg2.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pg2.goto(URL_).catch(() => {}); await pg2.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pg2.waitForTimeout(2500);
   await pg2.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await pg2.waitForTimeout(1000);
   rec('Storage', 'Corrupt data: starts fresh and keeps a .unreadable copy', await pg2.evaluate(() => SIYBMarketing.current() === 'home' && localStorage.getItem('siyb.iyb.marketing.v1.unreadable') === '{bad'));
   const pg3 = await newPage(browser, { width: 1280, height: 800 });
   await pg3.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
-  await pg3.goto(URL_); await pg3.waitForTimeout(2500);
+  await pg3.goto(URL_).catch(() => {}); await pg3.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pg3.goto(URL_).catch(() => {}); await pg3.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pg3.waitForTimeout(2500);
   await pg3.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await pg3.waitForTimeout(1000);
   rec('Storage', 'localStorage blocked: module still works + notice shown', await pg3.evaluate(() => document.querySelectorAll('#mkRoot .mk-card').length === 8 && !!document.querySelector('#mkRoot .mk-notice.warn')));
   // sibling modules
@@ -104,8 +104,8 @@ const lang = async (pg, l) => { await pg.evaluate((x) => { localStorage.setItem(
   rec('Console', 'main run: no console/page errors', pg.errs.length === 0, pg.errs.join(' | ').slice(0, 300));
   // PWA / offline
   const pw = await newPage(browser, { width: 1280, height: 800 }); await go(pw); await pw.waitForTimeout(2500);
-  const swr = await pw.evaluate(async () => { const keys = await caches.keys(); const c = keys.find((k) => k.includes('v0.35.0')); if (!c) return { keys }; const reqs = await (await caches.open(c)).keys(); return { c, files: reqs.map((r) => r.url).filter((u) => /marketing/.test(u)).map((u) => u.split('/').pop()) }; });
-  rec('PWA', 'Cache v0.35.0 holds the 4 Marketing files', !!swr.c && ['marketing.css','marketing-store.js','marketing-data.js','marketing.js'].every((f) => swr.files.includes(f)), JSON.stringify(swr));
+  const swr = await pw.evaluate(async () => { const keys = await caches.keys(); const c = keys.find((k) => k.includes('v0.36.0')); if (!c) return { keys }; const reqs = await (await caches.open(c)).keys(); return { c, files: reqs.map((r) => r.url).filter((u) => /marketing/.test(u)).map((u) => u.split('/').pop()) }; });
+  rec('PWA', 'Cache v0.36.0 holds the 4 Marketing files', !!swr.c && ['marketing.css','marketing-store.js','marketing-data.js','marketing.js'].every((f) => swr.files.includes(f)), JSON.stringify(swr));
   await pw.context().setOffline(true);
   await pw.reload().catch(() => {}); await pw.waitForTimeout(1500);
   await pw.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()).catch(() => {}); await pw.waitForTimeout(1200);
