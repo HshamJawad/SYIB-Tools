@@ -103,3 +103,29 @@ A new sidebar entry **المساعدة / Help** (module `help`, `src/modules/hel
 7. Customer payments are still not auto-posted to the Basic Record Book (Phase 3 decision), so Cash and Balance Sheet cash follow what the learner recorded there.
 
 **Not implemented (Phase 6+)**: What Did You Learn, Can You Help? cases, Action Plan, Answers, Useful Business Words, printable forms; Phase 7 backup/report.
+
+## Phase 6 — End-of-Manual Learning and Practice (v0.35.0)
+
+Scope: manual pp. 62–86 — "What Did You Learn in This Manual?" (Can You Help? ×2, Action Plan, Answers), Useful Business Words, and the ten Record Keeping Forms as printable sheets. Phase 7 (backup, import, erase, report) is not started.
+
+Files: `recordkeeping-practice-data.js` (all figures/answers/glossary, transcribed from the English manual), `recordkeeping-practice.js` (the `end` page, global `SIYBRKPractice`), `recordkeeping-printforms.js` (global `SIYBRKPrint`, printable forms panel on the Forms page and the Action Plan print), CSS appended to `styles/recordkeeping.css` (`.rk-*` only), `tests/recordkeeping-qa-phase6.js` (65 checks).
+
+Design decisions
+- Practice is separate from the learner's own records. Everything is stored under `practice.*` (`practice.laundry.*`, `practice.yusuf.*`, `practice.plan.*`). Nothing is written to `forms.*`, `books.*` or `analysis.*`. Opening any tab writes nothing; keys appear only when the learner types or presses a button.
+- Reliable Laundry (pp. 64–65, answers p. 71): the 3 April row is pre-filled as in the manual; the learner enters credit sales, amount paid, balance and signature for 15/4, 17/4, 23/4, 30/4, then answers Q1–Q3. Reliable Tailors is NOT an exercise (it is an example inside Part I/II).
+- Yusuf Solar Distributors (pp. 66–68, answers pp. 72–74): the six printed rows (4/2–18/2) and opening balances are fixed; the learner enters nine transactions (voucher, cash/bank in/out, sales, material, overhead, VAT in/out). Balances and totals are calculated live from the entries; Q3–Q5 are typed.
+- Checking: entries are compared with the manual's own figures (✔/✘ per entry, cleared when the learner edits). The manual defines no scoring for these exercises, so none is shown (same approach as the Phase 2 reflective activities). The manual's answers can be revealed only after the learner has entered something; open questions (Laundry Q3, "where does Yusuf get the figures") are not machine-checked.
+- Amounts: blank and "-" count as zero; Arabic digits/separators and thousands separators are accepted; at most two decimals.
+- Action Plan (pp. 68–70): the manual's Fatuma example plus a learner table with the original WHAT / HOW / WHO / WHEN columns (add/delete rows, saved locally, printable). The six suggestions are listed.
+- Answers: the three assessments' answers are rendered from the same keys the Phase 2 engine uses (a test asserts equality with p. 71), and both Can You Help? answer sets are shown on demand.
+- Useful Business Words: the 24 words (pp. 75–77) with the English meaning, a preliminary Fusha Arabic term and meaning, the manual's page references and an in-page search. Arabic terms follow the approved terminology (الميزانية العمومية، سجل الأصول، سجل الأجور، قائمة الأرباح والخسائر…).
+- Printable forms: the ten blank forms in the manual's order with its headings, numbered columns and blank rows; one or all can be printed (A4, landscape for the Basic Record Book and the Detailed Cost Record). Printing builds a temporary sheet outside the app shell (`body.rk-printing`) and removes it after `afterprint` (30 s fallback). Forms carry the source/licence footer. Nothing is stored.
+
+Source ambiguities (documented, decided conservatively)
+- Answer 3e prints "$123,1". Read as $123.10: it equals the VAT balance (123.1) in the manual's own table and 245.9 − 122.8.
+- Yusuf's VAT columns: IN = VAT paid on purchases (total 122.8), OUT = VAT collected on sales (total 245.9); a balance in brackets is VAT owed to the government (consistent with the (314.6) convention used in Phase 5). The extracted column labels are ambiguous, so this was derived from the totals row and verified by recomputing every balance.
+- Wages (Wekesa $100) and Yusuf's own salary ($400) are in Overhead Expenses, as the manual's note on question 5 says; hence no Labour Costs column in the practice table.
+- The glossary lists "Customers' Account Record" and "Loans Record" while the forms use "Customers' Accounts Record" and "Loan Record". The glossary keeps the manual's wording; Arabic uses the approved names.
+- The Daily Cash Sales form shows columns (1), (2), (3), (5), (6), (7): the VAT rate column carries no number in the manual and none is added.
+- The Customers' Accounts form has a "Time limit" field that the Laundry exercise does not use.
+- The Phase 2 assessments use "قائمة المركز المالي" for Balance Sheet; the glossary uses the approved "الميزانية العمومية". Phase 2 wording was not changed (unrelated, already merged); flag for a terminology pass.

@@ -17,7 +17,7 @@
 
   const CONTENT = ['intro', 'p1', 'p2', 'p3'];
   const subs = {};
-  const later = (s) => (s.id === 'analysis' && window.SIYBRKAnalysis ? X('حاسبات وقوائم تفاعلية', 'Interactive calculators and statements') : s.id === 'forms' && window.SIYBRKForms ? X('10 نماذج تفاعلية من 10', '10 of 10 forms interactive') : CONTENT.includes(s.id) && window.SIYBRKContent ? X('المحتوى متاح', 'Content available') : X('المحتوى في المرحلة ' + s.phase + ' من التطوير', 'Content arrives in development phase ' + s.phase));
+  const later = (s) => (s.id === 'end' && window.SIYBRKPractice ? X('تمارين وخطة عمل وإجابات ومفردات', 'Exercises, Action Plan, Answers and words') : s.id === 'analysis' && window.SIYBRKAnalysis ? X('حاسبات وقوائم تفاعلية', 'Interactive calculators and statements') : s.id === 'forms' && window.SIYBRKForms ? X('10 نماذج تفاعلية من 10', '10 of 10 forms interactive') : CONTENT.includes(s.id) && window.SIYBRKContent ? X('المحتوى متاح', 'Content available') : X('المحتوى في المرحلة ' + s.phase + ' من التطوير', 'Content arrives in development phase ' + s.phase));
   const pill = (s) => `<span class="rk-status">${esc(later(s))}</span>`;
   const appTag = () => `<span class="rk-apptag">${X('إرشاد التطبيق', 'Application guidance')}</span>`;
   const FORMS = [
@@ -76,7 +76,9 @@
     if (s.id === 'analysis' && window.SIYBRKAnalysis) {
       body = window.SIYBRKAnalysis.render();
     } else if (s.id === 'forms' && window.SIYBRKForms) {
-      body = `<p class="rk-cov"><strong>${X('محتويات الدليل (حسب الفهرس): ', 'Manual contents (per its table of contents): ')}</strong></p><ol class="rk-forms">${FORMS.map((f) => `<li>${esc(X(f[0], f[1]))}</li>`).join('')}</ol>${window.SIYBRKForms.render()}`;
+      body = `<p class="rk-cov"><strong>${X('محتويات الدليل (حسب الفهرس): ', 'Manual contents (per its table of contents): ')}</strong></p><ol class="rk-forms">${FORMS.map((f) => `<li>${esc(X(f[0], f[1]))}</li>`).join('')}</ol>${window.SIYBRKForms.render()}${window.SIYBRKPrint ? window.SIYBRKPrint.render() : ''}`;
+    } else if (s.id === 'end' && window.SIYBRKPractice) {
+      body = window.SIYBRKPractice.render();
     } else if (rp) {
       subs[s.id] = rp.subId;
       body = rp.html;
@@ -125,6 +127,8 @@
     if (window.SIYBRKForms) window.SIYBRKForms.bind(root, fmCtx);
     if (window.SIYBRKBooks) window.SIYBRKBooks.bind(root, fmCtx);
     if (window.SIYBRKAnalysis) window.SIYBRKAnalysis.bind(root, fmCtx);
+    if (window.SIYBRKPractice) window.SIYBRKPractice.bind(root, fmCtx);
+    if (window.SIYBRKPrint) window.SIYBRKPrint.bind(root, fmCtx);
     if (window.SIYBRKContent) window.SIYBRKContent.bind(root, {
       sub: (id) => { subs[currentId] = id; store.flush(); render(false); },
       refresh: (sel) => { render(true); const el = sel && root.querySelector(sel); if (el) { try { el.focus({ preventScroll: true }); } catch (_) { /* ignore */ } } }
