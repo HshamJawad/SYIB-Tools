@@ -8,7 +8,7 @@ const K = 'siyb.iyb.marketing.v1';
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  const boot = async (p) => { await p.goto(URL_); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await p.waitForTimeout(900); };
+  const boot = async (p) => { await p.goto(URL_).catch(() => {}); await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await p.goto(URL_).catch(() => {}); await p.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await p.waitForTimeout(900); };
   const op = async (c) => { await pg.evaluate((x) => SIYBMarketing.open(x), c); await pg.waitForTimeout(250); };
   const stored = () => pg.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), K);
   await boot(pg);
@@ -106,12 +106,12 @@ const K = 'siyb.iyb.marketing.v1';
   }
   rec('Console', 'No console/page errors (main flow)', errs.length === 0, errs.join(' | ').slice(0, 300));
   // offline
-  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage(); await pw.goto(URL_); await pw.waitForTimeout(2500);
+  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage(); await pw.goto(URL_).catch(() => {}); await pw.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pw.goto(URL_).catch(() => {}); await pw.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pw.waitForTimeout(2500);
   await pw.context().setOffline(true); await pw.reload().catch(() => {}); await pw.waitForTimeout(1500);
   await pw.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()).catch(() => {}); await pw.waitForTimeout(900);
   await pw.evaluate(() => SIYBMarketing.open('data')).catch(() => {}); await pw.waitForTimeout(300);
   rec('PWA', 'Offline: data page and report render; export works', await (async () => { try { const ok = await pw.evaluate(() => !!document.querySelector('.mk-report') && !!document.querySelector('[data-act="export"]')); const [d] = await Promise.all([pw.waitForEvent('download', { timeout: 5000 }), pw.click('[data-act="export"]')]); return ok && !!d; } catch (_) { return false; } })());
-  rec('PWA', 'Cache v0.35.0 present', await pw.evaluate(async () => (await caches.keys()).some((k) => k.includes('v0.35.0'))).catch(() => false));
+  rec('PWA', 'Cache v0.36.0 present', await pw.evaluate(async () => (await caches.keys()).some((k) => k.includes('v0.36.0'))).catch(() => false));
   await browser.close();
   results.forEach((r) => console.log(r.p ? 'PASS ' : 'FAIL ', `[${r.a}]`, r.n, !r.p && r.note ? ' — ' + r.note : ''));
   const f = results.filter((r) => !r.p).length; console.log(`\nPASSED ${results.length - f}  FAILED ${f}`); process.exit(f ? 1 : 0);

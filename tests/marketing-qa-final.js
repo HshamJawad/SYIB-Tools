@@ -38,7 +38,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); const pg = await ctx.newPage();
   const errs = []; const ext = []; pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   pg.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && !/^(data|blob):/.test(u.protocol)) ext.push(r.url()); });
-  const boot = async (p) => { await p.goto(URL_); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await p.waitForTimeout(900); };
+  const boot = async (p) => { await p.goto(URL_).catch(() => {}); await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await p.goto(URL_).catch(() => {}); await p.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await p.waitForTimeout(900); await p.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()); await p.waitForTimeout(900); };
   const op = async (c) => { await pg.evaluate((x) => SIYBMarketing.open(x), c); await pg.waitForTimeout(150); };
   const store = () => pg.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), K);
   await boot(pg);
@@ -146,11 +146,11 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   rec('Network', 'No external (non-localhost) requests during the whole run', ext.length === 0, ext.slice(0, 3).join(' '));
   rec('Console', 'No console or page errors during the whole run', errs.length === 0, errs.join(' | ').slice(0, 300));
   /* ---------- offline: full module ---------- */
-  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage(); await pw.goto(URL_); await pw.waitForTimeout(3000);
+  const pw = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })).newPage(); await pw.goto(URL_).catch(() => {}); await pw.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {}); await pw.goto(URL_).catch(() => {}); await pw.waitForFunction(() => document.querySelector('[data-tool-head="marketing"]')); await pw.waitForTimeout(3000);
   const cache = await pw.evaluate(async () => { const k = (await caches.keys()).find((x) => /^siyb-workshop-shell-v/.test(x)); const urls = (await (await caches.open(k)).keys()).map((r) => r.url.split('/').pop().split('?')[0]); return { k, urls }; });
   const need = ['marketing.js', 'marketing-store.js', 'marketing-data.js', 'marketing-content-a.js', 'marketing-content-b.js', 'marketing-content-c.js', 'marketing-content-d.js', 'marketing-assess-a.js', 'marketing-assess-b.js', 'marketing-card8.js', 'marketing-glossary.js', 'marketing.css'];
   rec('PWA', `Cache ${cache.k} holds all ${need.length} Marketing assets`, need.every((f) => cache.urls.includes(f)), need.filter((f) => !cache.urls.includes(f)).join());
-  rec('PWA', 'Cache version is consistent (index.html, app.js, service-worker.js all 0.35.0 or the same version)', await (async () => { const v = (f) => (fs.readFileSync(path.join(__dirname, '..', f), 'utf8').match(/0\.\d+\.0/g) || []); const sets = ['index.html', 'src/app.js', 'service-worker.js'].map((f) => [...new Set(v(f))].join()); return new Set(sets).size === 1; })(), '');
+  rec('PWA', 'Cache version is consistent (index.html, app.js, service-worker.js all 0.36.0 or the same version)', await (async () => { const v = (f) => (fs.readFileSync(path.join(__dirname, '..', f), 'utf8').match(/0\.\d+\.0/g) || []); const sets = ['index.html', 'src/app.js', 'service-worker.js'].map((f) => [...new Set(v(f))].join()); return new Set(sets).size === 1; })(), '');
   await pw.context().setOffline(true); await pw.reload().catch(() => {}); await pw.waitForTimeout(1500);
   await pw.evaluate(() => document.querySelector('[data-tool-head="marketing"]').click()).catch(() => {}); await pw.waitForTimeout(900);
   const offl = []; for (const c of ['home', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'data']) { await pw.evaluate((x) => SIYBMarketing.open(x), c).catch(() => {}); await pw.waitForTimeout(120); offl.push(await pw.evaluate(() => document.querySelectorAll('#mkRoot h2').length > 0).catch(() => false)); }
