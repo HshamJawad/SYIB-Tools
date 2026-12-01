@@ -63,7 +63,7 @@ const AR = /[؀-ۿ]/;
   // packaging
   const sw = fs.readFileSync('service-worker.js', 'utf8'); const reg = fs.readFileSync('src/modules/registry.js', 'utf8'); const idx = fs.readFileSync('index.html', 'utf8');
   rec('Packaging', 'help.js and help.css are in APP_SHELL; css linked; script registered', sw.includes('./src/modules/help.js') && sw.includes('./styles/help.css') && idx.includes('styles/help.css') && reg.includes("'src/modules/help.js'"));
-  rec('Packaging', 'Version 0.34.0 consistent in service worker, app.js and index.html', /v0\.34\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.34.0') && idx.includes('0.34.0') && !/0\.32\.0/.test(sw));
+  rec('Packaging', 'Version 0.35.0 consistent in service worker, app.js and index.html', /v0\.35\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.35.0') && idx.includes('0.35.0') && !/0\.32\.0/.test(sw));
   const css = fs.readFileSync('styles/help.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean).flatMap((x) => x.split(',').map((y) => y.trim())).filter((x) => !/hp-/.test(x));
   rec('Packaging', 'Every selector in help.css is hp- prefixed', css.length === 0, css.slice(0, 3).join());
   rec('Packaging', 'No JavaScript errors during the whole run', errs.length === 0, errs.slice(0, 3).join('|'));
