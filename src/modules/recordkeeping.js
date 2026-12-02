@@ -94,7 +94,7 @@
     }
     return `<div class="rk-actions"><button type="button" class="rk-btn" data-act="go" data-id="home">${ar ? '→' : '←'} ${X('العودة إلى اللوحة', 'Back to overview')}</button></div>
       <section class="rk-panel"><div class="rk-panel-head">${s.no ? `<span class="rk-card-no">${s.no}</span>` : ''}<h2>${esc((s.no ? X('الجزء ', 'Part ') + s.no + ': ' : '') + T(s.title))}</h2>${s.id === 'data' ? '' : pill(s)}</div>${rp ? prelim() : ''}${body}</section>
-      ${s.id === 'data' ? '' : creditLine()}${pager(p, n, ar)}`;
+      ${creditLine()}${pager(p, n, ar)}`;
   }
 
   function render(keepScroll) {
