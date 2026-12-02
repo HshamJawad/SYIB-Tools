@@ -276,9 +276,9 @@
 
   /* ---------- public ---------- */
   function render() {
-    const tabs = `<div class="rk-tabs" role="tablist" aria-label="${esc(X('أقسام هذه الصفحة', 'Sections of this page'))}">${TABS.map((t) => `<button type="button" role="tab" class="rk-tab" data-pr-act="tab" data-tab="${t[0]}" aria-selected="${ui.tab === t[0]}">${esc(X(t[1][0], t[1][1]))}</button>`).join('')}</div>`;
+    const tabs = `<div class="rk-tabs" role="tablist" aria-label="${esc(X('أقسام هذه الصفحة', 'Sections of this page'))}">${TABS.map((t) => `<button type="button" role="tab" class="rk-tab" id="rk-tab-${t[0]}" aria-controls="rk-tabpanel" tabindex="${ui.tab === t[0] ? 0 : -1}" data-pr-act="tab" data-tab="${t[0]}" aria-selected="${ui.tab === t[0]}">${esc(X(t[1][0], t[1][1]))}</button>`).join('')}</div>`;
     const body = ui.tab === 'laundry' ? laundry() : ui.tab === 'yusuf' ? yusuf() : ui.tab === 'plan' ? plan() : ui.tab === 'answers' ? answers() : ui.tab === 'words' ? words() : learn();
-    return `<div class="rk-practice">${tabs}<div class="rk-tabpanel" role="tabpanel">${body}</div></div>`;
+    return `<div class="rk-practice">${tabs}<div class="rk-tabpanel" id="rk-tabpanel" role="tabpanel" aria-labelledby="rk-tab-${ui.tab}">${body}</div></div>`;
   }
   const clearCase = (cs) => { store.set('practice.' + cs, {}); };
   function bind(root, ctx) {
@@ -300,10 +300,16 @@
         const b = root.querySelector('[data-pr-act="reveal"][data-case="' + cs + '"]'); if (b && attempted(cs)) b.disabled = false;
       }
     });
+    root.addEventListener('keydown', (e) => {   /* WAI-ARIA tabs: arrows / Home / End move focus (RTL aware); Enter/Space activates */
+      const t = e.target; if (!t.matches || !t.matches('.rk-tabs [role="tab"]')) return;
+      const all = [...t.parentNode.querySelectorAll('[role="tab"]')]; const i = all.indexOf(t); const rtl = getComputedStyle(t.parentNode).direction === 'rtl';
+      let n = -1; if (e.key === 'ArrowRight') n = i + (rtl ? -1 : 1); else if (e.key === 'ArrowLeft') n = i + (rtl ? 1 : -1); else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = all.length - 1; else return;
+      e.preventDefault(); n = (n + all.length) % all.length; all.forEach((x, j) => { x.tabIndex = j === n ? 0 : -1; }); all[n].focus();
+    });
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-pr-act]'); if (!b || !root.contains(b) || !b.closest('.rk-practice')) return;
       const a = b.dataset.prAct; const cs = b.dataset.case;
-      if (a === 'tab') { ui.tab = b.dataset.tab; store.flush(); ctx.refresh(); window.scrollTo(0, 0); return; }
+      if (a === 'tab') { ui.tab = b.dataset.tab; store.flush(); ctx.refresh('#rk-tab-' + ui.tab); return; }
       if (a === 'check') { store.set('practice.' + cs + '.checked', true); ctx.refresh('[data-pr-act="check"][data-case="' + cs + '"]'); return; }
       if (a === 'reveal') { if (b.disabled) return; store.set('practice.' + cs + '.revealed', get(cs + '.revealed', false) !== true); ctx.refresh('[data-pr-act="reveal"][data-case="' + cs + '"]'); return; }
       if (a === 'clear') { clearCase(cs); ctx.refresh('[data-pr-act="clear"][data-case="' + cs + '"]'); return; }
