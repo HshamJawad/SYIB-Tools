@@ -20,7 +20,7 @@ const ad = (x) => x.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)
   const pg = await newPage(browser, { width: 1280, height: 800 });
   await go(pg);
   const reg = await pg.evaluate(() => { const m = SIYBModules.get('planning'); return { order: SIYBModules.list().map((x) => x.id).join(), group: m && m.group, g: m && m.external.global }; });
-  rec('Registry', 'Planning registered 5th under IYB', reg.order === 'gyb,costing,stock,marketing,planning,recordkeeping,help' && reg.group === 'iyb' && reg.g === 'SIYBPlanning', reg.order);
+  rec('Registry', 'Planning registered 5th under IYB', reg.order === 'gyb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,help' && reg.group === 'iyb' && reg.g === 'SIYBPlanning', reg.order);
   // Lazy loading, deterministic: (1) not loaded at DOMContentLoaded; (2) with idle preload disabled and no hover it stays
   // unloaded and requests nothing; (3) pointer-over the sidebar head loads it; (4) it is mounted only on opening.
   {
@@ -49,7 +49,7 @@ const ad = (x) => x.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)
   rec('Welcome', 'Welcome page lists Planning automatically', welcome.includes('planning'), welcome);
   await pg.click('.sidebar-group-head'); await pg.waitForTimeout(200);
   const iybOrder = await pg.evaluate(() => [...document.querySelector('[data-group="iyb"]').querySelectorAll('[data-tool-head]')].map((b) => b.dataset.toolHead).join());
-  rec('Sidebar', 'IYB order Costing, Stock, Marketing, Planning', iybOrder === 'costing,stock,marketing,planning,recordkeeping', iybOrder);
+  rec('Sidebar', 'IYB order Costing, Stock, Marketing, Planning', iybOrder === 'costing,stock,marketing,planning,recordkeeping,peopleproductivity', iybOrder);
   const before = await pg.evaluate(() => Object.keys(localStorage).sort().join());
   await head(pg, 'planning');
   rec('Shell', 'Body class mode-planning + badge PL + #pypRoot', await pg.evaluate(() => document.body.classList.contains('mode-planning') && document.getElementById('workspaceBadgeNumber').textContent === 'PL' && !!document.querySelector('#pypRoot.pyp-root')));

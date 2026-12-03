@@ -15,7 +15,8 @@
     { mod: B('توليد فكرة مشروعك (GYB)', 'Generate Your Business Idea (GYB)'), work: 'Generate Your Business Idea (GYB)', year: '2015' },
     { mod: B('التسويق (IYB)', 'Marketing (IYB)'), work: 'Improve Your Business (IYB) – Marketing', year: '2015' },
     { mod: B('التخطيط لمشروعك (IYB)', 'Planning for Your Business (IYB)'), work: 'Improve Your Business (IYB): Planning for Your Business', year: '2015' },
-    { mod: B('مسك السجلات (IYB)', 'Record Keeping (IYB)'), work: 'Improve Your Business (IYB): Record Keeping', year: '2015' }
+    { mod: B('مسك السجلات (IYB)', 'Record Keeping (IYB)'), work: 'Improve Your Business (IYB): Record Keeping', year: '2015' },
+    { mod: B('العاملون والإنتاجية (IYB)', 'People and Productivity (IYB)'), work: 'Improve Your Business (IYB): People and Productivity', year: '2015' }
   ];
 
   const sourcesCard = () => `<section class="hp-card" aria-labelledby="hpSrcH"><h3 id="hpSrcH">${X('المصدر والترخيص', 'Source and licence')}</h3>

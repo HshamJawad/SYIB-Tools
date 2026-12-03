@@ -77,6 +77,17 @@
   });
 
   registry.register({
+    id: 'peopleproductivity', order: 7, icon: '✦', group: 'iyb',
+    desc: { ar: 'تسعة أجزاء: ربط العاملين بالإنتاجية، والتأثير فيها، والتخطيط، والتوظيف، وتشجيع العاملين، ومكان العمل وثقافته، وإدارة مشكلات العاملين، والعلاقات التجارية.', en: 'Nine parts: linking people and productivity, influencing productivity, planning, recruiting, encouraging staff, the workplace and its culture, managing employee complexities, and business relations.' },
+    title: { ar: 'العاملون والإنتاجية', en: 'People and Productivity' },
+    modes: ['peopleproductivity'],
+    external: {
+      global: 'SIYBPeopleProductivity', rootSelector: '#ppRoot', bodyClass: 'mode-peopleproductivity', badge: 'PP', defaultSection: 'home',
+      scripts: ['src/modules/peopleproductivity-store.js', 'src/modules/peopleproductivity-data.js', 'src/modules/peopleproductivity.js']
+    }
+  });
+
+  registry.register({
     id: 'help', order: 99, icon: '?',
     desc: { ar: 'معلومات مشتركة عن الأداة: المصدر والترخيص، وبطاقات أخرى لاحقاً.', en: 'Shared information about the tool: source and licence, with more cards to come.' },
     title: { ar: 'المساعدة', en: 'Help' },
