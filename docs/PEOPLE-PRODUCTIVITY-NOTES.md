@@ -1,4 +1,4 @@
-# People and Productivity — implementation notes (Phase 1, v0.38.0)
+# People and Productivity — implementation notes (Phase 2, v0.39.0)
 
 Source: ILO, *Improve Your Business (IYB): People and Productivity*, 2015 (English original) — the **sole content authority**. Arabic in the app is a **preliminary translation** (not an official ILO translation). The Arabic edition, if supplied later, is a comparison reference only.
 
@@ -10,7 +10,7 @@ Source: ILO, *Improve Your Business (IYB): People and Productivity*, 2015 (Engli
 | Title | EN **People and Productivity** · AR **العاملون والإنتاجية** |
 | Global / root / body class / badge | `SIYBPeopleProductivity` · `#ppRoot` · `mode-peopleproductivity` · `PP` |
 | Registry | order **7**, group `iyb`, directly after Record Keeping (6) and before Help (99) |
-| Storage key | `siyb.iyb.peopleproductivity.v1` (schema 1; header + last section only in Phase 1; `.unreadable` copy on bad data) |
+| Storage key | `siyb.iyb.peopleproductivity.v1` (schema 1; header, last section, `activities`, `assessments`; `.unreadable` copy on bad data) |
 | CSS prefix | `pp-` (stylesheet `styles/peopleproductivity.css`, every selector `.pp-` scoped) |
 | Action prefix | **`ppx-`** (`data-act="ppx-go"`). Planning's `pp-add` / `pp-del` are never reused |
 
@@ -46,3 +46,24 @@ The licence (English original, p. iv) states: *"Adaptations not endorsed by the 
 ## Existing files changed (integration points only)
 
 `src/modules/registry.js` (one register block) · `service-worker.js` (APP_SHELL + version) · `index.html` (stylesheet link + version) · `src/app.js` (version strings) · `src/modules/help.js` (one row in the original-works table) · `tests/run-all.js` (new suite) · order assertions in `gyb-qa.js`, `marketing-qa.js`, `planning-qa.js` · `help-qa.js` (row count 4 → 5) · version strings in the Marketing, Record Keeping and Help suites. No functional change to Planning, Marketing, GYB, Costing, Stock or Record Keeping.
+
+## Phase 2 (v0.39.0) — Introduction, Parts I–II
+
+**Delivered:** Introduction (printed i–ii), Part I (pp. 1–8, Activities 1–3, Assessment 1), Part II (pp. 9–17, Activities 4–7, Assessment 2). Page references (printed / PDF = printed + 11) are shown on every block. Parts III–IX remain Phase 1 placeholders.
+
+**Files added:** `peopleproductivity-content-intro|part1|part2.js`, `-activities.js`, `-assessments.js`, `tests/peopleproductivity-qa-phase2.js`.
+
+**Storage:** one key `siyb.iyb.peopleproductivity.v1`; no record is created until the learner types or selects (dirty flag; 350 ms debounce). Groups: `activities.<id>` (free text; Activity 5 as `a5.rN.how|ind`), `assessments.sN.qM` (option index) and `assessments.sN.checked`. Last section is stored only once learner data exists. UI state (open card, revealed answers) is memory-only.
+
+**Source / licence notices** are centralised in Help; the overview keeps one Help link and one short preliminary-translation line (Arabic-status label, not an ILO disclaimer — interpretation to confirm). Credit lines and the licence card were removed.
+
+**Assessments:** key hidden until the learner checks all answers or presses "Show the answer key". Per-question "matches / does not match the printed key" only; no score, pass mark or certificate. Printed keys (p. 103): A1 = b, c, c; A2 = c, a, a.
+
+**Source limitations and assumptions**
+- Activity 6 Q1 (graphs) and its printed answer graphs are ILO artwork and are not reproduced; no graph builder. The learner is told to draw on paper; proposed alternative (for approval): a static, original, data-derived line chart of the printed table.
+- The manual's cartoons (six situations, opener, salon) are not reproduced; their captions and speech-bubble wording are shown as text. The Introduction's six icons are listed by meaning only.
+- Activity 5 printed answer is shown as the original nine-row, three-column table.
+- Activities 1, 4, 7 have no printed answer in the manual; none is shown.
+- Arabic is preliminary; English is the authority.
+- Known platform behaviour (pre-existing, outside this module): the app's UI translator rewrites English words inside textarea values while the app is in Arabic mode (e.g. "of" → "من"); text typed in English may display changed after re-render. Not changed here; recommended for a separate fix.
+- Digit localiser rewrites digits in `value` attributes; radio values therefore use letters (a–d).
