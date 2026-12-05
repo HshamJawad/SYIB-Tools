@@ -95,3 +95,8 @@ The licence (English original, p. iv) states: *"Adaptations not endorsed by the 
 - Source decisions kept as printed (not shown in the learner UI): A5-Q3 key = c although options a and b are also supported on p. 42; A6-Q2 key = a although the glossary describes good housekeeping as option c; “seven common types of waste” (p. 55) is followed by six items; the “Sweep” wording in the five S’s.
 - Known pre-existing issue (unchanged): the app UI translator may alter English words inside textareas in Arabic mode.
 - Not implemented: Parts VII–IX, end matter, print/PDF, backup/import.
+
+## v0.41.1 — Learner-text protection (Option A of the Phase 4 audit)
+- Cause: `src/app.js` treated learner-entered text in unfocused textareas as interface text (dictionary translation of words such as “of”, and digit localisation). Stored data was only altered when the learner edited again.
+- Fix: People and Productivity textareas carry `translate="no"` and `data-user-text`; `app.js` skips value translation, text-node translation and digit localisation for elements marked `data-user-text`. Labels, headings, buttons, aria-labels and placeholders are still translated. Storage key and stored data unchanged. Other modules’ textareas are untouched (no global change).
+- Source inconsistencies (documentation only, no learner-facing notes): A5-Q3 key c kept (option b appears on p. 42 as an effect of teamwork; option a has no direct support); A6-Q2 key a kept while the glossary (p. 109) words good housekeeping as option c; “seven common types of waste” (p. 55) with six items listed. Activity 31 depends on a figure that is not reproduced; its source-based text is kept and no replacement description is added.

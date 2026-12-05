@@ -54,7 +54,7 @@
 
   function field(path, label, rows, id) {
     const v = store.get('activities.' + path, '');
-    return `<label class="pp-field"><textarea class="pp-input" rows="${rows || 3}" data-pp-field="${esc(path)}" id="${id}" aria-label="${esc(label ? T(label) : X('إجابتك', 'Your answer'))}">${esc(v)}</textarea></label>`;
+    return `<label class="pp-field"><textarea class="pp-input" translate="no" data-user-text rows="${rows || 3}" data-pp-field="${esc(path)}" id="${id}" aria-label="${esc(label ? T(label) : X('إجابتك', 'Your answer'))}">${esc(v)}</textarea></label>`;
   }
   const staticTable = (b) => {
     if (b.cls !== 'a2') return '';
