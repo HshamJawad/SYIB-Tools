@@ -120,7 +120,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   rec('Language', 'English Part III carries the manual wording', /Setting up an organizational structure/.test(await text(pg)) && /Dunder Cement and Construction Company/.test(await text(pg)));
   await go(pg, 'p4'); rec('Language', 'English Part IV: official names (Express General Store) and headings intact', /Express General Store/.test(await text(pg)) && /Avoid discrimination to obtain the best employees/.test(await text(pg)));
   await go(pg, 'p3'); rec('Credit', 'Section pages have no credit/licence line or Help link', await pg.evaluate(() => document.querySelectorAll('#ppRoot .pp-credit,#ppRoot .pp-credit-line,#ppRoot [data-welcome-tool="help"]').length === 0));
-  await go(pg, 'home'); rec('Credit', 'Overview: no licence card, one Help link, Parts III–IV marked Available', await pg.evaluate(() => document.querySelectorAll('#ppRoot [data-welcome-tool="help"]').length === 1 && document.querySelectorAll('#ppRoot .pp-status.ready').length === 5));
+  await go(pg, 'home'); rec('Credit', 'Overview: no licence card, one Help link, Introduction and Parts I–VI marked Available', await pg.evaluate(() => document.querySelectorAll('#ppRoot [data-welcome-tool="help"]').length === 1 && document.querySelectorAll('#ppRoot .pp-status.ready').length === 7));
   await lang(pg, 'ar');
   for (const [w, h] of [[375, 700], [768, 900], [1280, 800]]) {
     await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(250);
