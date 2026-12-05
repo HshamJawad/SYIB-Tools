@@ -36,7 +36,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const shell = read('src/modules/peopleproductivity.js');
   rec('Scope', 'No chart / canvas / calculator added to the shell', !/<canvas|createElementNS|<svg/i.test(shell));
   rec('Credit', 'Help module still lists People and Productivity', /People and Productivity/.test(read('src/modules/help.js')));
-  const sw = read('service-worker.js'); rec('Service worker', 'All four new scripts are in the app shell and version is 0.41.0', ['content-part5', 'content-part6', 'activities-p56', 'assessments-p56'].every((f) => sw.includes('peopleproductivity-' + f + '.js')) && /0\.41\.0/.test(sw));
+  const sw = read('service-worker.js'); rec('Service worker', 'All four new scripts are in the app shell and version is 0.41.1', ['content-part5', 'content-part6', 'activities-p56', 'assessments-p56'].every((f) => sw.includes('peopleproductivity-' + f + '.js')) && /0\.41\.1/.test(sw));
 
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage(); const errs = [];

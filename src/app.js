@@ -37,6 +37,7 @@
       control.setAttribute("autocomplete", "off");
     }
     if (document.activeElement === control) return;
+    if (control.hasAttribute("data-user-text")) return; // learner-entered text: never localise digits
     if (control.value && /[0-9٠-٩]/.test(control.value)) {
       control.value = localizeDigits(control.value);
     }
@@ -134,7 +135,7 @@
   function translateUiNode(node){
     if(!node||node.nodeType!==Node.TEXT_NODE)return;
     const parent=node.parentElement;
-    if(!parent||parent.closest("script,style,noscript,code,pre,[translate='no'],[contenteditable='true']"))return;
+    if(!parent||parent.closest("script,style,noscript,code,pre,[translate='no'],[contenteditable='true'],[data-user-text]"))return;
     const next=translateUiText(node.nodeValue);
     if(next!==node.nodeValue)node.nodeValue=next;
   }
@@ -146,7 +147,7 @@
         if(next!==oldValue)element.setAttribute(attr,next);
       }
     });
-    if(element.matches("input:not([type='number']),textarea")&&element.value&&document.activeElement!==element){
+    if(element.matches("input:not([type='number']),textarea")&&!element.hasAttribute("data-user-text")&&element.value&&document.activeElement!==element){
       const next=translateUiText(element.value);if(next!==element.value)element.value=next;
     }
   }
@@ -340,7 +341,7 @@
     if (!costingScriptPromise) {
       costingScriptPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = assetUrl("src/modules/business-costing.js") + "?v=0.41.0";
+        script.src = assetUrl("src/modules/business-costing.js") + "?v=0.41.1";
         script.onload = resolve;
         script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
         document.body.appendChild(script);
@@ -361,7 +362,7 @@
     if (!trainingScriptPromise) {
       trainingScriptPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = assetUrl("src/modules/training.js") + "?v=0.41.0";
+        script.src = assetUrl("src/modules/training.js") + "?v=0.41.1";
         script.onload = resolve;
         script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
         document.body.appendChild(script);
@@ -378,7 +379,7 @@
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = assetUrl(src) + "?v=0.41.0";
+      script.src = assetUrl(src) + "?v=0.41.1";
       script.async = false; // download in parallel, execute in insertion order
       script.onload = resolve;
       script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
@@ -444,7 +445,7 @@
 
     try {
       const htmlUrl = assetUrl("src/modules/business-costing.html");
-      const response = await fetch(htmlUrl + "?v=0.41.0");
+      const response = await fetch(htmlUrl + "?v=0.41.1");
       if (!response.ok) throw new Error("تعذر تحميل ملف HTML: " + response.status + " — " + htmlUrl);
 
       host.innerHTML = await response.text();
