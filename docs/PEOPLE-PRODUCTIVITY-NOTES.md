@@ -87,3 +87,11 @@ The licence (English original, p. iv) states: *"Adaptations not endorsed by the 
 - The page-25 cartoon text is shown as its printed speech bubbles.
 - Printed keys (p. 103): A3 = b, a; A4 = b, a, c, a, c. Verified against the English manual.
 - Privacy: Activities 8–17 are not in the sensitive list (36, 38–42); the existing local-storage notice appears on every activity card.
+
+## Phase 4 (v0.41.0) — Parts V–VI
+- Added: Part V (printed pp. 39–49, PDF 50–60) and Part VI (pp. 51–62, PDF 62–73); Activities 18–33; Assessments 5–6. Printed answers (shown only on request): Activities 19, 23, 25 (p. 50) and 29, 31, 32 (p. 63). Printed key (p. 103): A5 = c, a, c, b, a; A6 = b, a, c. No score, pass mark or certificate.
+- New block types in the shell: `levels` (Maslow needs as a text list, level 5 → 1), `sub` (sub-heading), and `ol` with optional head/note/ref.
+- Figures not reproduced (text shown instead): Maslow staircase, teamwork and Sweet Cake cartoons, Lungu workflow pictures, hazard illustrations, PPE picture, Sukuma shop picture. Printed speech-bubble text and captions/labels are shown.
+- Source decisions kept as printed (not shown in the learner UI): A5-Q3 key = c although options a and b are also supported on p. 42; A6-Q2 key = a although the glossary describes good housekeeping as option c; “seven common types of waste” (p. 55) is followed by six items; the “Sweep” wording in the five S’s.
+- Known pre-existing issue (unchanged): the app UI translator may alter English words inside textareas in Arabic mode.
+- Not implemented: Parts VII–IX, end matter, print/PDF, backup/import.
