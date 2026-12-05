@@ -83,7 +83,7 @@
     modes: ['peopleproductivity'],
     external: {
       global: 'SIYBPeopleProductivity', rootSelector: '#ppRoot', bodyClass: 'mode-peopleproductivity', badge: 'PP', defaultSection: 'home',
-      scripts: ['src/modules/peopleproductivity-store.js', 'src/modules/peopleproductivity-data.js', 'src/modules/peopleproductivity.js']
+      scripts: ['src/modules/peopleproductivity-store.js', 'src/modules/peopleproductivity-data.js', 'src/modules/peopleproductivity-content-intro.js', 'src/modules/peopleproductivity-content-part1.js', 'src/modules/peopleproductivity-content-part2.js', 'src/modules/peopleproductivity-activities.js', 'src/modules/peopleproductivity-assessments.js', 'src/modules/peopleproductivity.js']
     }
   });
 

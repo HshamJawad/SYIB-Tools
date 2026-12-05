@@ -15,9 +15,9 @@ async function openPp(pg) {
 (async () => {
   // ---- static checks (no browser) ----
   const sw = read('service-worker.js'), app = read('src/app.js'), idx = read('index.html');
-  const ppFiles = ['src/modules/peopleproductivity-store.js', 'src/modules/peopleproductivity-data.js', 'src/modules/peopleproductivity.js'];
-  rec('Packaging', 'Service worker caches the stylesheet and the three module scripts', ['./styles/peopleproductivity.css'].concat(ppFiles.map((f) => './' + f)).every((f) => sw.includes('"' + f + '"')));
-  rec('Packaging', 'Version 0.38.0 consistent in service worker, app.js and index.html', /v0\.38\.0/.test(sw) && /0\.38\.0/.test(app) && /peopleproductivity\.css\?v=0\.38\.0/.test(idx) && !/0\.37\.0/.test(sw + app + idx));
+  const ppFiles = ['store', 'data', 'content-intro', 'content-part1', 'content-part2', 'activities', 'assessments', ''].map((x) => 'src/modules/peopleproductivity' + (x ? '-' + x : '') + '.js');
+  rec('Packaging', 'Service worker caches the stylesheet and all module scripts', ['./styles/peopleproductivity.css'].concat(ppFiles.map((f) => './' + f)).every((f) => sw.includes('"' + f + '"')));
+  rec('Packaging', 'Version 0.39.0 consistent in service worker, app.js and index.html', /v0\.39\.0/.test(sw) && /0\.39\.0/.test(app) && /peopleproductivity\.css\?v=0\.39\.0/.test(idx) && !/0\.37\.0/.test(sw + app + idx));
   rec('Collision', 'No module source other than Planning contains the action strings pp-add / pp-del', fs.readdirSync(path.join(ROOT, 'src/modules')).filter((f) => f.endsWith('.js') && !f.startsWith('planning')).every((f) => !/['"]pp-(add|del)['"]/.test(read('src/modules/' + f))));
   rec('Collision', 'People and Productivity sources never use data-act / action strings starting with "pp-"', ppFiles.every((f) => !/data-act=["']pp-|(act|action)\s*===?\s*['"]pp-/.test(read(f))));
   rec('Collision', 'No other stylesheet defines .pp- selectors; no id/class pp* in other modules or index.html', fs.readdirSync(path.join(ROOT, 'styles')).filter((f) => f !== 'peopleproductivity.css').every((f) => !/\.pp-[a-z]/.test(read('styles/' + f))) && !/(id|class)=["'][^"']*\bpp[A-Za-z-]/.test(idx) && fs.readdirSync(path.join(ROOT, 'src/modules')).filter((f) => !f.startsWith('peopleproductivity')).every((f) => !/ppRoot|SIYBPeopleProductivity|mode-peopleproductivity|siyb\.iyb\.peopleproductivity/.test(read('src/modules/' + f).replace(/registry\.js/, ''))  || f === 'registry.js'));
@@ -51,31 +51,29 @@ async function openPp(pg) {
   rec('Open', 'Badge PP; Arabic default is RTL', st.badge === 'PP' && st.dir === 'rtl');
   rec('Collision', 'Every rendered data-act is "ppx-" prefixed (never pp-add / pp-del)', st.acts.length > 0 && st.acts.every((a) => /^ppx-/.test(a)), st.acts.slice(0, 3).join());
   const txt = ad(await pg.evaluate(() => document.querySelector('#ppRoot').innerText));
-  rec('Content', 'Preliminary-translation notice, ILO attribution/disclaimers and SIYB-brand restriction present (Arabic)', /ترجمة أولية/.test(txt) && /CC BY-SA 3\.0 IGO/.test(txt) && /لم يُعدّها مكتب العمل الدولي/.test(txt) && /تأييد/.test(txt) && /SIYB/.test(txt) && /شعار/.test(txt));
+  rec('Content', 'Overview: one short preliminary-translation notice and a single Help link; no licence text (centralised in Help)', /ترجمة أولية/.test(txt) && !/CC BY-SA/.test(txt) && !/لم يُعدّها مكتب العمل الدولي/.test(txt) && await pg.evaluate(() => document.querySelectorAll('#ppRoot [data-welcome-tool="help"]').length === 1));
   rec('Content', 'Privacy reminder on the overview: entries stay on the device; no names or health details', /لا تكتب أسماء/.test(txt));
   rec('Content', 'No ILO emblem, SIYB logo or any image/SVG artwork in the module', await pg.evaluate(() => document.querySelectorAll('#ppRoot img, #ppRoot svg, #ppRoot picture, #ppRoot canvas').length === 0));
-  rec('Scope', 'Phase 1 has no inputs, forms, calculators or charts', await pg.evaluate(() => document.querySelectorAll('#ppRoot input,#ppRoot textarea,#ppRoot select,#ppRoot [data-calc],#ppRoot canvas').length === 0));
-  let ok = true; const secs = ['intro', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'end'];
+  rec('Scope', 'Overview has no inputs, calculators or charts', await pg.evaluate(() => document.querySelectorAll('#ppRoot input,#ppRoot textarea,#ppRoot select,#ppRoot [data-calc],#ppRoot canvas').length === 0));
+  let ok = true; const secs = ['p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'end'];
   for (const s of secs) { await pg.evaluate((x) => SIYBPeopleProductivity.open(x), s); await pg.waitForTimeout(100); const t = await pg.evaluate(() => document.querySelector('#ppRoot').innerText); if (!/لم تُضَف بعد/.test(t) || !/(?:المرحلة|المرحلة)/.test(t)) ok = false; }
-  rec('Sections', 'All 11 sections open and show their contents list with a later-phase placeholder', ok);
+  rec('Sections', 'Parts III–IX and the end matter (8 sections) open and show only their contents list with a later-phase placeholder', ok);
   await pg.evaluate(() => SIYBPeopleProductivity.open('p4')); await pg.waitForTimeout(150);
   const p4 = await pg.evaluate(() => ({ lis: document.querySelectorAll('#ppRoot .pp-topics li').length, meta: document.querySelector('#ppRoot .pp-meta').innerText, credit: document.querySelectorAll('#ppRoot .pp-credit').length, line: document.querySelectorAll('#ppRoot .pp-credit-line').length }));
   rec('Sections', 'Part IV lists its 8 manual headings and Activities 11–17 / Assessment 4', p4.lis === 8 && /11/.test(p4.meta.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) && /17/.test(p4.meta.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), JSON.stringify(p4));
-  rec('Sections', 'Section pages carry one short credit line and no full licence card (overview keeps the card)', p4.credit === 0 && p4.line === 1);
+  rec('Sections', 'Section pages carry no credit line or licence card', p4.credit === 0 && p4.line === 0);
   await pg.evaluate(() => SIYBPeopleProductivity.open('home')); await pg.waitForTimeout(150);
-  rec('Sections', 'Overview keeps the full Source and licence card', await pg.evaluate(() => document.querySelectorAll('#ppRoot .pp-credit').length === 1));
+  rec('Sections', 'Overview has no Source and licence card', await pg.evaluate(() => document.querySelectorAll('#ppRoot .pp-credit').length === 0));
   await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(600);
   const en = await pg.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, t: document.querySelector('#ppRoot').innerText, h: document.querySelector('#workspaceTitle').textContent, nav: document.querySelector('[data-nav-group="peopleproductivity"]').innerText }));
   rec('Language', 'English switch: LTR, English text only in module and its sub-menu', en.dir === 'ltr' && en.lang === 'en' && !AR.test(en.t) && !AR.test(en.nav) && /People and Productivity/.test(en.h), (en.t.match(/[؀-ۿ]+/g) || []).slice(0, 3).join());
-  rec('Language', 'English notices: preliminary translation, English sole authority, ILO licence, SIYB brand restriction', /preliminary translation/.test(en.t) && /sole authority/.test(en.t) && /CC BY-SA 3\.0 IGO/.test(en.t) && /cannot use the SIYB brand name and logo/.test(en.t));
+  rec('Language', 'English notices: preliminary translation and English sole authority', /preliminary translation/.test(en.t) && /sole authority/.test(en.t) && !/CC BY-SA/.test(en.t));
   await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(500);
   rec('Language', 'Back to Arabic restores RTL', await pg.evaluate(() => document.documentElement.dir === 'rtl' && /العاملون والإنتاجية/.test(document.querySelector('#workspaceTitle').textContent)));
   await pg.evaluate(() => SIYBPeopleProductivity.open('p6')); await pg.waitForTimeout(600); await pg.evaluate(() => SIYBPeopleProductivity.open('home')); await pg.waitForTimeout(600);
   const sto = await pg.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
   const added = Object.keys(sto).filter((k) => !(k in before));
-  rec('Storage', 'Only siyb.iyb.peopleproductivity.v1 added (plus language key if toggled)', added.filter((k) => k !== 'siyb-language' && k !== 'siyb.language').join() === 'siyb.iyb.peopleproductivity.v1', added.join());
-  const own = JSON.parse(sto['siyb.iyb.peopleproductivity.v1'] || '{}');
-  rec('Storage', 'Header only: schemaVersion 1, moduleId "peopleproductivity"; no learner answers stored', own.schemaVersion === 1 && own.moduleId === 'peopleproductivity' && Object.keys(own).sort().join() === 'language,lastSection,moduleId,schemaVersion,updatedAt', Object.keys(own).join());
+  rec('Storage', 'Browsing and opening sections creates no module storage record', added.filter((k) => k !== 'siyb-language' && k !== 'siyb.language').join() === '', added.join());
   rec('Storage', 'Other modules’ keys untouched', Object.keys(before).every((k) => k === 'siyb-language' || sto[k] === before[k]));
   await pg.evaluate(() => { localStorage.setItem('siyb.iyb.peopleproductivity.v1', '{bad json'); }); await pg.reload(); await pg.waitForTimeout(900); await openPp(pg);
   const cor = await pg.evaluate(() => ({ un: localStorage.getItem('siyb.iyb.peopleproductivity.v1.unreadable'), ok: !!document.querySelector('#ppRoot h2') }));
@@ -83,8 +81,6 @@ async function openPp(pg) {
   await pg.evaluate(() => { localStorage.setItem('siyb.iyb.peopleproductivity.v1', JSON.stringify({ schemaVersion: 1, moduleId: 'recordkeeping' })); localStorage.removeItem('siyb.iyb.peopleproductivity.v1.unreadable'); });
   await pg.reload(); await pg.waitForTimeout(900); await openPp(pg);
   rec('Storage', 'A foreign moduleId is rejected (treated as unreadable)', await pg.evaluate(() => !!localStorage.getItem('siyb.iyb.peopleproductivity.v1.unreadable')));
-  await pg.evaluate(() => SIYBPeopleProductivity.open('p5')); await pg.waitForTimeout(600); await pg.reload(); await pg.waitForTimeout(900); await openPp(pg);
-  rec('Persistence', 'Last visited section restored after reload', await pg.evaluate(() => SIYBPeopleProductivity.current() === 'p5'));
   await pg.evaluate(() => { SIYBPeopleProductivityStore.reset(); });
   rec('Storage', 'reset() removes the module key and its .unreadable copy', await pg.evaluate(() => localStorage.getItem('siyb.iyb.peopleproductivity.v1') === null && localStorage.getItem('siyb.iyb.peopleproductivity.v1.unreadable') === null));
   const css = await pg.evaluate(async () => { const t = await (await fetch('styles/peopleproductivity.css')).text(); const sels = t.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean).flatMap((s) => s.split(',').map((x) => x.trim())); return sels.filter((s) => !/^(@media.*|\.pp-.*)$/.test(s)); });

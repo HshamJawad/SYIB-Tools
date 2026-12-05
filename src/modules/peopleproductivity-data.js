@@ -8,15 +8,15 @@
 window.SIYB_PP_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
   const SECTIONS = [
-    { id: 'intro', icon: '◇', no: '', phase: 2, page: 'i',
+    { id: 'intro', icon: '◇', no: '', phase: 2, ready: true, page: 'i',
       title: B('المقدمة', 'Introduction'),
       topics: [B('ما موضوع هذا الدليل؟', 'What is this manual about?'), B('من ينبغي أن يقرأ هذا الدليل؟', 'Who should read this manual?'),
         B('أهداف هذا الدليل', 'Objectives of this manual'), B('كيف يُستخدم هذا الدليل؟', 'How to use this manual?')] },
-    { id: 'p1', no: 'I', icon: '◎', phase: 2, page: '01', acts: [1, 3], assessment: '1',
+    { id: 'p1', no: 'I', icon: '◎', phase: 2, ready: true, page: '01', acts: [1, 3], assessment: '1',
       title: B('الربط بين العاملين والإنتاجية', 'Linking People and Productivity'),
       topics: [B('ما هي الإنتاجية؟', 'What is productivity?'), B('هل العاملون مهمون للإنتاجية؟', 'Are people important to productivity?'),
         B('العاملون والقدرة التنافسية', 'People and competitiveness'), B('الملخص', 'Summary')] },
-    { id: 'p2', no: 'II', icon: '▤', phase: 2, page: '09', acts: [4, 7], assessment: '2',
+    { id: 'p2', no: 'II', icon: '▤', phase: 2, ready: true, page: '09', acts: [4, 7], assessment: '2',
       title: B('التأثير في الإنتاجية', 'Influencing Productivity'),
       topics: [B('عوامل الإنتاجية', 'Productivity factors'), B('مؤشرات الإنتاجية', 'Productivity indicators'),
         B('متابعة الإنتاجية', 'Monitoring productivity'), B('الملخص', 'Summary')] },
