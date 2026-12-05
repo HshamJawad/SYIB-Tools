@@ -21,8 +21,8 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const load = (f, g) => { const w = {}; new Function('window', read(f))(w); return w[g]; };
   const C = {}; ['intro', 'part1', 'part2'].forEach((x) => { const w = { SIYB_PP_CONTENT: {} }; new Function('window', read('src/modules/peopleproductivity-content-' + x + '.js'))(w); Object.assign(C, w.SIYB_PP_CONTENT); });
   const AC = load('src/modules/peopleproductivity-activities.js', 'SIYB_PP_ACTIVITIES'); const AS = load('src/modules/peopleproductivity-assessments.js', 'SIYB_PP_ASSESSMENTS');
-  rec('Scope', 'Content exists only for the Introduction, Part I and Part II', Object.keys(C).sort().join() === 'intro,p1,p2');
-  rec('Scope', 'Only Activities 1–7 and Assessments 1–2 are defined (nothing from Parts III–IX)', Object.keys(AC.A).join() === '1,2,3,4,5,6,7' && Object.keys(AS.S).join() === '1,2');
+  rec('Scope', 'Phase 2 content files define only the Introduction, Part I and Part II', Object.keys(C).sort().join() === 'intro,p1,p2');
+  rec('Scope', 'Phase 2 files define only Activities 1–7 and Assessments 1–2', Object.keys(AC.A).join() === '1,2,3,4,5,6,7' && Object.keys(AS.S).join() === '1,2');
   const flat = JSON.stringify([C, AC, AS]); const flatP = JSON.stringify([C.p1, C.p2, AC, AS]);
   rec('Scope', 'No Part III–IX terms in Part I–II, activity or assessment data (organizational structure, recruitment, wages, grievance, discipline…)', !/Setting up an organizational structure|job description|employment agreement|Can You Help|Action Plan|grievance|disciplin/.test(flatP));
   const seq = (c) => c.blocks.filter((b) => b.t === 'act' || b.t === 'assess').map((b) => b.t[0] + b.n).join();

@@ -1,4 +1,4 @@
-# People and Productivity — implementation notes (Phase 2, v0.39.0)
+# People and Productivity — implementation notes (Phase 3, v0.40.0)
 
 Source: ILO, *Improve Your Business (IYB): People and Productivity*, 2015 (English original) — the **sole content authority**. Arabic in the app is a **preliminary translation** (not an official ILO translation). The Arabic edition, if supplied later, is a comparison reference only.
 
@@ -67,3 +67,23 @@ The licence (English original, p. iv) states: *"Adaptations not endorsed by the 
 - Arabic is preliminary; English is the authority.
 - Known platform behaviour (pre-existing, outside this module): the app's UI translator rewrites English words inside textarea values while the app is in Arabic mode (e.g. "of" → "من"); text typed in English may display changed after re-render. Not changed here; recommended for a separate fix.
 - Digit localiser rewrites digits in `value` attributes; radio values therefore use letters (a–d).
+
+## Phase 3 (v0.40.0) — Parts III–IV
+
+**Delivered:** Part III (printed pp. 19–23, Activities 8–10, Assessment 3) and Part IV (pp. 25–38, Activities 11–17, Assessment 4), with printed/PDF page references on every block. Parts V–IX remain placeholders.
+
+**Files added:** `peopleproductivity-content-part3.js`, `-content-part4.js`, `-activities-p34.js`, `-assessments-p34.js`, `tests/peopleproductivity-qa-phase3.js`. Shell gains four generic block types (`table`, `kv`, `form`, `tree`) and an optional summary lead-in; no new storage group.
+
+**Templates (source-supported only):** Activity 13 = the manual's 10-field job-description template (labels as printed on pp. 28–29); Activity 15 Q3 = the 8 labelled lines of the manual's model employment agreement (p. 38). Entries stay on the device; no print/export (Phase 7 only if approved).
+
+**Printed answers (shown on request):** Activity 9 (org chart), 11, 13, 15. Activities 8, 10, 12, 14, 16, 17 have none in the manual.
+
+**Source limitations and decisions**
+- The Activity 9 printed answer is an organization-chart image and the p. 20 Dunder Cement figure is an illustration with characters: neither is reproduced; each is shown as an indented outline list of the printed labels. No org-chart builder is provided. A faithful static original diagram could be proposed for approval.
+- Activity 15 printed answer says "trail day"; shown as **"trial day"** with a visible note (owner-approved correction).
+- Activity 15 Q1 answer is printed as two questions (preserved as printed).
+- Part IV job-description example and answer use "Job requirements :" / "Salary and benefits" wording as printed; the template uses "Salary".
+- The HIV/AIDS sentence that crosses pp. 33–34 is kept as one paragraph (ref p. 33).
+- The page-25 cartoon text is shown as its printed speech bubbles.
+- Printed keys (p. 103): A3 = b, a; A4 = b, a, c, a, c. Verified against the English manual.
+- Privacy: Activities 8–17 are not in the sensitive list (36, 38–42); the existing local-storage notice appears on every activity card.

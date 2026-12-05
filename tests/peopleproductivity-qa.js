@@ -17,7 +17,7 @@ async function openPp(pg) {
   const sw = read('service-worker.js'), app = read('src/app.js'), idx = read('index.html');
   const ppFiles = ['store', 'data', 'content-intro', 'content-part1', 'content-part2', 'activities', 'assessments', ''].map((x) => 'src/modules/peopleproductivity' + (x ? '-' + x : '') + '.js');
   rec('Packaging', 'Service worker caches the stylesheet and all module scripts', ['./styles/peopleproductivity.css'].concat(ppFiles.map((f) => './' + f)).every((f) => sw.includes('"' + f + '"')));
-  rec('Packaging', 'Version 0.39.0 consistent in service worker, app.js and index.html', /v0\.39\.0/.test(sw) && /0\.39\.0/.test(app) && /peopleproductivity\.css\?v=0\.39\.0/.test(idx) && !/0\.37\.0/.test(sw + app + idx));
+  rec('Packaging', 'Version 0.40.0 consistent in service worker, app.js and index.html', /v0\.40\.0/.test(sw) && /0\.40\.0/.test(app) && /peopleproductivity\.css\?v=0\.40\.0/.test(idx) && !/0\.37\.0/.test(sw + app + idx));
   rec('Collision', 'No module source other than Planning contains the action strings pp-add / pp-del', fs.readdirSync(path.join(ROOT, 'src/modules')).filter((f) => f.endsWith('.js') && !f.startsWith('planning')).every((f) => !/['"]pp-(add|del)['"]/.test(read('src/modules/' + f))));
   rec('Collision', 'People and Productivity sources never use data-act / action strings starting with "pp-"', ppFiles.every((f) => !/data-act=["']pp-|(act|action)\s*===?\s*['"]pp-/.test(read(f))));
   rec('Collision', 'No other stylesheet defines .pp- selectors; no id/class pp* in other modules or index.html', fs.readdirSync(path.join(ROOT, 'styles')).filter((f) => f !== 'peopleproductivity.css').every((f) => !/\.pp-[a-z]/.test(read('styles/' + f))) && !/(id|class)=["'][^"']*\bpp[A-Za-z-]/.test(idx) && fs.readdirSync(path.join(ROOT, 'src/modules')).filter((f) => !f.startsWith('peopleproductivity')).every((f) => !/ppRoot|SIYBPeopleProductivity|mode-peopleproductivity|siyb\.iyb\.peopleproductivity/.test(read('src/modules/' + f).replace(/registry\.js/, ''))  || f === 'registry.js'));
@@ -55,12 +55,12 @@ async function openPp(pg) {
   rec('Content', 'Privacy reminder on the overview: entries stay on the device; no names or health details', /لا تكتب أسماء/.test(txt));
   rec('Content', 'No ILO emblem, SIYB logo or any image/SVG artwork in the module', await pg.evaluate(() => document.querySelectorAll('#ppRoot img, #ppRoot svg, #ppRoot picture, #ppRoot canvas').length === 0));
   rec('Scope', 'Overview has no inputs, calculators or charts', await pg.evaluate(() => document.querySelectorAll('#ppRoot input,#ppRoot textarea,#ppRoot select,#ppRoot [data-calc],#ppRoot canvas').length === 0));
-  let ok = true; const secs = ['p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'end'];
+  let ok = true; const secs = ['p5', 'p6', 'p7', 'p8', 'p9', 'end'];
   for (const s of secs) { await pg.evaluate((x) => SIYBPeopleProductivity.open(x), s); await pg.waitForTimeout(100); const t = await pg.evaluate(() => document.querySelector('#ppRoot').innerText); if (!/لم تُضَف بعد/.test(t) || !/(?:المرحلة|المرحلة)/.test(t)) ok = false; }
-  rec('Sections', 'Parts III–IX and the end matter (8 sections) open and show only their contents list with a later-phase placeholder', ok);
+  rec('Sections', 'Parts V–IX and the end matter (6 sections) open and show only their contents list with a later-phase placeholder', ok);
   await pg.evaluate(() => SIYBPeopleProductivity.open('p4')); await pg.waitForTimeout(150);
   const p4 = await pg.evaluate(() => ({ lis: document.querySelectorAll('#ppRoot .pp-topics li').length, meta: document.querySelector('#ppRoot .pp-meta').innerText, credit: document.querySelectorAll('#ppRoot .pp-credit').length, line: document.querySelectorAll('#ppRoot .pp-credit-line').length }));
-  rec('Sections', 'Part IV lists its 8 manual headings and Activities 11–17 / Assessment 4', p4.lis === 8 && /11/.test(p4.meta.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) && /17/.test(p4.meta.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), JSON.stringify(p4));
+  rec('Sections', 'Part IV (available since Phase 3) shows Activities 11–17 / Assessment 4 and no placeholder list', p4.lis === 0 && /11/.test(p4.meta.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) && /17/.test(p4.meta.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), JSON.stringify(p4));
   rec('Sections', 'Section pages carry no credit line or licence card', p4.credit === 0 && p4.line === 0);
   await pg.evaluate(() => SIYBPeopleProductivity.open('home')); await pg.waitForTimeout(150);
   rec('Sections', 'Overview has no Source and licence card', await pg.evaluate(() => document.querySelectorAll('#ppRoot .pp-credit').length === 0));

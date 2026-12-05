@@ -67,12 +67,22 @@
     return `<div class="pp-scroll"><table class="pp-tbl pp-tbl-a2">${out}</tbody></table></div>`;
   };
   const a5head = () => `<thead><tr><th scope="col">${X('المشكلات', 'Problems')}</th><th scope="col">${X('كيف يمكن التحسين؟', 'How to improve?')}</th><th scope="col">${X('مؤشرات الإنتاجية', 'Productivity indicators')}</th></tr></thead>`;
+  const cell = (c) => {
+    if (c && c.ol) return `<ol class="pp-list">${c.ol.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
+    if (c && c.ul) return `<ul class="pp-list">${c.ul.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`;
+    if (typeof c === 'string') return `<bdi dir="ltr">${esc(c)}</bdi>`;
+    return esc(T(c)).replace(/\n/g, '<br>');
+  };
+  const genTable = (b) => `<div class="pp-scroll"><table class="pp-tbl pp-tbl-${b.cls || 'g'}"><thead><tr>${b.head.map((h) => `<th scope="col">${esc(T(h))}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr><th scope="row">${cell(r[0])}</th>${r.slice(1).map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const kvTable = (b) => `${b.ref ? ref(b.ref) : ''}<table class="pp-tbl pp-tbl-kv">${b.title ? `<caption>${esc(T(b.title))}</caption>` : ''}<tbody>${b.rows.map((r) => `<tr><th scope="row" data-label="">${cell(r[0])}</th><td>${cell(r[1])}</td></tr>`).join('')}</tbody></table>`;
+  const treeNode = (n) => `<li><span class="pp-node">${typeof n.name === 'string' ? nm(n.name) : esc(T(n.name))}</span>${n.kids ? `<ul>${n.kids.map(treeNode).join('')}</ul>` : ''}</li>`;
+  const treeBlock = (b) => `<figure class="pp-tree">${b.cap ? `<figcaption>${esc(T(b.cap))} ${b.ref ? ref(b.ref) : ''}</figcaption>` : ''}<ul class="pp-tree-root">${treeNode(b.tree)}</ul>${b.note ? `<p class="pp-small">${esc(T(b.note))}</p>` : ''}</figure>`;
+  const formBlock = (b) => `<div class="pp-form">${b.items.map((it) => `<div class="pp-formrow"><label class="pp-fieldlabel" for="ppf-${b.id}-${it.k}">${esc(T(it.label))}</label>${field(b.id + '.' + it.k, it.label, it.rows, 'ppf-' + b.id + '-' + it.k)}</div>`).join('')}</div>`;
   function actBlock(b, n) {
     const a = ACTS()[n];
     if (b.t === 'p') return `<p>${esc(T(b.x))}</p>`;
     if (b.t === 'ul') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`;
     if (b.t === 'field') return `${b.q ? `<p class="pp-q">${esc(T(b.q))}</p>` : ''}${field(b.id, b.q, b.rows, 'ppf-' + b.id.replace(/\./g, '-'))}`;
-    if (b.t === 'table') return staticTable(b);
     if (b.t === 'appnote') return `<p class="pp-appnote">${appTag()} ${esc(T(b.x))}</p>`;
     if (b.t === 'data6') {
       return `<div class="pp-scroll"><table class="pp-tbl pp-tbl-data"><thead><tr><th scope="col">${X('الأسبوع', 'Week')}</th>${a.weeks.map((_, i) => `<th scope="col">${i + 1}</th>`).join('')}</tr></thead><tbody>
@@ -84,6 +94,10 @@
         <td data-label="${esc(X('كيف يمكن التحسين؟', 'How to improve?'))}">${field('a5.r' + (i + 1) + '.how', X('كيف يمكن التحسين؟ – الصف ' + (i + 1), 'How to improve? – row ' + (i + 1)), 3, 'ppf-a5-' + (i + 1) + '-how')}</td>
         <td data-label="${esc(X('مؤشرات الإنتاجية', 'Productivity indicators'))}">${field('a5.r' + (i + 1) + '.ind', X('مؤشرات الإنتاجية – الصف ' + (i + 1), 'Productivity indicators – row ' + (i + 1)), 3, 'ppf-a5-' + (i + 1) + '-ind')}</td></tr>`).join('')}</tbody></table>`;
     }
+    if (b.t === 'form') return formBlock(b);
+    if (b.t === 'tree') return treeBlock(b);
+    if (b.t === 'kv') return kvTable(b);
+    if (b.t === 'table') return b.cls === 'a2' ? staticTable(b) : genTable(b);
     if (b.t === 'a5ans') {
       return `<table class="pp-tbl pp-tbl-a5ans">${a5head()}<tbody>${a.rows5.map((r) => `<tr><th scope="row" data-label="${esc(X('المشكلات', 'Problems'))}">${esc(T(r[0]))}</th>
         <td data-label="${esc(X('كيف يمكن التحسين؟', 'How to improve?'))}"><ul class="pp-list">${r[1].map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></td>
@@ -134,13 +148,15 @@
       case 'ol': return `<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
       case 'quote': return `<blockquote class="pp-quote">${esc(T(b.x))}</blockquote>`;
       case 'note': return `<div class="pp-keynote">${b.ref ? ref(b.ref) : ''}<p>${lines(b.x)}</p></div>`;
-      case 'sum': return `<section class="pp-summary" aria-label="${esc(X('الملخص', 'Summary'))}"><h3>${X('الملخص', 'Summary')}</h3>${ref(b.ref)}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></section>`;
+      case 'sum': return `<section class="pp-summary" aria-label="${esc(X('الملخص', 'Summary'))}"><h3>${X('الملخص', 'Summary')}</h3>${ref(b.ref)}${b.lead ? `<p>${esc(T(b.lead))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></section>`;
       case 'io': {
         const ar = lang() === 'ar'; const arrow = `<span class="pp-io-arrow${ar ? ' rtl' : ''}" aria-hidden="true">${ar ? '←' : '→'}</span>`;
         return `<figure class="pp-io" aria-label="${esc(X('مخطط المدخلات والمخرجات', 'Input and output diagram'))}"><div class="pp-io-box"><strong>${esc(T(b.input))}</strong><ul>${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></div>${arrow}<div class="pp-io-box biz"><strong>${esc(T(b.biz))}</strong></div>${arrow}<div class="pp-io-box"><strong>${esc(T(b.output))}</strong><p>${esc(T(b.outText))}</p></div></figure>`;
       }
       case 'cases': return `<div class="pp-cases"><p class="pp-small">${esc(T(b.note))}</p><div class="pp-case-grid">${b.items.map((c) => `<article class="pp-case">${c.name ? `<h4>${nm(c.name)}</h4>` : ''}${c.cap ? `<p class="pp-cap">${esc(T(c.cap))}</p>` : ''}${c.bubbles.map((x) => `<p class="pp-bubble">“${esc(T(x))}”</p>`).join('')}</article>`).join('')}</div></div>`;
       case 'ind': return `<article class="pp-ind"><h4>${nm(b.name)} ${ref(b.ref)}</h4>${b.groups.map((g) => `<p class="pp-indhead">${esc(T(g.head))}</p><ul class="pp-list">${g.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`).join('')}</article>`;
+      case 'tree': return treeBlock(b);
+      case 'kv': return kvTable(b);
       case 'act': return renderActivity(b.n);
       case 'assess': return renderAssessment(b.n);
       default: return '';
