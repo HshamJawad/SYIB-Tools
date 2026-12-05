@@ -122,3 +122,5 @@
   .pp-tbl-kv th,.pp-tbl-kv td{display:block;width:auto;border:0;border-bottom:1px solid #eef3f5}
   .pp-tbl-kv tr{display:block;margin-bottom:8px;border:1px solid #cfd9e0;border-radius:10px}
 }
+.pp-levels-list{margin:0 0 10px;padding-inline-start:24px}.pp-levels-list li{margin-bottom:8px}
+.pp-sub{margin:14px 0 6px;font-size:1.02em}

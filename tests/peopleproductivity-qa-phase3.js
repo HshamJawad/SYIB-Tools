@@ -51,7 +51,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   await pg.evaluate((k) => { localStorage.removeItem(k); }, KEY);
   await openPp(pg);
   for (const id of ['p3', 'p4']) { await go(pg, id); const t = await text(pg); rec('Sections', `${id}: available with content, no placeholder (Arabic)`, !/لم تُضَف بعد/.test(t) && AR.test(t) && await pg.evaluate(() => document.querySelectorAll('#ppRoot .pp-content > *').length > 5)); }
-  await go(pg, 'p5'); rec('Sections', 'Part V is still a later-phase placeholder', await pg.evaluate(() => !!document.querySelector('#ppRoot .pp-placeholder') && document.querySelectorAll('#ppRoot details.pp-act').length === 0));
+  await go(pg, 'p7'); rec('Sections', 'Part VII is still a later-phase placeholder', await pg.evaluate(() => !!document.querySelector('#ppRoot .pp-placeholder') && document.querySelectorAll('#ppRoot details.pp-act').length === 0));
   rec('Storage', 'Opening Parts III and IV creates no storage record', (await pg.evaluate((k) => localStorage.getItem(k), KEY)) === null);
   await go(pg, 'p3');
   const p3 = await pg.evaluate(() => ({ order: [...document.querySelectorAll('#ppRoot details.pp-act, #ppRoot .pp-assess')].map((e) => e.id).join(), h: document.querySelectorAll('#ppRoot .pp-h2').length, tree: document.querySelectorAll('#ppRoot .pp-tree').length, openCnt: document.querySelectorAll('#ppRoot details[open]').length, keys: document.querySelectorAll('#ppRoot .pp-keymark').length, lead: /Summary|الملخص/.test(document.querySelector('#ppRoot .pp-summary').innerText) }));

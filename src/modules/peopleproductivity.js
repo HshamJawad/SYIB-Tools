@@ -82,6 +82,7 @@
     const a = ACTS()[n];
     if (b.t === 'p') return `<p>${esc(T(b.x))}</p>`;
     if (b.t === 'ul') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`;
+    if (b.t === 'ol') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
     if (b.t === 'field') return `${b.q ? `<p class="pp-q">${esc(T(b.q))}</p>` : ''}${field(b.id, b.q, b.rows, 'ppf-' + b.id.replace(/\./g, '-'))}`;
     if (b.t === 'appnote') return `<p class="pp-appnote">${appTag()} ${esc(T(b.x))}</p>`;
     if (b.t === 'data6') {
@@ -145,10 +146,12 @@
       case 'h2': return `<h3 class="pp-h2">${b.no ? `<bdi>${esc(b.no)}</bdi> ` : ''}${esc(T(b.title))}</h3>${ref(b.ref)}`;
       case 'p': return `<p>${b.ref ? ref(b.ref) + ' ' : ''}${esc(T(b.x))}</p>`;
       case 'ul': return `<div class="pp-blk">${b.ref ? ref(b.ref) : ''}${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></div>`;
-      case 'ol': return `<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
+      case 'ol': return `<div class="pp-blk">${b.ref ? ref(b.ref) : ''}${b.head ? `<p>${esc(T(b.head))}</p>` : ''}${b.note ? `<p class="pp-small">${esc(T(b.note))}</p>` : ''}<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol></div>`;
+      case 'levels': return `<div class="pp-blk pp-levels">${b.ref ? ref(b.ref) : ''}${b.note ? `<p class="pp-small">${esc(T(b.note))}</p>` : ''}<ol class="pp-levels-list">${b.items.map((i) => `<li><strong>${esc(T(i.h))}</strong>${i.ref ? ' ' + ref(i.ref) : ''}<br>${esc(T(i.x))}</li>`).join('')}</ol></div>`;
+      case 'sub': return `<h4 class="pp-sub">${b.ref ? ref(b.ref) + ' ' : ''}${esc(T(b.x))}</h4>`;
       case 'quote': return `<blockquote class="pp-quote">${esc(T(b.x))}</blockquote>`;
       case 'note': return `<div class="pp-keynote">${b.ref ? ref(b.ref) : ''}<p>${lines(b.x)}</p></div>`;
-      case 'sum': return `<section class="pp-summary" aria-label="${esc(X('الملخص', 'Summary'))}"><h3>${X('الملخص', 'Summary')}</h3>${ref(b.ref)}${b.lead ? `<p>${esc(T(b.lead))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></section>`;
+      case 'sum': return `<section class="pp-summary" aria-label="${esc(X('الملخص', 'Summary'))}"><h3>${X('الملخص', 'Summary')}</h3>${ref(b.ref)}${b.lead ? `<p>${esc(T(b.lead))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${lines(i)}</li>`).join('')}</ul></section>`;
       case 'io': {
         const ar = lang() === 'ar'; const arrow = `<span class="pp-io-arrow${ar ? ' rtl' : ''}" aria-hidden="true">${ar ? '←' : '→'}</span>`;
         return `<figure class="pp-io" aria-label="${esc(X('مخطط المدخلات والمخرجات', 'Input and output diagram'))}"><div class="pp-io-box"><strong>${esc(T(b.input))}</strong><ul>${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul></div>${arrow}<div class="pp-io-box biz"><strong>${esc(T(b.biz))}</strong></div>${arrow}<div class="pp-io-box"><strong>${esc(T(b.output))}</strong><p>${esc(T(b.outText))}</p></div></figure>`;
