@@ -129,3 +129,20 @@
 .pp-tbl-gloss th,.pp-tbl-gloss td{vertical-align:top}
 .pp-tbl-wood td,.pp-tbl-plan-ex td{text-align:start}
 @media (max-width:900px){.pp-plan{grid-template-columns:1fr}.pp-plan-col .pp-input{min-height:110px}.pp-tbl-gloss thead{display:none}.pp-tbl-gloss tr{display:block;margin-bottom:8px;border:1px solid #cfd9e0;border-radius:10px}.pp-tbl-gloss th,.pp-tbl-gloss td{display:block;border:0}.pp-tbl-gloss td::before{content:attr(data-label) ": ";font-weight:600}}
+/* ---- Phase 7: print / PDF output for templates (screen: hidden; print: only the template document) ---- */
+.pp-printdoc{display:none}
+@media print{
+  @page{margin:16mm}
+  body.pp-printing > *:not(#ppPrint){display:none!important}
+  body.pp-printing{background:#fff!important}
+  body.pp-printing #ppPrint{display:block!important;color:#000;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:12pt;line-height:1.45}
+  .pp-print-title{font-size:18pt;text-align:center;margin:0 0 12pt}
+  .pp-print-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .pp-print-tbl th,.pp-print-tbl td{border:1px solid #000;padding:6pt 8pt;vertical-align:top;text-align:start;overflow-wrap:anywhere}
+  .pp-print-tbl th{width:32%;font-weight:700;background:#eee}
+  .pp-print-tbl thead th{width:auto;text-align:center}
+  .pp-print-tbl tr{break-inside:avoid}
+  .pp-print-val{white-space:pre-wrap;min-height:28pt}
+  .pp-print-plan .pp-print-val{height:150mm}
+  .pp-print-note{margin-top:12pt;font-size:9pt;color:#333}
+}

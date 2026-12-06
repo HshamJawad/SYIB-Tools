@@ -86,7 +86,7 @@
     if (b.t === 'ul') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`;
     if (b.t === 'ol') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
     if (b.t === 'field') return `${b.q ? `<p class="pp-q">${esc(T(b.q))}</p>` : ''}${field(b.id, b.q, b.rows, 'ppf-' + b.id.replace(/\./g, '-'))}`;
-    if (b.t === 'plan') return `<div class="pp-plan" role="group" aria-label="${esc(X('خطة العمل', 'Action plan'))}">${[['what', 'ما المشكلة؟ (WHAT)', 'WHAT is the problem?'], ['how', 'كيف تحلها؟ (HOW)', 'HOW do you solve the problem?'], ['who', 'من سيحلها؟ (WHO)', 'WHO will solve the problem?'], ['when', 'متى ستُحل؟ (WHEN)', 'WHEN will the problem be solved?']].map((c) => `<div class="pp-plan-col"><label class="pp-fieldlabel" for="ppf-ap-${c[0]}">${esc(X(c[1], c[2]))}</label>${field('ap.' + c[0], X(c[1], c[2]), 6, 'ppf-ap-' + c[0])}</div>`).join('')}</div>`;
+    if (b.t === 'plan') return `<div class="pp-plan" role="group" aria-label="${esc(X('خطة العمل', 'Action plan'))}">${PLAN_COLS.map((c) => `<div class="pp-plan-col"><label class="pp-fieldlabel" for="ppf-ap-${c[0]}">${esc(X(c[1], c[2]))}</label>${field('ap.' + c[0], X(c[1], c[2]), 6, 'ppf-ap-' + c[0])}</div>`).join('')}</div>`;
     if (b.t === 'appnote') return `<p class="pp-appnote">${appTag()} ${esc(T(b.x))}</p>`;
     if (b.t === 'data6') {
       return `<div class="pp-scroll"><table class="pp-tbl pp-tbl-data"><thead><tr><th scope="col">${X('الأسبوع', 'Week')}</th>${a.weeks.map((_, i) => `<th scope="col">${i + 1}</th>`).join('')}</tr></thead><tbody>
@@ -109,6 +109,37 @@
     }
     return '';
   }
+  /* ---- Phase 7: print / PDF of the three source-based templates only (job description, employment agreement, Action Plan) ---- */
+  const PLAN_COLS = [['what', 'ما المشكلة؟ (WHAT)', 'WHAT is the problem?'], ['how', 'كيف تحلها؟ (HOW)', 'HOW do you solve the problem?'], ['who', 'من سيحلها؟ (WHO)', 'WHO will solve the problem?'], ['when', 'متى ستُحل؟ (WHEN)', 'WHEN will the problem be solved?']];
+  const PRINT_TPL = { 13: 'jd', 15: 'ea', 107: 'ap' };
+  const PRINT_TITLE = { jd: ['الوصف الوظيفي', 'JOB DESCRIPTION'], ea: ['اتفاق العمل', 'EMPLOYMENT AGREEMENT'], ap: ['خطة العمل', 'Action plan'] };
+  const val = (path) => String(store.get('activities.' + path, '') || '');
+  const printVal = (v) => `<td class="pp-print-val" translate="no" data-user-text dir="auto">${esc(v)}</td>`;
+  function printHtml(tpl) {
+    const title = X(PRINT_TITLE[tpl][0], PRINT_TITLE[tpl][1]);
+    const note = X('وثيقة أعدّها المتعلم باستخدام «أدوات ورشة SIYB الرقمية». ليست نموذجاً رسمياً من منظمة العمل الدولية ولا شهادة.', 'Prepared by the learner with the SIYB Digital Workshop Tools. This is not an official ILO form or certificate.');
+    let table;
+    if (tpl === 'ap') {
+      table = `<table class="pp-print-tbl pp-print-plan"><thead><tr>${PLAN_COLS.map((c) => `<th scope="col">${esc(X(c[1], c[2]))}</th>`).join('')}</tr></thead><tbody><tr>${PLAN_COLS.map((c) => printVal(val('ap.' + c[0]))).join('')}</tr></tbody></table>`;
+    } else {
+      const n = tpl === 'jd' ? 13 : 15; const form = ACTS()[n].blocks.find((b) => b.t === 'form');
+      table = `<table class="pp-print-tbl"><tbody>${form.items.map((it) => `<tr><th scope="row">${esc(T(it.label))}</th>${printVal(val('a' + n + '.' + it.k))}</tr>`).join('')}</tbody></table>`;
+    }
+    return `<h1 class="pp-print-title">${esc(title)}</h1>${table}<p class="pp-print-note">${esc(note)}</p>`;
+  }
+  function printTemplate(tpl, opts) {
+    if (!PRINT_TITLE[tpl]) return false;
+    clearPrint();
+    const d = document.createElement('div'); d.id = 'ppPrint'; d.className = 'pp-printdoc'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = printHtml(tpl);
+    document.body.appendChild(d); document.body.classList.add('pp-printing');
+    if (opts && opts.noDialog) return true;
+    try { window.print(); } finally { clearPrint(); }
+    return true;
+  }
+  function clearPrint() { const d = document.getElementById('ppPrint'); if (d) d.remove(); document.body.classList.remove('pp-printing'); }
+  window.addEventListener('afterprint', clearPrint);
+  const printBtn = (n) => PRINT_TPL[n] ? `<p class="pp-actions"><button type="button" class="pp-btn" data-act="ppx-print" data-tpl="${PRINT_TPL[n]}">${X('طباعة / حفظ بصيغة PDF', 'Print / save as PDF')}</button></p>` : '';
+
   function renderActivity(n) {
     const a = ACTS()[n]; if (!a) return '';
     const isOpen = ui.openAct === n; const shown = !!ui.revealed['act' + n];
@@ -116,7 +147,7 @@
       ? `<div class="pp-answer" role="region" aria-label="${esc(a.label ? X('الإجابة المطبوعة: ', 'Printed answer: ') + T(a.label) : X('الإجابة المطبوعة للنشاط ' + n, 'Printed answer for Activity ' + n))}"><p class="pp-anshead"><strong>${X('الإجابات (كما في الدليل)', 'Answers (as printed in the manual)')}</strong> ${ref(a.answerRef)}</p>${a.answer.map((b) => actBlock(b, n)).join('')}<button type="button" class="pp-btn" data-act="ppx-ans" data-n="${n}">${X('إخفاء الإجابة', 'Hide the answer')}</button></div>`
       : `<button type="button" class="pp-btn" data-act="ppx-ans" data-n="${n}">${X('عرض الإجابة المطبوعة', 'Show the printed answer')} ${ref(a.answerRef)}</button>`}</div>` : '';
     return `<details class="pp-act" id="ppAct${n}" data-n="${n}"${isOpen ? ' open' : ''}><summary><span class="pp-act-tag">${a.label ? esc(T(a.label)) : `${X('النشاط ', 'Activity ')}<bdi>${n}</bdi>`}</span> ${ref(a.ref)}</summary>
-      <div class="pp-act-body">${a.blocks.map((b) => actBlock(b, n)).join('')}<p class="pp-small">${X('تُحفظ إجاباتك على هذا الجهاز فقط.', 'Your entries are saved on this device only.')}</p>${ans}</div></details>`;
+      <div class="pp-act-body">${a.blocks.map((b) => actBlock(b, n)).join('')}${printBtn(n)}<p class="pp-small">${X('تُحفظ إجاباتك على هذا الجهاز فقط.', 'Your entries are saved on this device only.')}</p>${ans}</div></details>`;
   }
 
   function renderAssessment(n) {
@@ -225,6 +256,7 @@
   function onAction(b) {
     const a = b.dataset.act; const n = Number(b.dataset.n);
     if (a === 'ppx-go') return open(b.dataset.id);
+    if (a === 'ppx-print') return printTemplate(b.dataset.tpl);
     if (a === 'ppx-ans') { ui.revealed['act' + n] = !ui.revealed['act' + n]; ui.openAct = n; return render(true); }
     if (a === 'ppx-akey') { ui.revealed['as' + n] = true; ui.msg['as' + n] = ''; return render(true); }
     if (a === 'ppx-acheck') {
@@ -261,7 +293,7 @@
     buildNav();
     open(currentId);
   }
-  window.SIYBPeopleProductivity = { mount, open, current: () => currentId, refresh: () => { buildNav(); render(true); }, sections: NAV.map((s) => s.id) };
+  window.SIYBPeopleProductivity = { printTemplate, mount, open, current: () => currentId, refresh: () => { buildNav(); render(true); }, sections: NAV.map((s) => s.id) };
   window.addEventListener('siyb:languagechange', () => {
     if (!root) return;
     if (document.body.classList.contains('mode-peopleproductivity')) window.SIYBPeopleProductivity.refresh(); else buildNav();
