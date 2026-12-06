@@ -86,6 +86,7 @@
     if (b.t === 'ul') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`;
     if (b.t === 'ol') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
     if (b.t === 'field') return `${b.q ? `<p class="pp-q">${esc(T(b.q))}</p>` : ''}${field(b.id, b.q, b.rows, 'ppf-' + b.id.replace(/\./g, '-'))}`;
+    if (b.t === 'plan') return `<div class="pp-plan" role="group" aria-label="${esc(X('خطة العمل', 'Action plan'))}">${[['what', 'ما المشكلة؟ (WHAT)', 'WHAT is the problem?'], ['how', 'كيف تحلها؟ (HOW)', 'HOW do you solve the problem?'], ['who', 'من سيحلها؟ (WHO)', 'WHO will solve the problem?'], ['when', 'متى ستُحل؟ (WHEN)', 'WHEN will the problem be solved?']].map((c) => `<div class="pp-plan-col"><label class="pp-fieldlabel" for="ppf-ap-${c[0]}">${esc(X(c[1], c[2]))}</label>${field('ap.' + c[0], X(c[1], c[2]), 6, 'ppf-ap-' + c[0])}</div>`).join('')}</div>`;
     if (b.t === 'appnote') return `<p class="pp-appnote">${appTag()} ${esc(T(b.x))}</p>`;
     if (b.t === 'data6') {
       return `<div class="pp-scroll"><table class="pp-tbl pp-tbl-data"><thead><tr><th scope="col">${X('الأسبوع', 'Week')}</th>${a.weeks.map((_, i) => `<th scope="col">${i + 1}</th>`).join('')}</tr></thead><tbody>
@@ -112,9 +113,9 @@
     const a = ACTS()[n]; if (!a) return '';
     const isOpen = ui.openAct === n; const shown = !!ui.revealed['act' + n];
     const ans = a.answer ? `<div class="pp-ansbox">${shown
-      ? `<div class="pp-answer" role="region" aria-label="${esc(X('الإجابة المطبوعة للنشاط ' + n, 'Printed answer for Activity ' + n))}"><p class="pp-anshead"><strong>${X('الإجابات (كما في الدليل)', 'Answers (as printed in the manual)')}</strong> ${ref(a.answerRef)}</p>${a.answer.map((b) => actBlock(b, n)).join('')}<button type="button" class="pp-btn" data-act="ppx-ans" data-n="${n}">${X('إخفاء الإجابة', 'Hide the answer')}</button></div>`
+      ? `<div class="pp-answer" role="region" aria-label="${esc(a.label ? X('الإجابة المطبوعة: ', 'Printed answer: ') + T(a.label) : X('الإجابة المطبوعة للنشاط ' + n, 'Printed answer for Activity ' + n))}"><p class="pp-anshead"><strong>${X('الإجابات (كما في الدليل)', 'Answers (as printed in the manual)')}</strong> ${ref(a.answerRef)}</p>${a.answer.map((b) => actBlock(b, n)).join('')}<button type="button" class="pp-btn" data-act="ppx-ans" data-n="${n}">${X('إخفاء الإجابة', 'Hide the answer')}</button></div>`
       : `<button type="button" class="pp-btn" data-act="ppx-ans" data-n="${n}">${X('عرض الإجابة المطبوعة', 'Show the printed answer')} ${ref(a.answerRef)}</button>`}</div>` : '';
-    return `<details class="pp-act" id="ppAct${n}" data-n="${n}"${isOpen ? ' open' : ''}><summary><span class="pp-act-tag">${X('النشاط ', 'Activity ')}<bdi>${n}</bdi></span> ${ref(a.ref)}</summary>
+    return `<details class="pp-act" id="ppAct${n}" data-n="${n}"${isOpen ? ' open' : ''}><summary><span class="pp-act-tag">${a.label ? esc(T(a.label)) : `${X('النشاط ', 'Activity ')}<bdi>${n}</bdi>`}</span> ${ref(a.ref)}</summary>
       <div class="pp-act-body">${a.blocks.map((b) => actBlock(b, n)).join('')}<p class="pp-small">${X('تُحفظ إجاباتك على هذا الجهاز فقط.', 'Your entries are saved on this device only.')}</p>${ans}</div></details>`;
   }
 
@@ -163,6 +164,7 @@
       case 'ind': return `<article class="pp-ind"><h4>${nm(b.name)} ${ref(b.ref)}</h4>${b.groups.map((g) => `<p class="pp-indhead">${esc(T(g.head))}</p><ul class="pp-list">${g.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`).join('')}</article>`;
       case 'tree': return treeBlock(b);
       case 'kv': return kvTable(b);
+      case 'gloss': return `<div class="pp-scroll"><table class="pp-tbl pp-tbl-gloss"><thead><tr><th scope="col">${X('الكلمة', 'Word')}</th><th scope="col">${X('معنى الكلمة', 'The word means')}</th><th scope="col">${X('المزيد في الصفحة', 'More on page')}</th></tr></thead><tbody>${b.items.map((i) => `<tr><th scope="row" data-label="${esc(X('الكلمة', 'Word'))}">${esc(T(i.w))}</th><td data-label="${esc(X('معنى الكلمة', 'The word means'))}">${esc(T(i.m))}</td><td data-label="${esc(X('المزيد في الصفحة', 'More on page'))}"><bdi dir="ltr">${esc(i.p)}</bdi></td></tr>`).join('')}</tbody></table></div>`;
       case 'act': return renderActivity(b.n);
       case 'assess': return renderAssessment(b.n);
       default: return '';
