@@ -37,7 +37,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   rec('Scope', 'No Part IX content (customers, suppliers, neighbours, Can You Help, Action Plan) in Phase 5 data', !/Sukuma Cycle Shop employs|Customer relations|Relations with suppliers|Can You Help|Action Plan/i.test(f7 + f8));
   const shell = read('src/modules/peopleproductivity.js');
   rec('Scope', 'No chart / canvas / svg added to the shell; privacy text marked as application guidance', !/<canvas|createElementNS|<svg/i.test(shell) && /sensitiveNote = \(\) => `<div class="pp-notice pp-privacy" role="note">\$\{appTag\(\)\}/.test(shell));
-  const sw = read('service-worker.js'); rec('Service worker', 'All four new scripts are in the app shell and version is 0.42.0', ['content-part7', 'content-part8', 'activities-p78', 'assessments-p78'].every((f) => sw.includes('peopleproductivity-' + f + '.js')) && /0\.42\.0/.test(sw));
+  const sw = read('service-worker.js'); rec('Service worker', 'All four new scripts are in the app shell and version is 0.43.0', ['content-part7', 'content-part8', 'activities-p78', 'assessments-p78'].every((f) => sw.includes('peopleproductivity-' + f + '.js')) && /0\.43\.0/.test(sw));
 
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage(); const errs = [];
@@ -45,7 +45,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   await pg.goto(URL_); await pg.waitForFunction(() => window.SIYBModules, null, { timeout: 10000 }); await pg.waitForTimeout(900);
   await pg.evaluate((k) => localStorage.removeItem(k), KEY); await openPp(pg);
   for (const id of ['p7', 'p8']) { await go(pg, id); rec('Sections', id + ': available, no placeholder', await pg.evaluate(() => !document.querySelector('#ppRoot .pp-placeholder'))); }
-  await go(pg, 'p9'); rec('Sections', 'Part IX still a placeholder', await pg.evaluate(() => !!document.querySelector('#ppRoot .pp-placeholder') && document.querySelectorAll('#ppRoot details.pp-act').length === 0));
+  await go(pg, 'p9'); rec('Sections', 'Part IX is now available (no placeholder; Phase 6)', await pg.evaluate(() => !document.querySelector('#ppRoot .pp-placeholder') && document.querySelectorAll('#ppRoot details.pp-act').length === 11));
   await go(pg, 'p7');
   const p7 = await pg.evaluate(() => ({ order: [...document.querySelectorAll('#ppRoot details.pp-act, #ppRoot .pp-assess')].map((e) => e.id).join(), open: document.querySelectorAll('#ppRoot details[open]').length, ol: document.querySelectorAll('#ppRoot ol.pp-list').length }));
   rec('Part VII', 'Activities 34–38 and Assessment 7 in order; cards closed; conflict steps list present', p7.order === 'ppAct34,ppAct35,ppAct36,ppAct37,ppAct38,ppAssess7' && p7.open === 0 && p7.ol >= 1, JSON.stringify(p7));

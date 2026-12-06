@@ -107,3 +107,20 @@ The licence (English original, p. iv) states: *"Adaptations not endorsed by the 
 - Source points kept as printed (documentation only): Activity 41 case says the employee does not want to go to the police, while the printed answer advises counselling and/or the law enforcement agency for domestic violence; Activity 40 is an embedded prompt with no printed answer (one free-text field; guidelines kept as content); Activity 35 builds on Activity 34 (no automatic link); Assessment 7 intro says “exercises” (plural); the Part VII summary mentions “equitable treatment” while the body uses “positive action”.
 - Figures not reproduced: conflict cartoon (p. 69), Nicolas/Henry illustration (p. 73), pp. 74 and 76 speech-bubble pictures; printed captions/bubbles shown as text.
 - Not implemented: Part IX, Can You Help?, Action Plan, glossary, print/PDF, backup.
+
+## Phase 6 (v0.43.0) – Part IX and end matter
+
+Scope: Part IX Business Relations and Productivity (printed pp. 83–95), Activities 43–53, Assessment 9, and "What Did You Learn in This Manual?" (Can You Help? 1.1–1.6, Action Plan, Answers, Useful Business Words). English ILO 2015 text is authoritative; Arabic is preliminary.
+
+Implementation decisions
+- Can You Help? 1.1–1.6 are stored as activity cards with internal ids 101–106 and the Action Plan as 107, shown with a printed `label` (they are not numbered activities in the manual). Storage paths: `activities.c11…c16.*`, `activities.ap.what|how|who|when`.
+- Action Plan: the printed blank page (p. 102) is one row of four large boxes; implemented as four textareas, no invented row count. The printed example row (p. 101) is shown as a static table. Privacy reminder before the plan and before 1.5 (Steely).
+- Wood's tables (1.1) shown as printed; no calculator. Printed arithmetic was checked and is consistent.
+- Printed Answers section (pp. 103–107) is delivered inside each exercise card on request; the key list for Assessments 1–9 (p. 103) is delivered in each assessment card. No separate Answers page, no score, no pass mark.
+- Glossary: 19 entries as printed, "More on page" values kept as printed manual pages.
+
+Source observations (documented only, not shown to learners)
+- p. 97 says "prepare the Action Plan on page 82"; the Action Plan is on pp. 101–102.
+- The printed answer to 1.6 says Brown paid "a bribe", an inference beyond the scenario; preserved as printed.
+- The answer to Activity 49 continues across pp. 94–95.
+- The back-cover promotional text is not included (attribution stays in Help).
