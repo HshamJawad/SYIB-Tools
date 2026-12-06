@@ -36,7 +36,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const shell = read('src/modules/peopleproductivity.js');
   rec('Scope', 'No chart / canvas / calculator added to the shell', !/<canvas|createElementNS|<svg/i.test(shell));
   rec('Credit', 'Help module still lists People and Productivity', /People and Productivity/.test(read('src/modules/help.js')));
-  const sw = read('service-worker.js'); rec('Service worker', 'All four new scripts are in the app shell and version is 0.41.1', ['content-part5', 'content-part6', 'activities-p56', 'assessments-p56'].every((f) => sw.includes('peopleproductivity-' + f + '.js')) && /0\.41\.1/.test(sw));
+  const sw = read('service-worker.js'); rec('Service worker', 'All four new scripts are in the app shell and version is 0.42.0', ['content-part5', 'content-part6', 'activities-p56', 'assessments-p56'].every((f) => sw.includes('peopleproductivity-' + f + '.js')) && /0\.42\.0/.test(sw));
 
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage(); const errs = [];
@@ -44,7 +44,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   await pg.goto(URL_); await pg.waitForFunction(() => window.SIYBModules, null, { timeout: 10000 }); await pg.waitForTimeout(900);
   await pg.evaluate((k) => localStorage.removeItem(k), KEY); await openPp(pg);
   for (const id of ['p5', 'p6']) { await go(pg, id); const t = await pg.evaluate(() => document.querySelector('#ppRoot').innerText); rec('Sections', id + ': available, no placeholder', !/لم تُضَف بعد/.test(t) && await pg.evaluate(() => !document.querySelector('#ppRoot .pp-placeholder'))); }
-  await go(pg, 'p7'); rec('Sections', 'Part VII still a placeholder', await pg.evaluate(() => !!document.querySelector('#ppRoot .pp-placeholder') && document.querySelectorAll('#ppRoot details.pp-act').length === 0));
+  await go(pg, 'p9'); rec('Sections', 'Part IX still a placeholder', await pg.evaluate(() => !!document.querySelector('#ppRoot .pp-placeholder') && document.querySelectorAll('#ppRoot details.pp-act').length === 0));
   await go(pg, 'p5');
   const p5 = await pg.evaluate(() => ({ order: [...document.querySelectorAll('#ppRoot details.pp-act, #ppRoot .pp-assess')].map((e) => e.id).join(), lv: document.querySelectorAll('#ppRoot .pp-levels-list li').length, open: document.querySelectorAll('#ppRoot details[open]').length }));
   rec('Part V', 'Activities 18–27 and Assessment 5 in order; five levels; all cards closed', p5.order === 'ppAct18,ppAct19,ppAct20,ppAct21,ppAct22,ppAct23,ppAct24,ppAct25,ppAct26,ppAct27,ppAssess5' && p5.lv === 5 && p5.open === 0, JSON.stringify(p5));
