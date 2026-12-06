@@ -21,6 +21,7 @@
   const prelim = () => `<div class="pp-notice" role="note">${appTag()} ${X('الترجمة العربية في هذه الوحدة <strong>ترجمة أولية</strong> بالعربية الفصحى أعدّها مطوّر الأداة عن النص الإنجليزي الرسمي، وتحتاج إلى مراجعة لغوية ومهنية قبل الاعتماد. النص الإنجليزي هو المرجع الوحيد.', 'The Arabic text in this module is a <strong>preliminary translation</strong> into formal Arabic prepared by the tool developer from the official English manual and needs linguistic and professional review before it is adopted. The English text is the sole authority.')}</div>`;
   const edu = () => `<div class="pp-notice" role="note">${appTag()} ${X('هذه الوحدة أداة تعليمية لإدارة العاملين وتحسين الإنتاجية، ولا تقدّم استشارة قانونية. تختلف قوانين العمل من بلد إلى آخر.', 'This module is an educational tool for managing people and improving productivity. It gives no legal advice. Employment laws differ from country to country.')}</div>`;
   const privacy = () => `<div class="pp-notice" role="note">${appTag()} ${X('تُحفظ إجاباتك على هذا الجهاز فقط. لا تكتب أسماء أشخاص ولا بيانات صحية أو شخصية في حقول الأنشطة.', 'Your entries are kept on this device only. Do not type people’s names or personal or health details into activity fields.')}</div>`;
+  const sensitiveNote = () => `<div class="pp-notice pp-privacy" role="note">${appTag()} ${X('تذكير بالخصوصية: تبقى إجابتك على هذا الجهاز فقط. لا تكتب أسماء حقيقية أو معلومات تعرّف بموظفين، ولا معلومات طبية شخصية. أجب بعبارات عامة.', 'Privacy reminder: your answer stays on this device only. Do not enter real names or identifiable employee information, and do not enter personal medical information. Answer in general terms.')}</div>`;
   const storageNote = () => (store.status().available ? '' : `<div class="pp-notice warn" role="alert">${X('تعذّر الحفظ الدائم على هذا الجهاز؛ تُحفظ بياناتك في الذاكرة المؤقتة لهذه الجلسة فقط.', 'Persistent storage is unavailable on this device; your data is kept in temporary memory for this session only.')}</div>`);
 
   function buildNav() {
@@ -80,6 +81,7 @@
   const formBlock = (b) => `<div class="pp-form">${b.items.map((it) => `<div class="pp-formrow"><label class="pp-fieldlabel" for="ppf-${b.id}-${it.k}">${esc(T(it.label))}</label>${field(b.id + '.' + it.k, it.label, it.rows, 'ppf-' + b.id + '-' + it.k)}</div>`).join('')}</div>`;
   function actBlock(b, n) {
     const a = ACTS()[n];
+    if (b.t === 'privacy') return sensitiveNote();
     if (b.t === 'p') return `<p>${esc(T(b.x))}</p>`;
     if (b.t === 'ul') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ul>`;
     if (b.t === 'ol') return `${b.head ? `<p>${esc(T(b.head))}</p>` : ''}<ol class="pp-list">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join('')}</ol>`;
@@ -150,6 +152,7 @@
       case 'levels': return `<div class="pp-blk pp-levels">${b.ref ? ref(b.ref) : ''}${b.note ? `<p class="pp-small">${esc(T(b.note))}</p>` : ''}<ol class="pp-levels-list">${b.items.map((i) => `<li><strong>${esc(T(i.h))}</strong>${i.ref ? ' ' + ref(i.ref) : ''}<br>${esc(T(i.x))}</li>`).join('')}</ol></div>`;
       case 'sub': return `<h4 class="pp-sub">${b.ref ? ref(b.ref) + ' ' : ''}${esc(T(b.x))}</h4>`;
       case 'quote': return `<blockquote class="pp-quote">${esc(T(b.x))}</blockquote>`;
+      case 'privacy': return sensitiveNote();
       case 'note': return `<div class="pp-keynote">${b.ref ? ref(b.ref) : ''}<p>${lines(b.x)}</p></div>`;
       case 'sum': return `<section class="pp-summary" aria-label="${esc(X('الملخص', 'Summary'))}"><h3>${X('الملخص', 'Summary')}</h3>${ref(b.ref)}${b.lead ? `<p>${esc(T(b.lead))}</p>` : ''}<ul class="pp-list">${b.items.map((i) => `<li>${lines(i)}</li>`).join('')}</ul></section>`;
       case 'io': {
