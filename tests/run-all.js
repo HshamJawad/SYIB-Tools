@@ -1,6 +1,6 @@
 /* Runs every browser/unit suite sequentially and prints a summary. Usage: node tests/run-all.js  (needs the http server on :8123) */
 const { spawnSync } = require('child_process'); const path = require('path');
-const SUITES = ['peopleproductivity-qa', 'peopleproductivity-qa-phase2', 'peopleproductivity-qa-phase3', 'peopleproductivity-qa-phase4', 'peopleproductivity-qa-phase5', 'peopleproductivity-qa-phase6', 'peopleproductivity-qa-phase6', 'peopleproductivity-qa-learner-text', 'recordkeeping-qa', 'recordkeeping-qa-phase2', 'recordkeeping-qa-phase3', 'recordkeeping-qa-phase4', 'recordkeeping-qa-phase5', 'recordkeeping-qa-phase6', 'recordkeeping-qa-phase7', 'recordkeeping-qa-phase8', 'help-qa',
+const SUITES = ['peopleproductivity-qa', 'peopleproductivity-qa-phase2', 'peopleproductivity-qa-phase3', 'peopleproductivity-qa-phase4', 'peopleproductivity-qa-phase5', 'peopleproductivity-qa-phase6', 'peopleproductivity-qa-learner-text', 'recordkeeping-qa', 'recordkeeping-qa-phase2', 'recordkeeping-qa-phase3', 'recordkeeping-qa-phase4', 'recordkeeping-qa-phase5', 'recordkeeping-qa-phase6', 'recordkeeping-qa-phase7', 'recordkeeping-qa-phase8', 'help-qa',
   'planning-calc.test', 'planning-qa', 'planning-qa-phase2', 'planning-qa-phase3', 'planning-qa-phase4', 'planning-qa-phase5', 'planning-qa-phase6', 'gyb-qa', 'marketing-qa', 'marketing-qa-stage2', 'marketing-qa-stage3', 'marketing-qa-stage4', 'marketing-qa-final'];
 let failed = 0; const rows = [];
 for (const s of SUITES) {
