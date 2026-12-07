@@ -124,3 +124,18 @@ Source observations (documented only, not shown to learners)
 - The printed answer to 1.6 says Brown paid "a bribe", an inference beyond the scenario; preserved as printed.
 - The answer to Activity 49 continues across pp. 94–95.
 - The back-cover promotional text is not included (attribution stays in Help).
+
+## Phase 7 (v0.44.0) – Practical tools: print / PDF of templates
+
+Review result (verified gaps only): the module already contains the three source-based templates as fillable forms – job description (Activity 13, labels from p. 28–29/37), employment agreement (Activity 15 question 3, labels from the model answer p. 38) and the Action Plan (id 107, pp. 101–102). They had no clean print output. No other form-style template exists in the manual, so none was added.
+
+Implemented
+- "Print / save as PDF" button on those three cards only (`ppx-print`). It builds a print-only document (`#ppPrint`, `.pp-printdoc`) from stored learner entries, prints, and removes it. Nothing is written to storage.
+- Print layout: title, labelled table (10 rows job description, 8 rows agreement, 4 columns WHAT/HOW/WHO/WHEN for the Action Plan), the learner's text with line breaks, and a note that it is not an official ILO form or certificate. Navigation and controls are hidden in print media.
+- Arabic RTL / English LTR follow the current language; learner text keeps `translate="no" data-user-text`.
+- Tests render the print media and generate real PDFs (checked with pdftotext/pdfinfo).
+
+Decisions to confirm
+- No signature lines were added to the printed agreement (the manual says both parties should sign, p. 31, but the printed model has no signature fields).
+- The printed Action Plan excludes the manual's example row; only the learner's entries are printed.
+- Print for the rest of the manual is deliberately not provided (Phase 7 scope).
