@@ -1,4 +1,4 @@
-/* IYB People and Productivity – learner-text protection (v0.44.0).
+/* IYB People and Productivity – learner-text protection (v0.45.0).
  * Learner textareas carry translate="no" + data-user-text; app.js must not translate or digit-localise their value.
  * Run: node tests/peopleproductivity-qa-learner-text.js   (Playwright + Chrome + `python3 -m http.server 8123` at the repo root) */
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
