@@ -1,5 +1,5 @@
 /* IYB People and Productivity (mode "peopleproductivity") – Phase 2: Introduction, Parts I–II (Activities 1–7, Assessments 1–2) on top of the Phase 1 shell.
-   Parts III–IX still show only the table-of-contents structure and a "later phase" note. No calculators, graph builders or chart tools.
+   All parts (Introduction, I–IX and the end matter) are implemented; Phase 8 adds backup/restore/erase. No calculators, graph builders or chart tools.
    Source / licence / translation notices live in Help (one link only). Scoped under .pp-root; all actions use the "ppx-" prefix. Shares nothing with other modules. */
 (() => {
   'use strict';
@@ -202,6 +202,58 @@
     }
   }
 
+  /* ---- Phase 8: backup / restore / erase of the learner's own entries (local only; nothing is sent anywhere) ---- */
+  const FILE_ERR = {
+    'invalid-json': ['الملف ليس بصيغة JSON صحيحة.', 'The file is not valid JSON.'],
+    'not-pp-backup': ['هذا الملف ليس نسخة احتياطية لوحدة «العاملون والإنتاجية».', 'This file is not a People and Productivity backup.'],
+    'unsupported-version': ['إصدار النسخة الاحتياطية غير مدعوم.', 'This backup version is not supported.'],
+    'invalid-structure': ['بنية الملف غير صالحة أو تحتوي قيماً غير مسموحة.', 'The file structure is invalid or contains values that are not allowed.'],
+    'too-large': ['الملف كبير جداً (الحد 2 ميغابايت).', 'The file is too large (limit 2 MB).']
+  };
+  const dmsg = { text: '', ok: true };
+  const sayData = (text, ok) => { dmsg.text = text; dmsg.ok = ok; const m = root && root.querySelector('#ppDataMsg'); if (m) { m.textContent = text; m.className = 'pp-msg ' + (ok ? 'ok' : 'bad'); } };
+  function dataPanel() {
+    return `<section class="pp-panel pp-data" aria-labelledby="ppDataH"><h3 id="ppDataH">${X('بياناتي (نسخ احتياطي واستعادة ومسح)', 'My data (backup, restore and erase)')}</h3>
+      <p class="pp-small">${X('تُحفظ إجاباتك على هذا الجهاز فقط ولا تُرسل إلى أي جهة. يمكنك حفظ نسخة احتياطية بصيغة JSON، أو استعادتها لاحقاً، أو مسح بيانات هذه الوحدة. لا تتأثر الوحدات الأخرى.', 'Your entries are saved on this device only and are never sent anywhere. You can save a JSON backup, restore it later, or erase this module’s data. Other modules are not affected.')}</p>
+      <div class="pp-actions"><button type="button" class="pp-btn" data-act="ppx-export">${X('تصدير نسخة احتياطية', 'Export backup')}</button>
+        <button type="button" class="pp-btn" data-act="ppx-import">${X('استعادة من نسخة احتياطية', 'Restore from backup')}</button>
+        <button type="button" class="pp-btn pp-danger" data-act="ppx-erase">${X('مسح بيانات هذه الوحدة', 'Erase this module’s data')}</button></div>
+      <p id="ppDataMsg" class="pp-msg ${dmsg.ok ? 'ok' : 'bad'}" role="status" aria-live="polite">${esc(dmsg.text)}</p></section>`;
+  }
+  function doExport() {
+    if (!store.hasData()) return sayData(X('لا توجد بيانات مُدخلة بعد، فلا شيء لحفظه.', 'You have not entered any data yet, so there is nothing to back up.'), false);
+    const blob = new Blob([store.exportJson()], { type: 'application/json' }); const l = document.createElement('a');
+    l.href = URL.createObjectURL(blob); l.download = 'siyb-iyb-peopleproductivity-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 1000);
+    sayData(X('تم تصدير النسخة الاحتياطية.', 'Backup exported.'), true);
+  }
+  function doErase() {
+    if (!window.confirm(X('سيُمسح كل ما أدخلته في وحدة «العاملون والإنتاجية» على هذا الجهاز (الإجابات ونتائج التقييمات وخطة العمل) ولا يمكن التراجع. لن تتأثر الوحدات الأخرى. هل تريد المتابعة؟', 'Everything you entered in the People and Productivity module on this device (answers, assessment choices and the Action Plan) will be erased and this cannot be undone. Other modules are not affected. Do you want to continue?'))) return;
+    const word = X('مسح', 'ERASE');
+    const typed = window.prompt(X('للتأكيد النهائي اكتب الكلمة: ', 'For final confirmation type the word: ') + word, '');
+    if (typed === null || typed.trim().toLowerCase() !== word.toLowerCase()) return sayData(X('لم يتم المسح: لم تُكتب كلمة التأكيد.', 'Nothing erased: the confirmation word was not typed.'), false);
+    store.reset(); ui.revealed = {}; ui.msg = {}; ui.openAct = null; dmsg.text = X('تم مسح بيانات هذه الوحدة.', 'This module’s data was erased.'); dmsg.ok = true; currentId = 'home'; buildNav(); render(true);
+  }
+  /* The file picker is created only when "Restore" is pressed, so the overview page itself contains no inputs. */
+  function pickBackup() {
+    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'application/json,.json'; fi.hidden = true; fi.setAttribute('aria-label', X('اختر ملف النسخة الاحتياطية', 'Choose the backup file'));
+    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; fi.remove(); if (f) doImport(f); });
+    document.body.appendChild(fi); fi.click();
+  }
+  function doImport(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      const res = store.parseBackup(String(r.result));
+      if (!res.ok) { const e = FILE_ERR[res.error]; return sayData(e ? X(e[0], e[1]) : X('تعذر الاستيراد.', 'Import failed.'), false); }
+      if (store.hasData()) {
+        const when = res.exportedAt ? new Date(res.exportedAt).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-IQ') : X('غير معروف', 'unknown');
+        if (!window.confirm(X('تحذير: سيحل محتوى النسخة الاحتياطية (بتاريخ ' + when + ') محل بياناتك الحالية في هذه الوحدة. تُحفظ نسخة أمان من بياناتك الحالية على الجهاز قبل الاستبدال. هل تريد المتابعة؟', 'Warning: the backup (dated ' + when + ') will replace your current data in this module. A safety copy of your current data is kept on this device before replacing. Do you want to continue?'))) return sayData(X('لم يتم الاستيراد؛ بقيت بياناتك كما هي.', 'Nothing imported; your data was left as it is.'), false);
+      }
+      if (store.applyBackup(res)) { ui.revealed = {}; ui.msg = {}; ui.openAct = null; dmsg.text = X('تم استيراد النسخة الاحتياطية.', 'Backup imported.'); dmsg.ok = true; currentId = 'home'; buildNav(); render(true); } else sayData(X('تعذر الاستيراد.', 'Import failed.'), false);
+    };
+    r.onerror = () => sayData(X('تعذرت قراءة الملف.', 'The file could not be read.'), false);
+    r.readAsText(file);
+  }
   function renderHome() {
     const cards = D.SECTIONS.map((s) => `<button type="button" class="pp-card" data-act="ppx-go" data-id="${s.id}" aria-label="${esc((s.no ? s.no + ' · ' : '') + T(s.title))}">
       <span class="pp-card-top"><span class="pp-card-no">${s.no || s.icon}</span><span class="pp-card-icon" aria-hidden="true">${s.icon}</span></span>
@@ -212,8 +264,9 @@
       <p class="pp-lead">${X('تتبع هذه الوحدة تسلسل الدليل: المقدمة، ثم تسعة أجزاء، ثم مواد الختام (هل تستطيع المساعدة؟ وخطة العمل والإجابات والمفردات).', 'This module follows the manual’s sequence: the introduction, nine parts, then the end matter (Can You Help?, Action Plan, Answers and Useful business words).')} ${appTag()}</p>
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="pp-grid">${cards}</div>
-      <section class="pp-panel" aria-labelledby="ppFoundH"><h3 id="ppFoundH">${X('حالة التطوير', 'Development status')}</h3>
-        <p class="pp-small">${X('المقدمة والجزآن الأول والثاني متاحة الآن (الأنشطة 1–7 والتقييمان 1–2). بقية الأجزاء تُضاف في مراحل لاحقة بعد مراجعتك.', 'The Introduction and Parts I–II are available now (Activities 1–7 and Assessments 1–2). The remaining parts are added in later phases after your review.')}
+      ${dataPanel()}
+      <section class="pp-panel" aria-labelledby="ppFoundH"><h3 id="ppFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
+        <p class="pp-small">${X('المقدمة والأجزاء الأول إلى التاسع ومواد الختام متاحة كاملة: الأنشطة 1–53 والتقييمات 1–9 وستة تمارين «هل تستطيع المساعدة؟» وخطة العمل والمفردات.', 'The Introduction, Parts I–IX and the end matter are fully available: Activities 1–53, Assessments 1–9, six Can You Help? cases, the Action Plan and the glossary.')}
         <button type="button" class="pp-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
 
@@ -257,6 +310,9 @@
     const a = b.dataset.act; const n = Number(b.dataset.n);
     if (a === 'ppx-go') return open(b.dataset.id);
     if (a === 'ppx-print') return printTemplate(b.dataset.tpl);
+    if (a === 'ppx-export') return doExport();
+    if (a === 'ppx-erase') return doErase();
+    if (a === 'ppx-import') return pickBackup();
     if (a === 'ppx-ans') { ui.revealed['act' + n] = !ui.revealed['act' + n]; ui.openAct = n; return render(true); }
     if (a === 'ppx-akey') { ui.revealed['as' + n] = true; ui.msg['as' + n] = ''; return render(true); }
     if (a === 'ppx-acheck') {

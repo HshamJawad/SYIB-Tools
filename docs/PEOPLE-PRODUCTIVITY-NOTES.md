@@ -139,3 +139,25 @@ Decisions to confirm
 - No signature lines were added to the printed agreement (the manual says both parties should sign, p. 31, but the printed model has no signature fields).
 - The printed Action Plan excludes the manual's example row; only the learner's entries are printed.
 - Print for the rest of the manual is deliberately not provided (Phase 7 scope).
+
+## Phase 8 (v0.45.0) – Export, restore, erase and final QA
+
+Added (home page, "My data" panel; actions `ppx-export`, `ppx-import`, `ppx-erase`)
+- **Export:** JSON file `siyb-iyb-peopleproductivity-backup-YYYY-MM-DD.json`: `{ format: "siyb-tools.iyb-peopleproductivity.backup", schemaVersion: 1, exportedAt, data: { schemaVersion, moduleId, language, lastSection, updatedAt, activities, assessments } }`. Learner entries only; no other module's data. With nothing entered, no file is produced (a message explains).
+- **Restore:** validated before anything changes: JSON syntax, format id, module id, schema version (1 only; newer rejected), only the `activities` and `assessments` groups accepted, plain values only, no prototype keys, string/array/depth/size limits (2 MB). If data already exists a warning names the backup date and says it will replace the current data; declining changes nothing. Before replacing, a safety copy is kept at `siyb.iyb.peopleproductivity.v1.beforeImport`.
+- **Erase:** two steps – a confirmation explaining what is erased (answers, assessment choices, Action Plan; other modules untouched), then typing a confirmation word (ERASE / مسح). Removes the module key, the safety copy and the unreadable copy only.
+- Storage key and data structure unchanged. Nothing is transmitted.
+- Home "Development status" text (still said Parts I–II only) replaced by an accurate "Available content" statement.
+
+Final content audit (English manual vs module)
+- 944 bilingual strings extracted from the content, activities, assessments and data files and compared with the manual text. All activity prompts, all assessment stems/options and all printed-answer paragraphs matched, apart from the items below, which are text-extraction artefacts or deliberate:
+  - cartoon and picture wording (read from the page images, not machine-extractable), two-column and table layouts in the extracted text, and the module's own notes (e.g. "illustration not reproduced"): these differ by layout only;
+  - Activity 5 answer table (kept as printed, per the owner decision on A5/A6 keys);
+  - Activity 6 graph answer (graphs not reproduced; a note says so).
+- Assessment keys equal the printed p. 103 list (1 bcc; 2 caa; 3 ba; 4 bacac; 5 cacba; 6 bac; 7 cabba; 8 ccb; 9 cab) – verified automatically.
+- Previously documented source inconsistencies are unchanged (see the Phase 4/5/6 notes): A5/A6 keys as printed; p. 97 cites the Action Plan on page 82 (it is on pp. 101–102); 1.6 answer's "bribe" inference; glossary "More on page" numbers as printed.
+
+Remaining limitations
+- Arabic is a preliminary translation; real-device, other-browser and screen-reader testing were not possible here.
+- Illustrations/cartoons are not reproduced by design (their wording is shown as text).
+- Print/PDF exists only for the job description, employment agreement and Action Plan.

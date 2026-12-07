@@ -146,3 +146,10 @@
   .pp-print-plan .pp-print-val{height:150mm}
   .pp-print-note{margin-top:12pt;font-size:9pt;color:#333}
 }
+/* ---- Phase 8: My data panel ---- */
+.pp-data .pp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pp-btn.pp-danger{border-color:#c0392b;color:#c0392b}
+.pp-msg{margin:6px 0 0;font-size:13px;min-height:1em}
+.pp-msg.ok{color:#1b6e3c}
+.pp-msg.bad{color:#b3261e}
+@media print{.pp-data{display:none}}
