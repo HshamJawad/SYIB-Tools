@@ -22,7 +22,7 @@ const AR = /[؀-ۿ]/;
   let t = await T(); t = t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.');
   rec('Card', 'States ILO as source and CC BY-SA 3.0 IGO', /International Labour Office \(ILO\)/.test(t) && /CC BY-SA 3\.0 IGO/.test(t));
   rec('Card', 'Licence link points to creativecommons.org (opens safely in a new tab)', await pg.evaluate(() => { const a = document.querySelector('#helpRoot a'); return a && a.href === 'https://creativecommons.org/licenses/by-sa/3.0/igo/' && a.target === '_blank' && /noopener/.test(a.rel); }));
-  rec('Card', 'Lists the five ILO-based modules with the original works and year', await pg.evaluate(() => document.querySelectorAll('#helpRoot .hp-table tbody tr').length === 5) && /Generate Your Business Idea/.test(t) && /Marketing/.test(t) && /Planning for Your Business/.test(t) && /Record Keeping/.test(t) && /People and Productivity/.test(t) && /2015/.test(t));
+  rec('Card', 'Lists the six ILO-based modules with the original works and year', await pg.evaluate(() => document.querySelectorAll('#helpRoot .hp-table tbody tr').length === 6) && /Generate Your Business Idea/.test(t) && /Marketing/.test(t) && /Planning for Your Business/.test(t) && /Record Keeping/.test(t) && /People and Productivity/.test(t) && /Start Your Business/.test(t) && /2015/.test(t));
   rec('Card', 'Adaptation and translation disclaimers present (English original and Arabic)', /not endorsed by the ILO/.test(t) && /should not be considered an official ILO translation/.test(t) && /لا يحظى بتأييد منظمة العمل الدولية/.test(t) && /لم يُعدّها مكتب العمل الدولي/.test(t));
   rec('Card', 'Preliminary-translation note and no-emblem / SIYB-brand statements present', /ترجمة أولية/.test(t) && /لا يُستخدم شعار منظمة العمل الدولية/.test(t) && /SME Unit|وحدة المنشآت الصغيرة/.test(t));
   rec('Card', 'No images or SVG logos in the Help module', await pg.evaluate(() => document.querySelectorAll('#helpRoot img, #helpRoot svg').length === 0));
@@ -63,7 +63,7 @@ const AR = /[؀-ۿ]/;
   // packaging
   const sw = fs.readFileSync('service-worker.js', 'utf8'); const reg = fs.readFileSync('src/modules/registry.js', 'utf8'); const idx = fs.readFileSync('index.html', 'utf8');
   rec('Packaging', 'help.js and help.css are in APP_SHELL; css linked; script registered', sw.includes('./src/modules/help.js') && sw.includes('./styles/help.css') && idx.includes('styles/help.css') && reg.includes("'src/modules/help.js'"));
-  rec('Packaging', 'Version 0.45.0 consistent in service worker, app.js and index.html', /v0\.45\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.45.0') && idx.includes('0.45.0') && !/0\.32\.0/.test(sw));
+  rec('Packaging', 'Version 0.46.0 consistent in service worker, app.js and index.html', /v0\.46\.0/.test(sw) && fs.readFileSync('src/app.js', 'utf8').includes('0.46.0') && idx.includes('0.46.0') && !/0\.32\.0/.test(sw));
   const css = fs.readFileSync('styles/help.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => r.split('{')[0].trim()).filter(Boolean).flatMap((x) => x.split(',').map((y) => y.trim())).filter((x) => !/hp-/.test(x));
   rec('Packaging', 'Every selector in help.css is hp- prefixed', css.length === 0, css.slice(0, 3).join());
   rec('Packaging', 'No JavaScript errors during the whole run', errs.length === 0, errs.slice(0, 3).join('|'));

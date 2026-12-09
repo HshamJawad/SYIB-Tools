@@ -16,7 +16,8 @@
     { mod: B('التسويق (IYB)', 'Marketing (IYB)'), work: 'Improve Your Business (IYB) – Marketing', year: '2015' },
     { mod: B('التخطيط لمشروعك (IYB)', 'Planning for Your Business (IYB)'), work: 'Improve Your Business (IYB): Planning for Your Business', year: '2015' },
     { mod: B('مسك السجلات (IYB)', 'Record Keeping (IYB)'), work: 'Improve Your Business (IYB): Record Keeping', year: '2015' },
-    { mod: B('العاملون والإنتاجية (IYB)', 'People and Productivity (IYB)'), work: 'Improve Your Business (IYB): People and Productivity', year: '2015' }
+    { mod: B('العاملون والإنتاجية (IYB)', 'People and Productivity (IYB)'), work: 'Improve Your Business (IYB): People and Productivity', year: '2015' },
+    { mod: B('ابدأ مشروعك (SYB)', 'Start Your Business (SYB)'), work: 'Start Your Business (SYB)', year: '2015' }
   ];
 
   const sourcesCard = () => `<section class="hp-card" aria-labelledby="hpSrcH"><h3 id="hpSrcH">${X('المصدر والترخيص', 'Source and licence')}</h3>
@@ -28,6 +29,8 @@
     <p class="hp-quote" dir="ltr" lang="en" translate="no">This is an adaptation of an original work by the International Labour Office (ILO). Responsibility for the views and opinions expressed in the adaptation rests solely with the author or authors of the adaptation and are not endorsed by the ILO.</p>
     <p class="hp-quote" dir="ltr" lang="en" translate="no">This translation was not created by the International Labour Office (ILO) and should not be considered an official ILO translation. The ILO is not responsible for the content or accuracy of this translation.</p>
     ${lang() === 'ar' ? `<p>${X('هذا تكييف لعمل أصلي أصدره مكتب العمل الدولي (ILO). المسؤولية عن الآراء الواردة في هذا التكييف تقع على عاتق مؤلفيه وحدهم، ولا يحظى بتأييد منظمة العمل الدولية.', '')}</p><p>${X('هذه الترجمة لم يُعدّها مكتب العمل الدولي (ILO) ولا تُعدّ ترجمة رسمية له، والمنظمة غير مسؤولة عن محتوى هذه الترجمة أو دقتها.', '')}</p><p>${X('النصوص العربية في هذه الأداة ترجمة أولية أعدّها مطوّر الأداة عن النصوص الإنجليزية الرسمية، وتحتاج إلى مراجعة لغوية ومهنية قبل الاعتماد.', '')}</p>` : ''}
+    <h4>${X('النص العربي لوحدة SYB', 'Arabic text of the SYB module')}</h4>
+    <p>${X('يستند النص العربي لوحدة «ابدأ مشروعك (SYB)» إلى الإصدار العربي الرسمي: <bdi translate="no" lang="en">Start Your Business (SYB) Training Manual – Arabic edition, ILO Regional Office for Arab States, Beirut, 2020</bdi> (رخصة CC BY-SA 3.0 IGO). ما لا مقابل له في الإصدار العربي (لأن ترتيب الأقسام يختلف عن الدليل الإنجليزي 2015) ترجمة أولية أجريت في هذه الأداة، ولم تصدر عن منظمة العمل الدولية.', 'The Arabic text of the Start Your Business (SYB) module is based on the official Arabic edition: Start Your Business (SYB) Training Manual – Arabic edition, ILO Regional Office for Arab States, Beirut, 2020 (CC BY-SA 3.0 IGO). Content with no counterpart in that edition (its section order differs from the English manual of 2015) is a preliminary translation made in this tool and was not created by the ILO.')}</p>
     <h4>${X('الشعارات والعلامة التجارية', 'Logos and brand')}</h4>
     <p>${X('لا يُستخدم شعار منظمة العمل الدولية ولا شعار SIYB في هذه الأداة، ولا يعني ذلك أي تأييد رسمي. التكييفات التي لا تحظى بتأييد وحدة المنشآت الصغيرة والمتوسطة في المنظمة لا يجوز أن تستخدم اسم SIYB التجاري وشعاره.', 'The ILO emblem and the SIYB logo are not used in this tool, and nothing here implies official endorsement. Adaptations not endorsed by the SME Unit of the ILO cannot use the SIYB brand name and logo.')}</p></section>`;
 

@@ -20,7 +20,7 @@ const ad = (x) => x.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)
   const pg = await newPage(browser, { width: 1280, height: 800 });
   await go(pg);
   const reg = await pg.evaluate(() => { const m = SIYBModules.get('planning'); return { order: SIYBModules.list().map((x) => x.id).join(), group: m && m.group, g: m && m.external.global }; });
-  rec('Registry', 'Planning registered 5th under IYB', reg.order === 'gyb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,help' && reg.group === 'iyb' && reg.g === 'SIYBPlanning', reg.order);
+  rec('Registry', 'Planning registered 5th under IYB', reg.order === 'gyb,syb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,help' && reg.group === 'iyb' && reg.g === 'SIYBPlanning', reg.order);
   // Lazy loading, deterministic: (1) not loaded at DOMContentLoaded; (2) with idle preload disabled and no hover it stays
   // unloaded and requests nothing; (3) pointer-over the sidebar head loads it; (4) it is mounted only on opening.
   {

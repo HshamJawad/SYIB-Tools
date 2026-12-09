@@ -28,6 +28,16 @@
     }
   });
   registry.register({
+    id: 'syb', order: 1.5, icon: '➜',
+    desc: { ar: 'ثلاثة عشر قسماً: تقييم جاهزيتك وخطة المشروع وفكرة مشروعك والتسويق والموظفين والتكاليف والتخطيط المالي ورأس المال والخطة التنفيذية للبدء.', en: 'Thirteen parts: assess your readiness, the Business Plan, your business idea, marketing, staff, costing, financial planning, capital and the Action Plan for starting.' },
+    title: { ar: 'ابدأ مشروعك (SYB)', en: 'Start Your Business (SYB)' },
+    modes: ['syb'],
+    external: {
+      global: 'SIYBSyb', rootSelector: '#sybRoot', bodyClass: 'mode-syb', badge: 'SYB', defaultSection: 'home',
+      scripts: ['src/modules/syb-store.js', 'src/modules/syb-data.js', 'src/modules/syb-content-p1.js', 'src/modules/syb-activities-p1.js', 'src/modules/syb.js']
+    }
+  });
+  registry.register({
     id: 'costing', order: 2, icon: '▦', group: 'iyb',
     desc: { ar: 'أدوات وأمثلة لاحتساب تكاليف مشروعك، وتمارين تطبيقية على خطوات الاحتساب.', en: 'Tools and examples to calculate your business costs, with practical exercises.' },
     title: { ar: 'احتساب التكاليف', en: 'Cost Calculation' },

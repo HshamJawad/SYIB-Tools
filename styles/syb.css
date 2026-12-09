@@ -1,0 +1,172 @@
+/* SYB module (mode "syb"). Scoped under .sy-root; every class is sy-prefixed. Palette shared with IYB modules: #24A8E0 / #F48D01 / #A4CF06. */
+.sy-root{color:#111;font-size:14px;line-height:1.7}
+.sy-root *{box-sizing:border-box}
+.sy-root h2{margin:0 0 6px;font-size:19px;font-weight:850;color:#111}
+.sy-root h3{margin:0 0 8px;font-size:16px;font-weight:850;color:#111}
+.sy-root p{margin:0 0 10px}
+.sy-lead{font-size:14px}
+.sy-small{font-size:12px;color:#2a4656}
+.sy-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.sy-card{display:flex;flex-direction:column;gap:8px;text-align:start;background:#fff;border:1px solid #dce8ec;border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:#111;box-shadow:0 2px 8px rgba(20,55,73,.05)}
+.sy-card:hover{box-shadow:0 4px 14px rgba(20,55,73,.12)}
+.sy-card:focus-visible,.sy-btn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+.sy-card-top{display:flex;align-items:center;justify-content:space-between}
+.sy-card-no{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:#24A8E01f;border:1px solid #24A8E066;font-weight:850}
+.sy-card-icon{font-size:22px;color:#F48D01}
+.sy-card-title{font-size:16px;font-weight:850}
+.sy-card-desc{font-size:13px;color:#2a4656;flex:1}
+.sy-status{align-self:flex-start;display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid #cfd9e0;background:#f3f8fa;color:#111}
+.sy-panel{background:#fff;border:1px solid #dce8ec;border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:0 2px 8px rgba(20,55,73,.05)}
+.sy-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.sy-panel-head h2{margin:0;flex:1;min-width:180px}
+.sy-placeholder{padding:14px;border:2px dashed #cfd9e0;border-radius:12px;background:#f9fbfc}
+.sy-notice{margin:12px 0;padding:9px 12px;border-radius:10px;background:#f3f8fa;border:1px dashed #24A8E088;font-size:13px}
+.sy-notice.warn{background:#F48D011a;border-color:#F48D0188}
+.sy-apptag{display:inline-block;padding:1px 8px;border-radius:999px;background:#F48D011f;border:1px solid #F48D0188;font-size:11px;font-weight:800}
+.sy-actions,.sy-pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+.sy-btn{border:1px solid #cfd9e0;background:#fff;color:#111;padding:8px 14px;border-radius:10px;font:700 13px Cairo,Arial,sans-serif;cursor:pointer}
+.sy-forms{margin:0 0 10px;padding-inline-start:26px}
+.sy-meta{font-size:13px}
+.sy-nav-no{font-weight:850}
+.sy-root .sy-lead{overflow-wrap:anywhere}
+.sy-btn:hover{background:#f3f8fa}
+.sy-btn.primary{background:#24A8E0;border-color:#1b8fc0;color:#111}
+.sy-topics{margin:0 0 10px;padding-inline-start:22px}
+.sy-credit p{font-size:13px}
+.sy-root code{font-size:12px;background:#f3f8fa;padding:1px 6px;border-radius:6px}
+@media (max-width:600px){.sy-grid{grid-template-columns:1fr}.sy-card{min-height:0}}
+.sy-linkbtn{border:0;background:none;padding:0;color:#0a6a99;text-decoration:underline;font:inherit;cursor:pointer}
+.sy-linkbtn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+.sy-btn:hover{background:#f3f8fa}
+.sy-btn.primary{background:#24A8E0;border-color:#1b8fc0;color:#111}
+.sy-topics{margin:0 0 10px;padding-inline-start:22px}
+.sy-credit p{font-size:13px}
+.sy-root .sy-lead{overflow-wrap:anywhere}
+.sy-credit-line{margin:8px 0}
+.sy-quote{margin:10px 0;padding:8px 12px;border-inline-start:4px solid #24A8E0;background:#f3f8fa;border-radius:8px;font-size:13px}
+@media print{.sy-actions,.sy-pager{display:none!important}}
+/* ---- Phase 2: content, activities, assessments (all .sy- scoped) ---- */
+.sy-status.ready{background:#e6f6ec;border-color:#8fcfa5}
+.sy-ref{display:inline-block;margin:0 4px;padding:0 8px;border-radius:999px;background:#f3f8fa;border:1px solid #dce8ec;font-size:11px;font-weight:700;color:#2a4656;white-space:nowrap}
+.sy-content{margin-top:10px}
+.sy-h2{margin:18px 0 4px;font-size:17px;font-weight:850}
+.sy-list{margin:0 0 10px;padding-inline-start:24px}
+.sy-list li{margin-bottom:4px}
+.sy-blk{margin:0 0 6px}
+.sy-keynote{margin:10px 0;padding:8px 12px;border:1px solid #24A8E088;border-radius:10px;background:#f3f8fa}
+.sy-summary{margin:14px 0;padding:12px 14px;border:1px solid #dce8ec;border-inline-start:5px solid #F48D01;border-radius:12px;background:#fffaf3}
+.sy-io{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:10px;margin:12px 0}
+.sy-io-box{flex:1;min-width:0;padding:10px;border:1px solid #cfd9e0;border-radius:12px;background:#fff;text-align:center;overflow-wrap:anywhere}
+.sy-io-box.biz{background:#24A8E01f}
+.sy-io-box ul{margin:6px 0 0;padding:0;list-style:none}
+.sy-io-arrow{font-size:22px;color:#F48D01;flex:none}
+.sy-case-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.sy-case{padding:10px 12px;border:1px solid #dce8ec;border-radius:12px;background:#fff}
+.sy-case h4{margin:0 0 4px;font-size:14px}
+.sy-cap{font-size:13px;color:#2a4656}
+.sy-bubble{margin:4px 0;padding:6px 10px;border-radius:12px;background:#f3f8fa;font-size:13px}
+.sy-ind{margin:10px 0;padding:10px 12px;border:1px solid #dce8ec;border-radius:12px;background:#fff}
+.sy-ind h4{margin:0 0 6px;font-size:14px}
+.sy-indhead{margin:4px 0;font-weight:800;font-size:13px}
+.sy-act{margin:14px 0;border:1px solid #F48D0188;border-radius:12px;background:#fffdf9}
+.sy-act>summary{cursor:pointer;padding:10px 14px;font-weight:850;list-style:none}
+.sy-act>summary:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+.sy-act-tag{display:inline-block;padding:2px 10px;border-radius:999px;background:#F48D011f;border:1px solid #F48D0188}
+.sy-act-body{padding:4px 14px 14px}
+.sy-input{width:100%;padding:8px 10px;border:1px solid #cfd9e0;border-radius:10px;font:inherit;background:#fff;color:#111;resize:vertical}
+.sy-input:focus-visible{outline:3px solid #24A8E066;outline-offset:1px}
+.sy-field{display:block;margin:0 0 10px}
+.sy-q{margin:8px 0 4px;font-weight:700}
+.sy-appnote{padding:6px 10px;border:1px dashed #F48D0188;border-radius:10px;background:#F48D010f;font-size:13px}
+.sy-scroll{overflow-x:auto;margin:8px 0}
+.sy-tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.sy-tbl th,.sy-tbl td{border:1px solid #cfd9e0;padding:6px 8px;text-align:start;vertical-align:top}
+.sy-tbl thead th{background:#f3f8fa}
+.sy-ansbox{margin-top:12px}
+.sy-answer{padding:10px 12px;border:1px solid #8fcfa5;border-radius:12px;background:#f4fbf6}
+.sy-assess{margin:16px 0;padding:14px;border:1px solid #24A8E088;border-radius:14px;background:#fff}
+.sy-q-set{margin:0 0 12px;padding:8px 12px;border:1px solid #dce8ec;border-radius:10px}
+.sy-q-set legend{padding:0 6px;font-weight:800}
+.sy-opt{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;cursor:pointer}
+.sy-opt.sel{background:#f3f8fa}
+.sy-opt.key{background:#e6f6ec;outline:2px solid #8fcfa5}
+.sy-opt-text{flex:1;min-width:0}
+.sy-keymark,.sy-selmark{font-size:11px;font-weight:800;padding:0 8px;border-radius:999px;border:1px solid #cfd9e0;background:#fff}
+.sy-verdict{margin:4px 0 0;font-size:13px;font-weight:700}
+.sy-warnmsg{padding:6px 10px;border-radius:8px;background:#F48D011a;font-weight:700}
+@media (max-width:640px){
+  .sy-io{flex-direction:column}
+  .sy-io-box{width:100%}
+  .sy-io-arrow{transform:rotate(90deg)}
+  .sy-io-arrow.rtl{transform:rotate(-90deg)}
+  .sy-tbl-a5 thead,.sy-tbl-a5ans thead{display:none}
+  .sy-tbl-a5 tr,.sy-tbl-a5ans tr{display:block;margin-bottom:10px;border:1px solid #cfd9e0;border-radius:10px}
+  .sy-tbl-a5 th,.sy-tbl-a5 td,.sy-tbl-a5ans th,.sy-tbl-a5ans td{display:block;border:0;border-bottom:1px solid #eef3f5}
+  .sy-tbl-a5 td::before,.sy-tbl-a5ans td::before{content:attr(data-label);display:block;font-weight:800;font-size:12px;color:#2a4656}
+}
+@media print{.sy-act{break-inside:avoid}}
+/* ---- Phase 3: tables, forms, outline charts (all .sy- scoped) ---- */
+.sy-tbl caption{caption-side:top;text-align:start;font-weight:850;padding:6px 0}
+.sy-tbl-kv th{width:32%;background:#f3f8fa}
+.sy-tbl-a11 td,.sy-tbl-a11 th{font-variant-numeric:tabular-nums}
+.sy-form{margin:8px 0}
+.sy-formrow{margin:0 0 10px}
+.sy-fieldlabel{display:block;margin-bottom:3px;font-weight:800;font-size:13px}
+.sy-tree{margin:10px 0;padding:10px 12px;border:1px solid #dce8ec;border-radius:12px;background:#fff}
+.sy-tree figcaption{font-weight:800;margin-bottom:6px}
+.sy-tree ul{list-style:none;margin:4px 0 0;padding-inline-start:18px;border-inline-start:2px solid #24A8E066}
+.sy-tree-root{padding-inline-start:0;border:0}
+.sy-tree li{margin:4px 0}
+.sy-node{display:inline-block;padding:2px 10px;border:1px solid #cfd9e0;border-radius:8px;background:#f3f8fa;font-size:13px}
+@media (max-width:640px){
+  .sy-tbl-kv th,.sy-tbl-kv td{display:block;width:auto;border:0;border-bottom:1px solid #eef3f5}
+  .sy-tbl-kv tr{display:block;margin-bottom:8px;border:1px solid #cfd9e0;border-radius:10px}
+}
+.sy-levels-list{margin:0 0 10px;padding-inline-start:24px}.sy-levels-list li{margin-bottom:8px}
+.sy-sub{margin:14px 0 6px;font-size:1.02em}
+.sy-plan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.sy-plan-col .sy-input{min-height:160px}
+.sy-tbl-gloss th,.sy-tbl-gloss td{vertical-align:top}
+.sy-tbl-wood td,.sy-tbl-plan-ex td{text-align:start}
+@media (max-width:900px){.sy-plan{grid-template-columns:1fr}.sy-plan-col .sy-input{min-height:110px}.sy-tbl-gloss thead{display:none}.sy-tbl-gloss tr{display:block;margin-bottom:8px;border:1px solid #cfd9e0;border-radius:10px}.sy-tbl-gloss th,.sy-tbl-gloss td{display:block;border:0}.sy-tbl-gloss td::before{content:attr(data-label) ": ";font-weight:600}}
+.sy-printdoc{display:none}
+@media print{
+  @page{margin:16mm}
+  .sy-printing > *:not(#syPrint){display:none!important}
+  .sy-printing{background:#fff!important}
+  .sy-printing #syPrint{display:block!important;color:#000;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:12pt;line-height:1.45}
+  .sy-print-title{font-size:18pt;text-align:center;margin:0 0 12pt}
+  .sy-print-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sy-print-tbl th,.sy-print-tbl td{border:1px solid #000;padding:6pt 8pt;vertical-align:top;text-align:start;overflow-wrap:anywhere}
+  .sy-print-tbl th{width:32%;font-weight:700;background:#eee}
+  .sy-print-tbl thead th{width:auto;text-align:center}
+  .sy-print-tbl tr{break-inside:avoid}
+  .sy-print-val{white-space:pre-wrap;min-height:28pt}
+  .sy-print-plan .sy-print-val{height:150mm}
+  .sy-print-note{margin-top:12pt;font-size:9pt;color:#333}
+}
+.sy-data .sy-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sy-btn.sy-danger{border-color:#c0392b;color:#c0392b}
+.sy-msg{margin:6px 0 0;font-size:13px;min-height:1em}
+.sy-msg.ok{color:#1b6e3c}
+.sy-msg.bad{color:#b3261e}
+@media print{.sy-data{display:none}}
+/* ---- SYB-specific: Activity 1 table, Activity 2 plan, Activity 4 form, business examples ---- */
+.sy-tbl-a1 th[scope=row]{width:auto}
+.sy-tbl-a1 .sy-grouprow th{background:#24A8E01f;font-weight:850}
+.sy-tbl-a1 td.sy-pick{text-align:center;width:90px;vertical-align:middle}
+.sy-tbl-a1 input[type=radio],.sy-radios input[type=radio]{width:20px;height:20px;accent-color:#24A8E0}
+.sy-factor-name{font-weight:850;display:block}
+.sy-factor-x{font-size:13px;color:#2a4656}
+.sy-count{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0;font-weight:800}
+.sy-count output{display:inline-block;min-width:2em;padding:2px 10px;border:1px solid #24A8E088;border-radius:8px;background:#24A8E01f;text-align:center}
+.sy-radios{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 12px}
+.sy-radios label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.sy-plan2{display:grid;gap:10px;margin:10px 0}
+.sy-plan2-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sy-plan2 .sy-input{min-height:96px}
+.sy-ex{margin:14px 0;padding:14px;border:1px solid #dce8ec;border-radius:12px;background:#f9fbfc}
+.sy-ex h4{margin:0 0 6px}
+.sy-formrow{margin:0 0 12px}
+.sy-fieldlabel{display:block;font-weight:800;margin-bottom:4px}
+@media (max-width:700px){.sy-plan2-row{grid-template-columns:1fr}}
