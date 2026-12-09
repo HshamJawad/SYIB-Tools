@@ -1,0 +1,73 @@
+/* SYB QA – Phase 2 (Part IV, The Marketing Plan, Activities 5–17).
+ * Run: node tests/syb-qa-phase2.js   (Playwright + Chrome + `python3 -m http.server 8123` at the repo root) */
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const URL_ = process.env.SIYB_URL || 'http://localhost:8123/index.html';
+const ROOT = path.join(__dirname, '..');
+const results = []; const rec = (a, n, p, note) => results.push({ a, n, p: !!p, note: note || '' });
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const KEY = 'siyb.syb.v1';
+async function openSyb(pg) {
+  const vis = await pg.evaluate(() => { const h = document.querySelector('[data-tool-head="syb"]'); return !!h && h.offsetParent !== null; });
+  if (!vis) await pg.click('.sidebar-group-head').catch(() => {});
+  await pg.evaluate(() => document.querySelector('[data-tool-head="syb"]').click());
+  await pg.waitForFunction(() => window.SIYBSyb && document.querySelector('#sybRoot'), null, { timeout: 8000 });
+}
+const go = async (pg, id) => { await pg.evaluate((x) => SIYBSyb.open(x), id); await pg.waitForTimeout(200); };
+const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.documentElement.lang); if ((cur === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(300); } };
+(async () => {
+  const W = {}; new Function('window', read('src/modules/syb-data.js') + '; return 0')(W);
+  ['syb-content-p1', 'syb-content-p2', 'syb-activities-p1', 'syb-activities-p2'].forEach((f) => new Function('window', read('src/modules/' + f + '.js'))(W));
+  const C = W.SIYB_SYB_CONTENT, A = W.SIYB_SYB_ACTIVITIES.A, blocks = C.p4.blocks;
+  rec('Content', 'Part IV has Activities 5–17 in order', blocks.filter((b) => b.t === 'act').map((b) => b.n).join() === '5,6,7,8,9,10,11,12,13,14,15,16,17');
+  rec('Content', 'Every activity 5–17 exists with a bilingual label and parts', [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].every((n) => A[n] && A[n].label.ar && A[n].label.en && A[n].parts.length));
+  rec('Content', 'Summary has 11 points; seven Ps listed; sections 2.1–2.7 present', blocks.find((b) => b.t === 'sum').items.length === 11 && blocks.filter((b) => b.t === 'h3').map((b) => b.title.en).join('|') === '2.1 Product|2.2 Price|2.3 Place|2.4 Promotion|2.5 People|2.6 Process|2.7 Physical Evidence');
+  const width = (r) => r.reduce((n, c) => n + 1, 0);
+  const tbls = blocks.filter((b) => b.t === 'etbl');
+  const okT = tbls.every((b) => ['ar', 'en'].every((l) => { const d = b.d[l]; const cap = d.head.length; return d.rows.every((r) => { const rs = r.filter((c) => c && c.rs > 1).length; return r.length <= cap && r.length >= 1 && rs <= r.length; }); }));
+  rec('Content', 'Fifteen example tables, each with Arabic and English data', tbls.length === 15 && tbls.every((b) => b.d.ar && b.d.en), 'tables=' + tbls.length);
+  rec('Content', 'Example tables: rows fit headings', okT);
+  const tos = blocks.filter((b) => b.t === 'etbl' && b.d.en.head[1] === 'Jan')[0].d.en.rows;
+  const colSum = (i) => tos.slice(0, 4).reduce((n, r) => n + Number(String(r[i]).replace(/,/g, '')), 0);
+  rec('Content', 'Tosama (EN) sales figures are internally consistent: product totals and monthly totals add up', tos.slice(0, 4).every((r) => r.slice(1, 7).reduce((n, v) => n + Number(String(v).replace(/,/g, '')), 0) === Number(String(r[7]).replace(/,/g, ''))) && [1, 2, 3, 4, 5, 6].every((i) => colSum(i) === Number(String(tos[4][i]).replace(/,/g, ''))));
+  const tar = blocks.filter((b) => b.t === 'etbl' && b.d.ar.head[2] === 'شباط')[0].d.ar.rows;
+  rec('Content', 'Tosama (AR) overall monthly totals add up (22,390)', tar.find((r) => r[0] === 'كل المنتجات').slice(2, 8).reduce((n, v) => n + Number(v), 0) === 22390);
+  const sw = read('service-worker.js'); const reg = read('src/modules/registry.js');
+  rec('PWA', 'Phase 2 files in registry and service worker', ['syb-content-p2', 'syb-activities-p2'].every((f) => sw.includes(f + '.js') && reg.includes(f + '.js')));
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error' && !/403|proxy|ERR_/.test(m.text())) errs.push(m.text()); });
+  await pg.goto(URL_); await pg.waitForTimeout(1200); await pg.evaluate((k) => localStorage.removeItem(k), KEY); await openSyb(pg); await lang(pg, 'en'); await go(pg, 'p4');
+  const m = await pg.evaluate(() => ({ cards: document.querySelectorAll('#sybRoot details.sy-act').length, tbls: document.querySelectorAll('#sybRoot .sy-ex table').length, flows: document.querySelectorAll('#sybRoot .sy-flow').length, ph: !!document.querySelector('#sybRoot .sy-placeholder'), st: localStorage.getItem('siyb.syb.v1') }));
+  rec('Part IV', '13 activity cards, example tables and two process flows rendered; not a placeholder; nothing stored by reading', m.cards === 13 && m.tbls >= 15 && m.flows === 2 && !m.ph && m.st === null, JSON.stringify(m));
+  await pg.click('#syAct6 summary'); await pg.waitForTimeout(150);
+  const g6 = await pg.evaluate(() => document.querySelectorAll('#syAct6 tbody tr').length + 'x' + document.querySelectorAll('#syAct6 tbody tr:first-child textarea').length);
+  rec('Activity 6', 'Market research grid: 3 rows × 5 columns by default', g6 === '3x5', g6);
+  await pg.fill('#syAct6 tbody tr:first-child td:nth-child(1) textarea', 'Soap'); await pg.click('#syAct6 [data-act="syx-addrow"]'); await pg.waitForTimeout(300);
+  const g6b = await pg.evaluate((k) => ({ rows: document.querySelectorAll('#syAct6 tbody tr').length, open: document.querySelector('#syAct6').open, st: JSON.parse(localStorage.getItem(k)) }), KEY);
+  rec('Activity 6', 'Add row keeps the card open; first cell and row count saved under plan.market.research', g6b.rows === 4 && g6b.open && g6b.st.plan.market.research.r0.c0 === 'Soap' && g6b.st.plan.market.research.n === 4, JSON.stringify(g6b.st.plan.market));
+  await pg.click('#syAct13 summary'); await pg.waitForTimeout(150);
+  await pg.fill('#syAct13 tbody tr:nth-child(1) td:nth-child(3) input', '$200'); await pg.fill('#syAct13 tbody tr:nth-child(2) td:nth-child(3) input', '500.5'); await pg.waitForTimeout(300);
+  rec('Activity 13', 'Promotion costs total is calculated (200 + 500.5 = 700.5)', await pg.evaluate(() => document.querySelector('#syAct13 [data-sy-gsum]').textContent === '700.5'));
+  await pg.click('#syAct17 summary'); await pg.waitForTimeout(150);
+  await pg.fill('#syAct17 tbody tr:nth-child(1) td:nth-child(2) input', '100'); await pg.fill('#syAct17 tbody tr:nth-child(1) td:nth-child(3) input', '200'); await pg.fill('#syAct17 tbody tr:nth-child(2) td:nth-child(2) input', '50'); await pg.fill('#syf-market-total', '7000'); await pg.waitForTimeout(400);
+  const s17 = await pg.evaluate(() => ({ a: document.querySelector('[data-sy-a]').textContent, share: document.querySelector('[data-sy-share]').textContent, r0: document.querySelector('[data-sy-rowtot="0"]').textContent, c0: document.querySelector('[data-sy-coltot="0"]').textContent }));
+  rec('Activity 17', 'Row/column totals, total sales volume (A) and market share (A ÷ B) are calculated', s17.a === '350' && s17.share === '5%' && s17.r0 === '300' && s17.c0 === '150', JSON.stringify(s17));
+  const stored = await pg.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  rec('Store', 'Totals are not stored; inputs are (plan.market.sales, promotion)', stored.plan.market.sales.r0.m0 === '100' && stored.plan.market.sales.market === '7000' && stored.plan.market.promotion.r0.c2 === '$200' && !JSON.stringify(stored).includes('700.5') && !JSON.stringify(stored).includes('"5%"'));
+  await pg.click('#syAct12 summary'); await pg.fill('#syf-plan-market-place-location', 'Mall'); await pg.click('#syAct12 input[value="retail"]'); await pg.click('#syAct10 summary'); await pg.fill('#syf-activities-a10-factors', 'Cost'); await pg.waitForTimeout(500);
+  rec('Activity 10/12', 'Place location, distribution choice and price factors saved', await pg.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)); return s.plan.market.place.location === 'Mall' && s.plan.market.place.dist === 'retail' && s.activities.a10.factors === 'Cost'; }, KEY));
+  rec('Protection', 'Every learner field in Part IV has translate=no and data-user-text', await pg.evaluate(() => [...document.querySelectorAll('#sybRoot textarea, #sybRoot input[type=text]')].every((f) => f.getAttribute('translate') === 'no' && f.hasAttribute('data-user-text'))));
+  await go(pg, 'p1'); await go(pg, 'p4'); await pg.click('#syAct17 summary'); await pg.waitForTimeout(300);
+  rec('Persistence', 'Sales figures and share restored after navigation', await pg.evaluate(() => document.querySelector('[data-sy-share]').textContent === '5%' && document.querySelector('#syAct17 tbody tr:nth-child(1) td:nth-child(2) input').value === '100'));
+  await lang(pg, 'ar'); await go(pg, 'p4');
+  const ar = await pg.evaluate(() => ({ rtl: document.documentElement.dir === 'rtl', cards: document.querySelectorAll('#sybRoot details.sy-act').length, hasAr: /دراسة السوق/.test(document.querySelector('#sybRoot').textContent), hasShubat: /شباط/.test(document.querySelector('#sybRoot').textContent), noEnTitle: !/Jan\b/.test(document.querySelector('#sybRoot .sy-ex').textContent) }));
+  rec('Arabic', 'RTL; 13 cards; Arabic edition example data shown', ar.rtl && ar.cards === 13 && ar.hasAr && ar.hasShubat, JSON.stringify(ar));
+  await pg.setViewportSize({ width: 390, height: 800 }); await go(pg, 'p4');
+  rec('Mobile', 'No horizontal page overflow at 390px', await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+  rec('Console', 'No page errors', errs.length === 0, errs.join(' | ').slice(0, 200));
+  await pg.setViewportSize({ width: 1280, height: 900 });
+  try { await pg.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready); await pg.reload(); await pg.waitForTimeout(1500); await ctx.setOffline(true); await pg.reload().catch(() => {}); await pg.waitForTimeout(1500); await openSyb(pg); await go(pg, 'p4'); rec('Offline', 'Part IV works offline', await pg.evaluate(() => document.querySelectorAll('#sybRoot details.sy-act').length === 13)); } catch (e) { rec('Offline', 'Part IV works offline', false, String(e).slice(0, 120)); }
+  await ctx.setOffline(false); await browser.close();
+  let f = 0; results.forEach((r) => { if (!r.p) f++; console.log((r.p ? 'PASS  ' : 'FAIL  ') + '[' + r.a + '] ' + r.n + (r.note && !r.p ? ' — ' + r.note : '')); });
+  console.log('PASSED ' + (results.length - f) + '  FAILED ' + f); process.exit(f ? 1 : 0);
+})();

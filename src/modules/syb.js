@@ -1,4 +1,4 @@
-/* SYB (mode "syb") – Start Your Business: shell, overview, section rendering and Activities 1–4 (Phase 1).
+/* SYB (mode "syb") – Start Your Business: shell, overview, section rendering and Activities 1–4 (Phases 1–2).
    Introduction and Parts I–III are implemented; later parts are listed with their contents and arrive in later phases.
    Source / licence / translation notices live in Help (one link only). Scoped under .sy-root; all actions use the "syx-" prefix.
    Shares nothing with other modules (own store key siyb.syb.v1). */
@@ -90,9 +90,65 @@
     }).join('');
     return `<p>${esc(T(a.intro))}</p>${note}<div class="sy-form">${form}</div>`;
   }
+
+  /* ---------- generic activity widgets (Phase 2+) ---------- */
+  const num = (v) => { const t = String(v || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[٫,]/g, '.').replace(/[^0-9.\-]/g, ''); const n = parseFloat(t); return Number.isFinite(n) ? n : 0; };
+  const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const cellInput = (path, k, label) => (k === 'area'
+    ? `<textarea class="sy-input" translate="no" data-user-text rows="3" data-sy-path="${esc(path)}" aria-label="${esc(label)}">${esc(val(path))}</textarea>`
+    : `<input type="text" class="sy-input" translate="no" data-user-text${k === 'num' ? ' inputmode="decimal" data-sy-num' : ''} data-sy-path="${esc(path)}" value="${esc(val(path))}" aria-label="${esc(label)}">`);
+  function wGrid(w) {
+    const n = Math.min(w.max, Math.max(w.rows, Number(store.get(w.base + '.n', 0)) || 0));
+    const head = w.cols.map((c) => `<th scope="col">${esc(T(c.h))}</th>`).join('');
+    let body = '';
+    for (let r = 0; r < n; r++) body += `<tr>${w.cols.map((c, i) => `<td>${cellInput(`${w.base}.r${r}.c${i}`, c.k, T(c.h) + ' ' + (r + 1))}</td>`).join('')}</tr>`;
+    const sums = w.cols.some((c) => c.sum) ? `<tr class="sy-sumrow"><th scope="row" colspan="${Math.max(1, w.cols.findIndex((c) => c.sum))}">${X('المجموع', 'Total')}</th>${w.cols.map((c, i) => (c.sum ? `<td><output data-sy-gsum="${i}"></output></td>` : (i >= w.cols.findIndex((x) => x.sum) ? '<td></td>' : ''))).join('')}</tr>` : '';
+    return `<div class="sy-scroll"><table class="sy-tbl sy-grid" data-base="${esc(w.base)}"><caption>${esc(T(w.cap))}</caption><thead><tr>${head}</tr></thead><tbody>${body}${sums}</tbody></table></div>
+      ${n < w.max ? `<button type="button" class="sy-btn" data-act="syx-addrow" data-base="${esc(w.base)}" data-n="${n}">${X('+ إضافة صف', '+ Add a row')}</button>` : ''}`;
+  }
+  function wSales(w) {
+    const n = Math.min(w.max, Math.max(w.rows, Number(store.get(w.base + '.n', 0)) || 0));
+    const mh = Array.from({ length: w.months }, (_, m) => `<th scope="col"><input type="text" class="sy-input sy-mh" translate="no" data-user-text data-sy-path="${w.base}.m${m}" value="${esc(val(w.base + '.m' + m))}" aria-label="${esc(X('اسم الشهر ', 'Month name ') + (m + 1))}" placeholder="${X('شهر ', 'Month ')}${m + 1}"></th>`).join('');
+    let body = '';
+    for (let r = 0; r < n; r++) body += `<tr><th scope="row">${cellInput(`${w.base}.r${r}.name`, 'line', X('المنتج ', 'Product ') + (r + 1))}</th>${Array.from({ length: w.months }, (_, m) => `<td>${cellInput(`${w.base}.r${r}.m${m}`, 'num', X('الكمية ', 'Quantity ') + (r + 1) + '/' + (m + 1))}</td>`).join('')}<td><output data-sy-rowtot="${r}"></output></td></tr>`;
+    const foot = `<tr class="sy-sumrow"><th scope="row">${X('المجموع', 'Total')}</th>${Array.from({ length: w.months }, (_, m) => `<td><output data-sy-coltot="${m}"></output></td>`).join('')}<td><output data-sy-alltot></output></td></tr>`;
+    return `<div class="sy-scroll"><table class="sy-tbl sy-grid sy-sales" data-base="${esc(w.base)}" data-months="${w.months}"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${X('المنتج', 'Product')}</th>${mh}<th scope="col">${X('المجموع', 'Total')}</th></tr></thead><tbody>${body}${foot}</tbody></table></div>
+      ${n < w.max ? `<button type="button" class="sy-btn" data-act="syx-addrow" data-base="${esc(w.base)}" data-n="${n}">${X('+ إضافة منتج', '+ Add a product')}</button>` : ''}
+      <div class="sy-formrow"><label class="sy-fieldlabel" for="syf-market-total">${X('إجمالي مبيعات السوق في الفترة نفسها (ب)', 'Total sales in the market for the same period (B)')}</label>${cellInput(w.base + '.market', 'num', X('إجمالي مبيعات السوق', 'Total market sales')).replace('<input ', '<input id="syf-market-total" ')}</div>
+      <p class="sy-count" aria-live="polite"><span>${X('مجموع حجم المبيعات (أ)', 'Total sales volume (A)')}: <output data-sy-a></output></span><span>${X('الحصة السوقية (أ ÷ ب)', 'Market share (A ÷ B)')}: <output data-sy-share></output></span></p>`;
+  }
+  function renderParts(a) {
+    return a.parts.map((w) => {
+      if (w.w === 'p') return `<p>${esc(T(w.x))}</p>`;
+      if (w.w === 'appnote') return `<p class="sy-appnote">${appTag()} ${esc(T(w.x))}</p>`;
+      if (w.w === 'ul') return `<ul class="sy-list">${li(w.items)}</ul>`;
+      if (w.w === 'area') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${w.path.replace(/\./g, '-')}">${esc(T(w.label))}</label>${area(w.path, w.label, w.rows)}</div>`;
+      if (w.w === 'line') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${w.path.replace(/\./g, '-')}">${esc(T(w.label))}</label><input type="text" class="sy-input" translate="no" data-user-text data-sy-path="${w.path}" id="syf-${w.path.replace(/\./g, '-')}" value="${esc(val(w.path))}"></div>`;
+      if (w.w === 'radio') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(T(w.label))}</legend><div class="sy-radios">${w.opts.map((o) => radio(w.path, o[0], o[1], 'syr-' + w.path)).join('')}</div></fieldset>`;
+      if (w.w === 'grid') return wGrid(w);
+      if (w.w === 'sales') return wSales(w);
+      return '';
+    }).join('');
+  }
+  function calc() {
+    if (!root) return;
+    root.querySelectorAll('table.sy-grid').forEach((t) => {
+      if (t.classList.contains('sy-sales')) {
+        const rows = [...t.querySelectorAll('tbody tr')].filter((r) => !r.classList.contains('sy-sumrow'));
+        const months = Number(t.dataset.months); const col = Array(months).fill(0); let all = 0;
+        rows.forEach((r, ri) => { let rt = 0; for (let m = 0; m < months; m++) { const v = num(r.querySelector(`[data-sy-path$=".r${ri}.m${m}"]`).value); col[m] += v; rt += v; } all += rt; const o = r.querySelector('[data-sy-rowtot]'); if (o) o.textContent = rt ? fmt(rt) : ''; });
+        col.forEach((v, m) => { const o = t.querySelector(`[data-sy-coltot="${m}"]`); if (o) o.textContent = v ? fmt(v) : ''; });
+        const ao = t.querySelector('[data-sy-alltot]'); if (ao) ao.textContent = all ? fmt(all) : '';
+        const A = root.querySelector('[data-sy-a]'), S = root.querySelector('[data-sy-share]'); const mk = num(val(t.dataset.base + '.market'));
+        if (A) A.textContent = all ? fmt(all) : ''; if (S) S.textContent = all && mk ? fmt((all / mk) * 100) + '%' : '';
+      } else {
+        t.querySelectorAll('[data-sy-gsum]').forEach((o) => { const i = o.dataset.sySum || o.dataset.syGsum; let sum = 0; t.querySelectorAll(`tbody tr:not(.sy-sumrow) td:nth-child(${Number(i) + 1}) [data-sy-num]`).forEach((f) => { sum += num(f.value); }); o.textContent = sum ? fmt(sum) : ''; });
+      }
+    });
+  }
   function renderActivity(n) {
     const a = ACTS()[n]; if (!a) return '';
-    const body = n === 1 ? actA1(a) : n === 2 ? actA2(a) : n === 3 ? actA3(a) : actA4(a);
+    const body = a.parts ? renderParts(a) : n === 1 ? actA1(a) : n === 2 ? actA2(a) : n === 3 ? actA3(a) : actA4(a);
     return `<details class="sy-act" id="syAct${n}" data-n="${n}"${ui.openAct === n ? ' open' : ''}><summary><span class="sy-act-tag">${esc(T(a.label))}</span></summary>
       <div class="sy-act-body">${body}<p class="sy-small">${X('تُحفظ إجاباتك على هذا الجهاز فقط.', 'Your entries are saved on this device only.')}</p></div></details>`;
   }
@@ -100,6 +156,13 @@
   /* ---------- content blocks ---------- */
   const tbl = (b) => `<div class="sy-scroll"><table class="sy-tbl sy-tbl-g">${b.cap ? `<caption>${esc(T(b.cap))}</caption>` : ''}<thead><tr>${b.head.map((h) => `<th scope="col">${esc(T(h))}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr><th scope="row">${esc(T(r[0]))}</th>${r.slice(1).map((c) => `<td>${esc(T(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const example = (b) => `<article class="sy-ex"><h4>${esc(T(b.name))}</h4><p>${esc(T(b.story))}</p><table class="sy-tbl sy-tbl-kv"><tbody>${b.rows.map((r) => `<tr><th scope="row">${esc(T(r[0]))}</th><td>${r[1].length > 1 ? `<ul class="sy-list">${li(r[1])}</ul>` : esc(T(r[1][0]))}</td></tr>`).join('')}</tbody></table></article>`;
+  const cell = (c) => {
+    const o = c && typeof c === 'object' && !Array.isArray(c) && 'c' in c ? c : { c };
+    const v = o.c; const inner = v && v.l ? `<ul class="sy-list">${v.l.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : esc(v);
+    return { html: inner, rs: o.rs };
+  };
+  const etbl = (b) => { const d = b.d[lang()]; return `<div class="sy-ex">${b.name ? `<h4>${esc(T(b.name))}</h4>` : ''}<div class="sy-scroll"><table class="sy-tbl sy-tbl-g"><thead><tr>${d.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r) => `<tr>${r.map((c, i) => { const x = cell(c); return `<${i === 0 ? 'th scope="row"' : 'td'}${x.rs > 1 ? ` rowspan="${x.rs}"` : ''}>${x.html}</${i === 0 ? 'th' : 'td'}>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
+  const flow = (b) => `<div class="sy-ex"><h4>${esc(T(b.name))}</h4><ol class="sy-flow">${b[lang()].map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>`;
   function renderBlock(b) {
     switch (b.t) {
       case 'h2': return `<h3 class="sy-h2">${esc(T(b.title))}</h3>`;
@@ -108,6 +171,9 @@
       case 'note': return `<div class="sy-keynote"><p>${esc(T(b.x))}</p></div>`;
       case 'appnote': return `<p class="sy-appnote">${appTag()} ${esc(T(b.x))}</p>`;
       case 'sum': return `<section class="sy-summary" aria-label="${esc(X('الخلاصة', 'Summary'))}"><h3>${X('الخلاصة', 'Summary')}</h3>${b.lead ? `<p>${esc(T(b.lead))}</p>` : ''}<ul class="sy-list">${li(b.items)}</ul></section>`;
+      case 'h3': return `<h4 class="sy-h3">${esc(T(b.title))}</h4>`;
+      case 'etbl': return etbl(b);
+      case 'flow': return flow(b);
       case 'tbl': return tbl(b);
       case 'ex': return example(b);
       case 'act': return renderActivity(b.n);
@@ -126,7 +192,7 @@
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="sy-grid">${cards}</div>
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المرحلة 1: المقدمة والأقسام I–III مع الأنشطة 1–4. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phase 1: the Introduction and Parts I–III with Activities 1–4. The remaining parts and the Business Plan booklet follow in later phases.')}
+        <p class="sy-small">${X('المرحلتان 1–2: المقدمة والأقسام I–IV مع الأنشطة 1–17. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–2: the Introduction and Parts I–IV with Activities 1–17. The remaining parts and the Business Plan booklet follow in later phases.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
@@ -144,7 +210,7 @@
     if (!root) return;
     const s = byId(currentId); const y = window.scrollY;
     root.innerHTML = s.id === 'home' ? renderHome() : renderSection(s.id);
-    counts(); setHeading();
+    counts(); calc(); setHeading();
     if (window.SIYBRefreshLocaleDigits) window.SIYBRefreshLocaleDigits(root);
     if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   }
@@ -166,10 +232,11 @@
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
       if (b.dataset.act === 'syx-go') open(b.dataset.id);
+      else if (b.dataset.act === 'syx-addrow') { store.set(b.dataset.base + '.n', Number(b.dataset.n) + 1); touch(); render(true); }
     });
     root.addEventListener('input', (e) => {
       const f = e.target.closest && e.target.closest('[data-sy-path]'); if (!f) return;
-      store.set(f.dataset.syPath, f.value); touch();
+      store.set(f.dataset.syPath, f.value); touch(); calc();
     });
     root.addEventListener('change', (e) => {
       const r = e.target.closest && e.target.closest('[data-sy-radio]'); if (!r || !r.checked) return;

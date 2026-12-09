@@ -170,3 +170,13 @@
 .sy-formrow{margin:0 0 12px}
 .sy-fieldlabel{display:block;font-weight:800;margin-bottom:4px}
 @media (max-width:700px){.sy-plan2-row{grid-template-columns:1fr}}
+.sy-h3{margin:22px 0 8px;font-size:1.1em;color:#0b6b99}
+.sy-flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:8px 0;counter-reset:syf}
+.sy-flow li{counter-increment:syf;padding:8px 12px;border:1px solid #24A8E088;border-radius:10px;background:#fff;position:relative}
+.sy-flow li::before{content:counter(syf) ". ";font-weight:850;color:#0b6b99}
+.sy-grid td,.sy-grid th{vertical-align:top}
+.sy-grid .sy-input{width:100%;min-width:110px}
+.sy-grid .sy-mh{min-width:70px;text-align:center;font-weight:700}
+.sy-sumrow th,.sy-sumrow td{background:#24A8E01f;font-weight:850}
+.sy-sumrow output{display:inline-block;min-width:2em}
+.sy-tbl[rowspan],.sy-tbl td[rowspan]{vertical-align:middle}
