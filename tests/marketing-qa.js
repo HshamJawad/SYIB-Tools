@@ -20,7 +20,7 @@ const lang = async (pg, l) => { await pg.evaluate((x) => { localStorage.setItem(
   const pg = await newPage(browser, { width: 1280, height: 800 });
   await go(pg);
   const reg = await pg.evaluate(() => { const m = SIYBModules.get('marketing'); return { order: SIYBModules.list().map((x) => x.id).join(), group: m && m.group }; });
-  rec('Registry', 'Marketing registered 4th, followed by Planning, under IYB', reg.order === 'gyb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,help' && reg.group === 'iyb', reg.order);
+  rec('Registry', 'Marketing registered 5th (after SYB), followed by Planning, under IYB', reg.order === 'gyb,syb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,help' && reg.group === 'iyb', reg.order);
   await pg.click('.sidebar-group-head'); await pg.waitForTimeout(200);
   const iybOrder = await pg.evaluate(() => [...document.querySelector('[data-group="iyb"]').querySelectorAll('[data-tool-head]')].map((b) => b.dataset.toolHead).join());
   rec('Sidebar', 'IYB order Costing, Stock, Marketing, Planning', iybOrder === 'costing,stock,marketing,planning,recordkeeping,peopleproductivity', iybOrder);
