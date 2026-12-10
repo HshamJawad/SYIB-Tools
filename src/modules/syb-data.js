@@ -5,7 +5,7 @@
    Descriptions, notices and labels are application guidance – NOT text from the manual. */
 window.SIYB_SYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase === 1, title, topics, acts });
+  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 2, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, 'i', B('المقدمة', 'Introduction'),
       [B('ما موضوع هذا الدليل؟', 'What is this manual about?'), B('لمن هذا الدليل؟', 'Who should read this manual?'), B('أهداف هذا الدليل', 'Objectives of this manual'), B('كيف يُستخدم هذا الدليل؟', 'How to use this manual?')]),
@@ -16,7 +16,7 @@ window.SIYB_SYB_DATA = (() => {
     S('p3', 'III', 3, '◈', 1, '13', B('عزّز فكرة مشروعك', 'Reinforce Your Business Idea'),
       [B('وصف فكرة المشروع', 'Describing the business idea'), B('الخلاصة', 'Summary')], [3, 4]),
     S('p4', 'IV', 4, '◉', 2, '17', B('خطة التسويق', 'The Marketing Plan'),
-      [B('إجراء دراسة السوق', 'Conduct market research'), B('إعداد خطة التسويق', 'Make a Marketing Plan'), B('تقدير المبيعات', 'Sales estimation'), B('الخلاصة', 'Summary')]),
+      [B('إجراء دراسة السوق', 'Conduct market research'), B('إعداد خطة التسويق', 'Make a Marketing Plan'), B('تقدير المبيعات', 'Sales estimation'), B('الخلاصة', 'Summary')], [5, 17]),
     S('p5', 'V', 5, '★', 3, '41', B('الموظفون', 'Staff'),
       [B('ما الموظفون الذين تحتاجهم؟', 'What staff do you need?'), B('تكاليف الموظفين', 'Staff costs'), B('الخلاصة', 'Summary')]),
     S('p6', 'VI', 6, '⌂', 3, '45', B('التنظيم والإدارة', 'Organization and Management'),

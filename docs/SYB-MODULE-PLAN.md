@@ -27,3 +27,10 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections |
 | 7 | Remaining booklet sections + print/PDF |
 | 8 | Backup / restore / erase and final QA |
+
+## Phase 2 notes (Part IV)
+- Activities 5–17 follow the English manual numbering; the Arabic edition numbers them one higher in places. Arabic edition sections 5 (marketing plan) and 6 (sales plan) both map to Part IV.
+- Arabic-edition-only content not carried (English manual has no equivalent): the sales-value formula (quantity × price) and the list of sales-estimation methods, the rent line in the Place example, and the "brand" row. The brand line is kept as a flagged Arabic-only bullet.
+- Worked examples differ between editions (products, figures, currency), so each example table holds its own Arabic and English data, shown as printed.
+- Needs verification against the printed English pages (extraction was garbled): Tosama product table (Packaging column), second place example (ticked box), City Garbage Recyclers month-by-month sales (only totals shown).
+- Learner data: `plan.market.*` = Marketing Plan sections 2.1–2.8 and 3 of the Business Plan booklet (reused by the booklet module later). Totals (promotion, sales, market share) are calculated for display only and never stored.
