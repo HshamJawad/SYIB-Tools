@@ -1,5 +1,5 @@
-/* SYB (mode "syb") – Start Your Business: shell, overview, section rendering and Activities 1–4 (Phases 1–2).
-   Introduction and Parts I–III are implemented; later parts are listed with their contents and arrive in later phases.
+/* SYB (mode "syb") – Start Your Business: shell, overview, section rendering and Activities 1–4 (Phases 1–3).
+   Introduction and Parts I–VIII are implemented; later parts are listed with their contents and arrive in later phases.
    Source / licence / translation notices live in Help (one link only). Scoped under .sy-root; all actions use the "syx-" prefix.
    Shares nothing with other modules (own store key siyb.syb.v1). */
 (() => {
@@ -117,6 +117,20 @@
       <div class="sy-formrow"><label class="sy-fieldlabel" for="syf-market-total">${X('إجمالي مبيعات السوق في الفترة نفسها (ب)', 'Total sales in the market for the same period (B)')}</label>${cellInput(w.base + '.market', 'num', X('إجمالي مبيعات السوق', 'Total market sales')).replace('<input ', '<input id="syf-market-total" ')}</div>
       <p class="sy-count" aria-live="polite"><span>${X('مجموع حجم المبيعات (أ)', 'Total sales volume (A)')}: <output data-sy-a></output></span><span>${X('الحصة السوقية (أ ÷ ب)', 'Market share (A ÷ B)')}: <output data-sy-share></output></span></p>`;
   }
+  function wCheck(w) {
+    let body = '';
+    w.groups.forEach((g, gi) => {
+      body += `<tr class="sy-grouprow"><th scope="rowgroup" colspan="3">${esc(T(g.h))}</th></tr>`;
+      g.items.forEach((it, ii) => {
+        const b = `${w.base}.g${gi}.i${ii}`; const lab = T(it);
+        body += `<tr><th scope="row">${esc(lab)}</th><td class="sy-tick"><input type="checkbox" data-sy-check="${esc(b + '.on')}"${val(b + '.on') === '1' ? ' checked' : ''} aria-label="${esc(X('ينطبق عليّ: ', 'Applies to me: ') + lab)}"></td><td>${cellInput(b + '.info', 'line', X('أين يمكن الحصول على معلومات إضافية؟ ', 'Where to find more information? ') + lab)}</td></tr>`;
+      });
+    });
+    const n = Math.min(w.max, Math.max(w.rows, Number(store.get(w.base + '.n', 0)) || 0));
+    for (let r = 0; r < n; r++) { const b = `${w.base}.x${r}`; body += `<tr><th scope="row">${cellInput(b + '.name', 'line', X('بند إضافي ', 'Extra item ') + (r + 1))}</th><td class="sy-tick"><input type="checkbox" data-sy-check="${esc(b + '.on')}"${val(b + '.on') === '1' ? ' checked' : ''} aria-label="${esc(X('ينطبق عليّ', 'Applies to me'))}"></td><td>${cellInput(b + '.info', 'line', X('معلومات إضافية', 'More information'))}</td></tr>`; }
+    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${X('المسؤولية القانونية', 'Legal responsibility')}</th><th scope="col">${X('تنطبق عليك (ضع علامة)', 'Applies to you (tick)')}</th><th scope="col">${X('أين يمكن الحصول على معلومات إضافية؟', 'Where to find more information?')}</th></tr></thead><tbody>${body}</tbody></table></div>
+      ${n < w.max ? `<button type="button" class="sy-btn" data-act="syx-addrow" data-base="${esc(w.base)}" data-n="${n}">${X('+ إضافة بند', '+ Add an item')}</button>` : ''}`;
+  }
   function renderParts(a) {
     return a.parts.map((w) => {
       if (w.w === 'p') return `<p>${esc(T(w.x))}</p>`;
@@ -124,7 +138,8 @@
       if (w.w === 'ul') return `<ul class="sy-list">${li(w.items)}</ul>`;
       if (w.w === 'area') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${w.path.replace(/\./g, '-')}">${esc(T(w.label))}</label>${area(w.path, w.label, w.rows)}</div>`;
       if (w.w === 'line') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${w.path.replace(/\./g, '-')}">${esc(T(w.label))}</label><input type="text" class="sy-input" translate="no" data-user-text data-sy-path="${w.path}" id="syf-${w.path.replace(/\./g, '-')}" value="${esc(val(w.path))}"></div>`;
-      if (w.w === 'radio') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(T(w.label))}</legend><div class="sy-radios">${w.opts.map((o) => radio(w.path, o[0], o[1], 'syr-' + w.path)).join('')}</div></fieldset>`;
+      if (w.w === 'radio') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(T(w.label))}</legend><div class="sy-radios">${w.opts.filter((o) => !o[2] || o[2] === lang()).map((o) => radio(w.path, o[0], o[1], 'syr-' + w.path)).join('')}</div></fieldset>`;
+      if (w.w === 'check') return wCheck(w);
       if (w.w === 'grid') return wGrid(w);
       if (w.w === 'sales') return wSales(w);
       return '';
@@ -164,6 +179,7 @@
   const etbl = (b) => { const d = b.d[lang()]; return `<div class="sy-ex">${b.name ? `<h4>${esc(T(b.name))}</h4>` : ''}<div class="sy-scroll"><table class="sy-tbl sy-tbl-g"><thead><tr>${d.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r) => `<tr>${r.map((c, i) => { const x = cell(c); return `<${i === 0 ? 'th scope="row"' : 'td'}${x.rs > 1 ? ` rowspan="${x.rs}"` : ''}>${x.html}</${i === 0 ? 'th' : 'td'}>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
   const flow = (b) => `<div class="sy-ex"><h4>${esc(T(b.name))}</h4><ol class="sy-flow">${b[lang()].map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>`;
   function renderBlock(b) {
+    if (b.only && b.only !== lang()) return '';
     switch (b.t) {
       case 'h2': return `<h3 class="sy-h2">${esc(T(b.title))}</h3>`;
       case 'p': return `<p>${esc(T(b.x))}</p>`;
@@ -192,7 +208,7 @@
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="sy-grid">${cards}</div>
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المرحلتان 1–2: المقدمة والأقسام I–IV مع الأنشطة 1–17. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–2: the Introduction and Parts I–IV with Activities 1–17. The remaining parts and the Business Plan booklet follow in later phases.')}
+        <p class="sy-small">${X('المراحل 1–3: المقدمة والأقسام I–VIII مع الأنشطة 1–23. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–3: the Introduction and Parts I–VIII with Activities 1–23. The remaining parts and the Business Plan booklet follow in later phases.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
@@ -239,6 +255,7 @@
       store.set(f.dataset.syPath, f.value); touch(); calc();
     });
     root.addEventListener('change', (e) => {
+      const k = e.target.closest && e.target.closest('[data-sy-check]'); if (k) { store.set(k.dataset.syCheck, k.checked ? '1' : ''); touch(); return; }
       const r = e.target.closest && e.target.closest('[data-sy-radio]'); if (!r || !r.checked) return;
       store.set(r.dataset.syRadio, r.value); touch(); counts();
     });

@@ -21,7 +21,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 |---|---|
 | 1 | Foundation, Help attribution, Introduction, Parts I–III, Activities 1–4 |
 | 2 | Part IV Marketing Plan (market research, 7 Ps, sales estimation) |
-| 3 | Parts V–VIII (Staff, Organization and Management, Buying, Greening) |
+| 3 | Parts V–VIII (Staff, Organization and Management, Buying, Greening) — DONE (v0.48.0) |
 | 4 | Part IX Costing |
 | 5 | Parts X–XII (Financial planning, Start-up capital, Sources) |
 | 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections |
@@ -34,3 +34,12 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 - Worked examples differ between editions (products, figures, currency), so each example table holds its own Arabic and English data, shown as printed.
 - Needs verification against the printed English pages (extraction was garbled): Tosama product table (Packaging column), second place example (ticked box), City Garbage Recyclers month-by-month sales (only totals shown).
 - Learner data: `plan.market.*` = Marketing Plan sections 2.1–2.8 and 3 of the Business Plan booklet (reused by the booklet module later). Totals (promotion, sales, market share) are calculated for display only and never stored.
+
+## Phase 3 notes (Parts V–VIII, Activities 18–23)
+- Files: `syb-content-p3.js`, `syb-activities-p3.js`; new generic `check` widget (tick + info per row) and `only:'ar'|'en'` on blocks.
+- Arabic text: Arabic edition sections 7 (Staff), 8 (Form and legal responsibilities) and 4 (Greening). Part VII (Buying) has no Arabic-edition counterpart: Arabic is a PRELIMINARY translation, flagged in the section.
+- Arabic edition has five legal forms (adds the simple company and the one-person company under Iraqi law); the English manual has four. Each language shows its own comparison table and radio options.
+- Not carried (Arabic-edition-only): greening of production factors, greenhouse-gas passage, Arabic greening examples.
+- Data paths: `plan.org.structure|staff|count` (booklet 4.1–4.2), `plan.legal.form|reason|owners|resp.*` (booklet 5.1–5.2), `activities.a20|a22|a23`.
+- To verify against the English PDF: CGR staff table name/pay mapping (rebuilt from parallel column order; totals consistent), English form comparison table rows, plus the three Part IV items from Phase 2.
+- Booklet: the English booklet (ILO 2015) labels were used for 4.1, 4.2, 5.1, 5.2 forms. Activity 4's derived English labels can now be replaced from the booklet in the booklet phase.
