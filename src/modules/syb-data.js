@@ -5,7 +5,7 @@
    Descriptions, notices and labels are application guidance – NOT text from the manual. */
 window.SIYB_SYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 2, title, topics, acts });
+  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 3, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, 'i', B('المقدمة', 'Introduction'),
       [B('ما موضوع هذا الدليل؟', 'What is this manual about?'), B('لمن هذا الدليل؟', 'Who should read this manual?'), B('أهداف هذا الدليل', 'Objectives of this manual'), B('كيف يُستخدم هذا الدليل؟', 'How to use this manual?')]),
@@ -18,13 +18,13 @@ window.SIYB_SYB_DATA = (() => {
     S('p4', 'IV', 4, '◉', 2, '17', B('خطة التسويق', 'The Marketing Plan'),
       [B('إجراء دراسة السوق', 'Conduct market research'), B('إعداد خطة التسويق', 'Make a Marketing Plan'), B('تقدير المبيعات', 'Sales estimation'), B('الخلاصة', 'Summary')], [5, 17]),
     S('p5', 'V', 5, '★', 3, '41', B('الموظفون', 'Staff'),
-      [B('ما الموظفون الذين تحتاجهم؟', 'What staff do you need?'), B('تكاليف الموظفين', 'Staff costs'), B('الخلاصة', 'Summary')]),
+      [B('ما الموظفون الذين تحتاجهم؟', 'What staff do you need?'), B('تكاليف الموظفين', 'Staff costs'), B('الخلاصة', 'Summary')], [18, 18]),
     S('p6', 'VI', 6, '⌂', 3, '45', B('التنظيم والإدارة', 'Organization and Management'),
-      [B('الشكل القانوني للمشروع', 'Form of business'), B('المسؤوليات القانونية والتأمين', 'Legal responsibilities and insurance'), B('الخلاصة', 'Summary')]),
+      [B('الشكل القانوني للمشروع', 'Form of business'), B('المسؤوليات القانونية والتأمين', 'Legal responsibilities and insurance'), B('الخلاصة', 'Summary')], [19, 21]),
     S('p7', 'VII', 7, '▣', 3, '55', B('الشراء لمشروعك', 'Buying for Your Business'),
-      [B('المعدات', 'Equipment'), B('المواد الخام', 'Raw materials'), B('السلع الجاهزة', 'Finished goods'), B('الخلاصة', 'Summary')]),
+      [B('المعدات', 'Equipment'), B('المواد الخام', 'Raw materials'), B('السلع الجاهزة', 'Finished goods'), B('الخلاصة', 'Summary')], [22, 22]),
     S('p8', 'VIII', 8, '❖', 3, '59', B('خضرنة مشروعك', 'Greening Your Business'),
-      [B('مشروعك والموارد الطبيعية', 'Your business and natural resources'), B('زيادة الكفاءة والأرباح: خفّض، أعد الاستخدام، أعد التدوير', 'Increase efficiency and profits: reduce, reuse, recycle'), B('تصنيف النفايات', 'Classifying the waste'), B('الخلاصة', 'Summary')]),
+      [B('مشروعك والموارد الطبيعية', 'Your business and natural resources'), B('زيادة الكفاءة والأرباح: خفّض، أعد الاستخدام، أعد التدوير', 'Increase efficiency and profits: reduce, reuse, recycle'), B('تصنيف النفايات', 'Classifying the waste'), B('الخلاصة', 'Summary')], [23, 23]),
     S('p9', 'IX', 9, '▦', 4, '63', B('احتساب تكلفة سلعك وخدماتك', 'Costing Your Goods and Services'),
       [B('ما التكاليف؟', 'What are costs?'), B('احتساب التكلفة للمصنّع أو مقدّم الخدمة', 'Costing for a manufacturer or service operator'), B('احتساب التكلفة لتاجر التجزئة أو الجملة', 'Costing for a retailer or wholesaler'), B('الخلاصة', 'Summary')]),
     S('p10', 'X', 10, '▨', 5, '81', B('التخطيط المالي', 'Financial Planning'),
