@@ -22,7 +22,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 1 | Foundation, Help attribution, Introduction, Parts I–III, Activities 1–4 |
 | 2 | Part IV Marketing Plan (market research, 7 Ps, sales estimation) |
 | 3 | Parts V–VIII (Staff, Organization and Management, Buying, Greening) — DONE (v0.48.0) |
-| 4 | Part IX Costing |
+| 4 | Part IX Costing — DONE (v0.49.0) |
 | 5 | Parts X–XII (Financial planning, Start-up capital, Sources) |
 | 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections |
 | 7 | Remaining booklet sections + print/PDF |
@@ -43,3 +43,9 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 - Data paths: `plan.org.structure|staff|count` (booklet 4.1–4.2), `plan.legal.form|reason|owners|resp.*` (booklet 5.1–5.2), `activities.a20|a22|a23`.
 - To verify against the English PDF: CGR staff table name/pay mapping (rebuilt from parallel column order; totals consistent), English form comparison table rows, plus the three Part IV items from Phase 2.
 - Booklet: the English booklet (ILO 2015) labels were used for 4.1, 4.2, 5.1, 5.2 forms. Activity 4's derived English labels can now be replaced from the booklet in the booklet phase.
+
+## Phase 4 notes (Part IX Costing, Activities 24–25)
+- Files: `syb-content-p4.js`, `syb-activities-p4.js`; costing widgets in `syb.js` (`costdep`, `costfixed`, `costmfg`, `costretail`, plus `h`, `ans` parts and `noinfo/heads/tick` options on `check`).
+- Calculators = booklet sections 6.1–6.6: depreciation, Fixed Cost Form, manufacturer product costing (up to 4 products, 6.5 total variable cost), retailer/wholesaler Monthly Purchase Form and Fixed Cost Charge. Only inputs are stored (`plan.cost.*`); every result is display-only. Exact ratio is used (no intermediate rounding), so results may differ by one cent from the manual's rounded examples.
+- Arabic: the official Arabic edition uses a different costing method and examples; its content is not carried. Arabic text of Part IX is a PRELIMINARY translation from the English (flagged in the section).
+- To verify against the English PDF: itemisation of the CGR (other items $4,400) and Tosama (other items $2,362) Fixed Cost Forms. The manual's step diagram prints $6.55 for Super Organic variable cost; $6.05 is used.

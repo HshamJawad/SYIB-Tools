@@ -180,3 +180,10 @@
 .sy-sumrow th,.sy-sumrow td{background:#24A8E01f;font-weight:850}
 .sy-sumrow output{display:inline-block;min-width:2em}
 .sy-tbl[rowspan],.sy-tbl td[rowspan]{vertical-align:middle}
+
+/* Phase 4: costing forms */
+.sy-root .sy-cost output{display:inline-block;min-width:3em;font-weight:700}
+.sy-root .sy-costblock{margin:14px 0;padding:10px 12px;border:1px solid #24A8E055;border-radius:12px}
+.sy-root .sy-tick{text-align:center}
+.sy-root .sy-ans{margin:10px 0;padding:8px 12px;border:1px dashed #24A8E088;border-radius:10px}
+.sy-root .sy-ans summary{cursor:pointer;font-weight:800}

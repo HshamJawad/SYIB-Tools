@@ -1,0 +1,21 @@
+/* SYB activities – Phase 4: Activities 24–25 (Part IX Costing). Entries are the learner's own and stay on this device.
+   Store paths: plan.cost.fixed|dep|mfg|retail (= booklet sections 6.1–6.6); activities.a24. Totals and results are display-only and never stored. */
+(() => {
+  const B = (ar, en) => ({ ar, en });
+  const A = (window.SIYB_SYB_ACTIVITIES = window.SIYB_SYB_ACTIVITIES || { A: {} }).A;
+  A[24] = { label: B('النشاط 24: تصنيف التكاليف', 'Activity 24: Classify the costs'), ref: ['63', '63'], parts: [
+    { w: 'p', x: B('وضعت «الوطنية لتدوير النفايات» قائمة ببعض التكاليف التي ستتحملها لإنتاج السماد العضوي. ضع علامة أمام جميع التكاليف المتغيرة.', 'City Garbage Recyclers have listed some of the following costs that they will have for making organic compost. Tick all of the Variable Costs.') },
+    { w: 'check', base: 'activities.a24.cls', rows: 0, max: 0, noinfo: true, heads: [B('التكلفة', 'Cost'), B('تكلفة متغيرة (ضع علامة)', 'Variable Cost (tick)')], tick: B('تكلفة متغيرة', 'Variable cost'), cap: B('تكاليف «الوطنية لتدوير النفايات»', 'City Garbage Recyclers costs'), groups: [
+      { h: B('التكاليف', 'Costs'), items: [B('خضار تالفة', 'Waste vegetables'), B('الكهرباء والمياه', 'Electricity and water'), B('أجور العمال بدوام جزئي', 'Wages of part-time workers'), B('النقل', 'Transport'), B('سماد الدجاج', 'Chicken manure'), B('التأمين', 'Insurance'), B('أجور موظفي المبيعات', 'Wages of sales staff'), B('أكياس مستعملة', 'Second hand bags'), B('التراخيص', 'Licences'), B('أجور المالكين', 'Wages of the owners'), B('الأعشاب', 'Herbs'), B('المعدات', 'Equipment'), B('تكاليف التسويق', 'Marketing expenses'), B('الهاتف', 'Telephone')] }] },
+    { w: 'ans', x: B('الإجابة المقترحة وفق مثال الدليل: التكاليف المتغيرة هي الخضار التالفة، وأجور العمال بدوام جزئي، وسماد الدجاج، والأكياس المستعملة. أما الأعشاب فتكلفتها لكل كيس صغيرة جداً فتُعامل كتكلفة ثابتة، والنقل والكهرباء والمياه وغيرها تُدرج كتكاليف ثابتة في مثال «الوطنية لتدوير النفايات».', 'Suggested answer, following the manual’s example: the Variable Costs are waste vegetables, wages of part-time workers, chicken manure and second hand bags. Herbs cost very little per bag, so they are treated as a Fixed Cost, and transport, electricity and water and the rest are listed as Fixed Costs in the City Garbage Recyclers example.') }] };
+
+  A[25] = { label: B('النشاط 25: احتساب تكلفة منتجاتك', 'Activity 25: Cost your goods or services'), ref: ['78', '78'], parts: [
+    { w: 'p', x: B('إذا كنت ستبدأ مشروع تصنيع أو خدمات فأكمل القسم 6.1 «نموذج تكلفة المنتج» والقسم 6.3 «نموذج التكاليف الثابتة» والقسم 6.4 «نموذج الاندثار» والقسم 6.5 «إجمالي التكلفة المتغيرة شهرياً» في كتيّب خطة المشروع. وإذا كنت ستبدأ مشروع تجزئة أو جملة فأكمل القسم 6.2 والقسم 6.3 والقسم 6.6 «نموذج المشتريات الشهرية». وعندما تنتهي من احتساب التكلفة ارجع إلى خطة التسويق وأتمم قسم «السعر».', 'If you plan to start a manufacturing or service business, fill in section 6.1: “Product Costing Form”, section 6.3: “Fixed Cost Form”, section 6.4: “Depreciation Form” and section 6.5: “Total Variable Cost per month” in your Business Plan booklet. If you plan to start a retail or wholesale business, fill in section 6.2: “Product Costing Form”, section 6.3: “Fixed Cost Form” and section 6.6: “Monthly Purchase Form”. When you have done costing for your goods or service, return to the Marketing Plan and finalize the “Price” section.') },
+    { w: 'appnote', x: B('تحسب هذه النماذج المجاميع والنتائج تلقائياً للعرض فقط ولا تُحفظ إلا مدخلاتك. تستخدم النسبة الدقيقة دون تقريب لذا قد تختلف النتائج بسنت واحد عن أمثلة الدليل المقرّبة. يمكنك الاحتفاظ بالنموذجين (المصنّع والتاجر) فارغَين إذا لم ينطبق أحدهما.', 'These forms calculate totals and results automatically for display only; only your own entries are saved. They use the exact ratio, so results may differ by one cent from the manual’s rounded examples. Leave the form that does not apply to you empty.') },
+    { w: 'h', x: B('لجميع المشاريع: التكاليف الثابتة والاندثار', 'For all businesses: Fixed Costs and depreciation') },
+    { w: 'costdep' }, { w: 'costfixed' },
+    { w: 'h', x: B('للمصنّعين ومقدّمي الخدمات', 'For manufacturers and service operators') },
+    { w: 'costmfg' },
+    { w: 'h', x: B('لتجار التجزئة والجملة', 'For retailers and wholesalers') },
+    { w: 'costretail' }] };
+})();

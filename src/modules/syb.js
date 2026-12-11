@@ -1,10 +1,11 @@
-/* SYB (mode "syb") – Start Your Business: shell, overview, section rendering and Activities 1–4 (Phases 1–3).
-   Introduction and Parts I–VIII are implemented; later parts are listed with their contents and arrive in later phases.
+/* SYB (mode "syb") – Start Your Business: shell, overview, section rendering and Activities 1–4 (Phases 1–4).
+   Introduction and Parts I–IX are implemented; later parts are listed with their contents and arrive in later phases.
    Source / licence / translation notices live in Help (one link only). Scoped under .sy-root; all actions use the "syx-" prefix.
    Shares nothing with other modules (own store key siyb.syb.v1). */
 (() => {
   'use strict';
   const D = window.SIYB_SYB_DATA;
+  const B = D.B;
   const store = window.SIYBSybStore;
   const $ = (id) => document.getElementById(id);
   const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'ar');
@@ -120,16 +121,85 @@
   function wCheck(w) {
     let body = '';
     w.groups.forEach((g, gi) => {
-      body += `<tr class="sy-grouprow"><th scope="rowgroup" colspan="3">${esc(T(g.h))}</th></tr>`;
+      body += `<tr class="sy-grouprow"><th scope="rowgroup" colspan="${w.noinfo ? 2 : 3}">${esc(T(g.h))}</th></tr>`;
       g.items.forEach((it, ii) => {
         const b = `${w.base}.g${gi}.i${ii}`; const lab = T(it);
-        body += `<tr><th scope="row">${esc(lab)}</th><td class="sy-tick"><input type="checkbox" data-sy-check="${esc(b + '.on')}"${val(b + '.on') === '1' ? ' checked' : ''} aria-label="${esc(X('ينطبق عليّ: ', 'Applies to me: ') + lab)}"></td><td>${cellInput(b + '.info', 'line', X('أين يمكن الحصول على معلومات إضافية؟ ', 'Where to find more information? ') + lab)}</td></tr>`;
+        body += `<tr><th scope="row">${esc(lab)}</th><td class="sy-tick"><input type="checkbox" data-sy-check="${esc(b + '.on')}"${val(b + '.on') === '1' ? ' checked' : ''} aria-label="${esc((w.tick ? T(w.tick) : X('ينطبق عليّ', 'Applies to me')) + ': ' + lab)}"></td>${w.noinfo ? '' : `<td>${cellInput(b + '.info', 'line', X('أين يمكن الحصول على معلومات إضافية؟ ', 'Where to find more information? ') + lab)}</td>`}</tr>`;
       });
     });
     const n = Math.min(w.max, Math.max(w.rows, Number(store.get(w.base + '.n', 0)) || 0));
     for (let r = 0; r < n; r++) { const b = `${w.base}.x${r}`; body += `<tr><th scope="row">${cellInput(b + '.name', 'line', X('بند إضافي ', 'Extra item ') + (r + 1))}</th><td class="sy-tick"><input type="checkbox" data-sy-check="${esc(b + '.on')}"${val(b + '.on') === '1' ? ' checked' : ''} aria-label="${esc(X('ينطبق عليّ', 'Applies to me'))}"></td><td>${cellInput(b + '.info', 'line', X('معلومات إضافية', 'More information'))}</td></tr>`; }
-    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${X('المسؤولية القانونية', 'Legal responsibility')}</th><th scope="col">${X('تنطبق عليك (ضع علامة)', 'Applies to you (tick)')}</th><th scope="col">${X('أين يمكن الحصول على معلومات إضافية؟', 'Where to find more information?')}</th></tr></thead><tbody>${body}</tbody></table></div>
+    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${(w.heads ? esc(T(w.heads[0])) : X('المسؤولية القانونية', 'Legal responsibility'))}</th><th scope="col">${(w.heads ? esc(T(w.heads[1])) : X('تنطبق عليك (ضع علامة)', 'Applies to you (tick)'))}</th>${w.noinfo ? '' : `<th scope="col">${X('أين يمكن الحصول على معلومات إضافية؟', 'Where to find more information?')}</th>`}</tr></thead><tbody>${body}</tbody></table></div>
       ${n < w.max ? `<button type="button" class="sy-btn" data-act="syx-addrow" data-base="${esc(w.base)}" data-n="${n}">${X('+ إضافة بند', '+ Add an item')}</button>` : ''}`;
+  }
+  /* ---------- Part IX costing widgets (display-only results, never stored) ---------- */
+  const dv = (p) => { const e = root && root.querySelector(`[data-sy-path="${p}"]`); return e ? num(e.value) : num(val(p)); };
+  const nOf = (base, def, max) => Math.min(max, Math.max(def, Number(store.get(base + '.n', 0)) || 0));
+  const outc = (k) => `<output data-cost="${k}"></output>`;
+  const addBtn = (base, n, max, txt) => (n < max ? `<button type="button" class="sy-btn" data-act="syx-addrow" data-base="${esc(base)}" data-n="${n}">${txt}</button>` : '');
+  const FIXED = [B('الإيجار', 'Rent'), B('الكهرباء والمياه بما فيها مياه الصرف', 'Electricity and water including waste water'), B('التراخيص', 'Licences'), B('التأمين', 'Insurance'), B('الأجور والرواتب', 'Labour'), B('المواد الاستهلاكية بما فيها إعادة التدوير والتخلص', 'Consumables including recycling and disposal'), B('الاندثار (انظر نموذج الاندثار)', 'Depreciation (see Depreciation Form)'), B('النقل', 'Transport'), B('الإصلاحات والصيانة', 'Repairs'), B('تكاليف التسويق (الترويج)', 'Marketing (promotion) costs')];
+  function wCostFixed() {
+    let body = FIXED.map((f, i) => (i === 6 ? `<tr><th scope="row">${esc(T(f))}</th><td>${outc('depm')}</td></tr>` : `<tr><th scope="row">${esc(T(f))}</th><td>${cellInput(`plan.cost.fixed.k${i}`, 'num', T(f))}</td></tr>`)).join('');
+    for (let x = 0; x < 2; x++) body += `<tr><th scope="row">${cellInput(`plan.cost.fixed.x${x}.name`, 'line', X('بند آخر ', 'Other item ') + (x + 1))}</th><td>${cellInput(`plan.cost.fixed.x${x}.v`, 'num', X('تكلفة بند آخر ', 'Other item cost ') + (x + 1))}</td></tr>`;
+    return `<div class="sy-scroll"><table class="sy-tbl sy-cost" data-cost-tbl="fixed"><caption>${X('6.3 نموذج التكاليف الثابتة', '6.3 Fixed Cost Form')}</caption><thead><tr><th scope="col">${X('التفاصيل', 'Details')}</th><th scope="col">${X('التكلفة الشهرية', 'Cost per month')}</th></tr></thead><tbody>${body}<tr class="sy-sumrow"><th scope="row">${X('إجمالي التكاليف الثابتة شهرياً', 'Total Fixed Cost per month')}</th><td>${outc('fixedTotal')}</td></tr></tbody></table></div>`;
+  }
+  function wCostDep() {
+    const base = 'plan.cost.dep'; const n = nOf(base, 3, 10); let body = '';
+    for (let r = 0; r < n; r++) body += `<tr data-i="${r}"><td>${cellInput(`${base}.r${r}.c0`, 'line', X('المعدات ', 'Equipment ') + (r + 1))}</td><td>${cellInput(`${base}.r${r}.c1`, 'num', X('تكلفة الشراء ', 'Cost of purchase ') + (r + 1))}</td><td>${cellInput(`${base}.r${r}.c2`, 'num', X('العمر التشغيلي بالسنوات ', 'Life in years ') + (r + 1))}</td><td>${outc('dy' + r)}</td></tr>`;
+    return `<div class="sy-scroll"><table class="sy-tbl sy-cost" data-cost-tbl="dep" data-base="${base}"><caption>${X('6.4 نموذج الاندثار', '6.4 Depreciation Form')}</caption><thead><tr><th scope="col">${X('المعدات', 'Equipment')}</th><th scope="col">${X('تكلفة الشراء المقدّرة', 'Estimated cost of purchase')}</th><th scope="col">${X('العمر التشغيلي (سنوات)', 'Estimated life (years)')}</th><th scope="col">${X('الاندثار السنوي', 'Depreciation per year')}</th></tr></thead><tbody>${body}<tr class="sy-sumrow"><th scope="row">${X('المجموع', 'Total')}</th><td>${outc('depCost')}</td><td></td><td>${outc('depYear')}</td></tr><tr class="sy-sumrow"><th scope="row" colspan="3">${X('الاندثار الشهري', 'Depreciation per month')}</th><td>${outc('depMonth')}</td></tr></tbody></table></div>${addBtn(base, n, 10, X('+ إضافة معدات', '+ Add equipment'))}`;
+  }
+  function wCostMfg() {
+    let h = '';
+    for (let j = 0; j < 4; j++) {
+      const base = `plan.cost.mfg.p${j}`; const n = nOf(base, 4, 8); let body = '';
+      for (let r = 0; r < n; r++) body += `<tr data-i="${r}"><td>${cellInput(`${base}.r${r}.c0`, 'line', X('المدخل ', 'Input ') + (r + 1))}</td><td>${cellInput(`${base}.r${r}.c1`, 'num', X('تكلفة الشراء ', 'Cost of purchase ') + (r + 1))}</td><td>${cellInput(`${base}.r${r}.c2`, 'num', X('الكمية المقدّرة لكل وحدة ', 'Quantity per item ') + (r + 1))}</td><td>${outc(`m${j}r${r}`)}</td></tr>`;
+      h += `<section class="sy-costblock" data-cost-tbl="mfg" data-j="${j}" data-base="${base}"><div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${base.replace(/\./g, '-')}-name">${X('المنتج ', 'Product ')}${j + 1}</label>${cellInput(base + '.name', 'line', X('اسم المنتج ', 'Product name ') + (j + 1)).replace('<input ', `<input id="syf-${base.replace(/\./g, '-')}-name" `)}</div>
+        <div class="sy-scroll"><table class="sy-tbl sy-cost"><caption>${X('6.1 نموذج تكلفة المنتج: 1. التكلفة المتغيرة لكل وحدة', '6.1 Product Costing Form: 1. Variable Cost per item')} – ${j + 1}</caption><thead><tr><th scope="col">${X('المدخل', 'Input')}</th><th scope="col">${X('تكلفة الشراء', 'Cost of purchase')}</th><th scope="col">${X('الكمية المقدّرة لكل وحدة', 'Estimated quantity per item')}</th><th scope="col">${X('التكلفة المقدّرة لكل وحدة', 'Estimated cost per item')}</th></tr></thead><tbody>${body}<tr class="sy-sumrow"><th scope="row" colspan="3">${X('التكلفة المتغيرة المقدّرة لكل وحدة (1)', 'Estimated Variable Cost per item (1)')}</th><td>${outc('m' + j + 'v')}</td></tr></tbody></table></div>${addBtn(base, n, 8, X('+ إضافة مدخل', '+ Add an input'))}
+        <div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${base.replace(/\./g, '-')}-q">${X('الكمية المنتجة شهرياً', 'Quantity produced per month')}</label>${cellInput(base + '.q', 'num', X('الكمية المنتجة شهرياً ', 'Quantity per month ') + (j + 1)).replace('<input ', `<input id="syf-${base.replace(/\./g, '-')}-q" `)}</div>
+        <table class="sy-tbl sy-tbl-kv sy-cost"><tbody><tr><th scope="row">${X('إجمالي التكلفة الثابتة شهرياً (2)', 'Estimated total Fixed Cost per month (2)')}</th><td>${outc('m' + j + 'f')}</td></tr><tr><th scope="row">${X('إجمالي التكلفة المتغيرة للمشروع شهرياً (3)', 'Estimated total Variable Cost of the business per month (3)')}</th><td>${outc('m' + j + 'b')}</td></tr><tr><th scope="row">${X('الثابتة إلى المتغيرة (4) = (2) ÷ (3)', 'Fixed Cost per Variable Cost (4) = (2)/(3)')}</th><td>${outc('m' + j + 'r')}</td></tr><tr><th scope="row">${X('التكلفة الثابتة المقدّرة لكل وحدة (5) = (4) × (1)', 'Estimated Fixed Cost per item (5) = (4) x (1)')}</th><td>${outc('m' + j + 'x')}</td></tr><tr class="sy-sumrow"><th scope="row">${X('إجمالي التكلفة لكل وحدة (6) = (1) + (5)', 'TOTAL COST PER ITEM (6) = (1) + (5)')}</th><td>${outc('m' + j + 't')}</td></tr></tbody></table></section>`;
+    }
+    const rows = [0, 1, 2, 3].map((j) => `<tr><th scope="row">${outc('m' + j + 'n')}</th><td>${outc('m' + j + 'q')}</td><td>${outc('m' + j + 'v2')}</td><td>${outc('m' + j + 'tv')}</td></tr>`).join('');
+    return `${h}<div class="sy-scroll"><table class="sy-tbl sy-cost" data-cost-tbl="mfgsum"><caption>${X('6.5 إجمالي التكلفة المتغيرة شهرياً', '6.5 Total Variable Cost per month')}</caption><thead><tr><th scope="col">${X('المنتجات', 'Products')}</th><th scope="col">${X('الكمية المنتجة شهرياً', 'Quantity produced per month')}</th><th scope="col">${X('التكلفة المتغيرة لكل وحدة', 'Variable Cost per item')}</th><th scope="col">${X('إجمالي التكلفة المتغيرة شهرياً', 'Total Variable Cost per month')}</th></tr></thead><tbody>${rows}<tr class="sy-sumrow"><th scope="row" colspan="3">${X('إجمالي التكلفة المتغيرة شهرياً', 'Total Variable Cost per month')}</th><td>${outc('mvTotal')}</td></tr></tbody></table></div>`;
+  }
+  function wCostRetail() {
+    const base = 'plan.cost.retail'; const n = nOf(base, 4, 12); let body = '', body2 = '';
+    for (let r = 0; r < n; r++) {
+      body += `<tr data-i="${r}"><td>${cellInput(`${base}.r${r}.c0`, 'line', X('المنتج ', 'Product ') + (r + 1))}</td><td>${cellInput(`${base}.r${r}.c1`, 'num', X('عدد الوحدات المباعة شهرياً ', 'Items sold per month ') + (r + 1))}</td><td>${cellInput(`${base}.r${r}.c2`, 'num', X('سعر الشراء لكل وحدة ', 'Purchase price per item ') + (r + 1))}</td><td>${outc('rt' + r)}</td></tr>`;
+      body2 += `<tr><th scope="row">${outc('rn' + r)}</th><td>${outc('rv' + r)}</td><td>${outc('rf' + r)}</td><td>${outc('rtot' + r)}</td></tr>`;
+    }
+    return `<div class="sy-scroll"><table class="sy-tbl sy-cost" data-cost-tbl="retail" data-base="${base}"><caption>${X('6.6 نموذج المشتريات الشهرية', '6.6 Monthly Purchase Form')}</caption><thead><tr><th scope="col">${X('المنتج', 'Product')}</th><th scope="col">${X('عدد الوحدات المباعة شهرياً', 'Estimated number of items sold per month')}</th><th scope="col">${X('التكلفة المتغيرة لكل وحدة (سعر الشراء)', 'Variable Cost per item (purchase price)')}</th><th scope="col">${X('إجمالي التكلفة المتغيرة شهرياً', 'Total Variable Cost per month')}</th></tr></thead><tbody>${body}<tr class="sy-sumrow"><th scope="row" colspan="3">${X('إجمالي التكلفة المتغيرة شهرياً (3)', 'Total Variable Cost per month (3)')}</th><td>${outc('rvTotal')}</td></tr></tbody></table></div>${addBtn(base, n, 12, X('+ إضافة منتج', '+ Add a product'))}
+      <p class="sy-count" aria-live="polite"><span>${X('التكاليف الثابتة شهرياً (2)', 'Total Fixed Cost per month (2)')}: ${outc('rfix')}</span><span>${X('نسبة التكلفة الثابتة (4) = (2) ÷ (3) × 100', 'Fixed Cost Charge (4) = (2)/(3) x 100')}: ${outc('rcharge')}</span></p>
+      <div class="sy-scroll"><table class="sy-tbl sy-cost"><caption>${X('6.2 نموذج تكلفة المنتج (لتجار التجزئة والجملة)', '6.2 Product Costing Form (for retailers and wholesalers)')}</caption><thead><tr><th scope="col">${X('المنتج', 'Product')}</th><th scope="col">${X('التكلفة المتغيرة لكل وحدة (1)', 'Variable Cost per item (1)')}</th><th scope="col">${X('التكلفة الثابتة لكل وحدة (5) = (1) × (4)', 'Fixed Cost per item (5) = (1) x (4)')}</th><th scope="col">${X('إجمالي التكلفة لكل وحدة (6) = (1) + (5)', 'Total cost per item (6) = (1) + (5)')}</th></tr></thead><tbody>${body2}</tbody></table></div>`;
+  }
+  function calcCost() {
+    if (!root || !root.querySelector('[data-cost]')) return;
+    const set = (k, t) => { const o = root.querySelector(`[data-cost="${k}"]`); if (o) o.textContent = t; };
+    const f = (v) => (v || v === 0 ? fmt(v) : '');
+    const dep = root.querySelector('[data-cost-tbl="dep"]');
+    let dCost = 0, dYear = 0;
+    if (dep) dep.querySelectorAll('tbody tr[data-i]').forEach((tr) => { const i = tr.dataset.i, c = dv(`plan.cost.dep.r${i}.c1`), l = dv(`plan.cost.dep.r${i}.c2`); const y = l > 0 ? c / l : 0; dCost += c; dYear += y; set('dy' + i, y ? f(y) : ''); });
+    const depM = dYear / 12; set('depCost', dCost ? f(dCost) : ''); set('depYear', dYear ? f(dYear) : ''); set('depMonth', dYear ? f(depM) : ''); set('depm', depM ? f(depM) : '');
+    let fixed = depM; FIXED.forEach((_, i) => { if (i !== 6) fixed += dv(`plan.cost.fixed.k${i}`); }); fixed += dv('plan.cost.fixed.x0.v') + dv('plan.cost.fixed.x1.v');
+    set('fixedTotal', fixed ? f(fixed) : '');
+    const blocks = [...root.querySelectorAll('section[data-cost-tbl="mfg"]')];
+    if (blocks.length) {
+      const P = blocks.map((b) => { const base = b.dataset.base; let v = 0; b.querySelectorAll('tbody tr[data-i]').forEach((tr) => { const i = tr.dataset.i, c = dv(`${base}.r${i}.c1`) * dv(`${base}.r${i}.c2`); v += c; set(`m${b.dataset.j}r${i}`, c ? f(c) : ''); }); return { j: b.dataset.j, v, q: dv(base + '.q'), name: root.querySelector(`[data-sy-path="${base}.name"]`).value }; });
+      const tv = P.reduce((t, p) => t + p.q * p.v, 0);
+      P.forEach((p) => {
+        set(`m${p.j}v`, p.v ? f(p.v) : ''); set(`m${p.j}f`, fixed ? f(fixed) : ''); set(`m${p.j}b`, tv ? f(tv) : '');
+        const ratio = tv > 0 ? fixed / tv : null; set(`m${p.j}r`, ratio === null ? '' : (Math.round(ratio * 100) / 100 || ratio.toFixed(3)).toString());
+        const fx = ratio === null || !p.v ? null : p.v * ratio; set(`m${p.j}x`, fx === null ? '' : f(fx)); set(`m${p.j}t`, fx === null ? '' : f(p.v + fx));
+        set(`m${p.j}n`, p.name || (X('المنتج ', 'Product ') + (Number(p.j) + 1))); set(`m${p.j}q`, p.q ? f(p.q) : ''); set(`m${p.j}v2`, p.v ? f(p.v) : ''); set(`m${p.j}tv`, p.q * p.v ? f(p.q * p.v) : '');
+      });
+      set('mvTotal', tv ? f(tv) : '');
+    }
+    const rt = root.querySelector('[data-cost-tbl="retail"]');
+    if (rt) {
+      const rows = [...rt.querySelectorAll('tbody tr[data-i]')].map((tr) => { const i = tr.dataset.i; const q = dv(`plan.cost.retail.r${i}.c1`), p = dv(`plan.cost.retail.r${i}.c2`); return { i, q, p, name: root.querySelector(`[data-sy-path="plan.cost.retail.r${i}.c0"]`).value }; });
+      const tv = rows.reduce((t, r) => t + r.q * r.p, 0); const charge = tv > 0 ? (fixed / tv) * 100 : null;
+      set('rvTotal', tv ? f(tv) : ''); set('rfix', fixed ? f(fixed) : ''); set('rcharge', charge === null ? '' : (Math.round(charge * 10) / 10) + '%');
+      rows.forEach((r) => { set('rt' + r.i, r.q * r.p ? f(r.q * r.p) : ''); const fx = charge === null || !r.p ? null : (r.p * charge) / 100; set('rn' + r.i, r.name); set('rv' + r.i, r.p ? f(r.p) : ''); set('rf' + r.i, fx === null ? '' : f(fx)); set('rtot' + r.i, fx === null ? '' : f(r.p + fx)); });
+    }
   }
   function renderParts(a) {
     return a.parts.map((w) => {
@@ -139,6 +209,12 @@
       if (w.w === 'area') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${w.path.replace(/\./g, '-')}">${esc(T(w.label))}</label>${area(w.path, w.label, w.rows)}</div>`;
       if (w.w === 'line') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${w.path.replace(/\./g, '-')}">${esc(T(w.label))}</label><input type="text" class="sy-input" translate="no" data-user-text data-sy-path="${w.path}" id="syf-${w.path.replace(/\./g, '-')}" value="${esc(val(w.path))}"></div>`;
       if (w.w === 'radio') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(T(w.label))}</legend><div class="sy-radios">${w.opts.filter((o) => !o[2] || o[2] === lang()).map((o) => radio(w.path, o[0], o[1], 'syr-' + w.path)).join('')}</div></fieldset>`;
+      if (w.w === 'h') return `<h4 class="sy-h3">${esc(T(w.x))}</h4>`;
+      if (w.w === 'ans') return `<details class="sy-ans"><summary>${X('إظهار الإجابة المقترحة', 'Show the suggested answer')}</summary><p>${esc(T(w.x))}</p></details>`;
+      if (w.w === 'costfixed') return wCostFixed();
+      if (w.w === 'costdep') return wCostDep();
+      if (w.w === 'costmfg') return wCostMfg();
+      if (w.w === 'costretail') return wCostRetail();
       if (w.w === 'check') return wCheck(w);
       if (w.w === 'grid') return wGrid(w);
       if (w.w === 'sales') return wSales(w);
@@ -147,6 +223,7 @@
   }
   function calc() {
     if (!root) return;
+    calcCost();
     root.querySelectorAll('table.sy-grid').forEach((t) => {
       if (t.classList.contains('sy-sales')) {
         const rows = [...t.querySelectorAll('tbody tr')].filter((r) => !r.classList.contains('sy-sumrow'));
@@ -208,7 +285,7 @@
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="sy-grid">${cards}</div>
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المراحل 1–3: المقدمة والأقسام I–VIII مع الأنشطة 1–23. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–3: the Introduction and Parts I–VIII with Activities 1–23. The remaining parts and the Business Plan booklet follow in later phases.')}
+        <p class="sy-small">${X('المراحل 1–4: المقدمة والأقسام I–IX مع الأنشطة 1–25. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–4: the Introduction and Parts I–IX with Activities 1–25. The remaining parts and the Business Plan booklet follow in later phases.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
