@@ -42,7 +42,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   await pg.click('#syAct6 summary'); await pg.waitForTimeout(150);
   const g6 = await pg.evaluate(() => document.querySelectorAll('#syAct6 tbody tr').length + 'x' + document.querySelectorAll('#syAct6 tbody tr:first-child textarea').length);
   rec('Activity 6', 'Market research grid: 3 rows × 5 columns by default', g6 === '3x5', g6);
-  await pg.fill('#syAct6 tbody tr:first-child td:nth-child(1) textarea', 'Soap'); await pg.click('#syAct6 [data-act="syx-addrow"]'); await pg.waitForTimeout(300);
+  await pg.fill('#syAct6 tbody tr:first-child td:nth-child(1) textarea', 'Soap'); await pg.click('#syAct6 [data-act="syx-addrow"]'); await pg.waitForTimeout(700);
   const g6b = await pg.evaluate((k) => ({ rows: document.querySelectorAll('#syAct6 tbody tr').length, open: document.querySelector('#syAct6').open, st: JSON.parse(localStorage.getItem(k)) }), KEY);
   rec('Activity 6', 'Add row keeps the card open; first cell and row count saved under plan.market.research', g6b.rows === 4 && g6b.open && g6b.st.plan.market.research.r0.c0 === 'Soap' && g6b.st.plan.market.research.n === 4, JSON.stringify(g6b.st.plan.market));
   await pg.click('#syAct13 summary'); await pg.waitForTimeout(150);

@@ -34,7 +34,7 @@
     modes: ['syb'],
     external: {
       global: 'SIYBSyb', rootSelector: '#sybRoot', bodyClass: 'mode-syb', badge: 'SYB', defaultSection: 'home',
-      scripts: ['src/modules/syb-store.js', 'src/modules/syb-data.js', 'src/modules/syb-content-p1.js', 'src/modules/syb-content-p2.js', 'src/modules/syb-content-p3.js', 'src/modules/syb-activities-p1.js', 'src/modules/syb-activities-p2.js', 'src/modules/syb-activities-p3.js', 'src/modules/syb.js']
+      scripts: ['src/modules/syb-store.js', 'src/modules/syb-data.js', 'src/modules/syb-content-p1.js', 'src/modules/syb-content-p2.js', 'src/modules/syb-content-p3.js', 'src/modules/syb-content-p4.js', 'src/modules/syb-activities-p1.js', 'src/modules/syb-activities-p2.js', 'src/modules/syb-activities-p3.js', 'src/modules/syb-activities-p4.js', 'src/modules/syb.js']
     }
   });
   registry.register({
