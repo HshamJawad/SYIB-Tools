@@ -341,7 +341,7 @@
     if (!costingScriptPromise) {
       costingScriptPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = assetUrl("src/modules/business-costing.js") + "?v=0.51.0";
+        script.src = assetUrl("src/modules/business-costing.js") + "?v=0.52.0";
         script.onload = resolve;
         script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
         document.body.appendChild(script);
@@ -362,7 +362,7 @@
     if (!trainingScriptPromise) {
       trainingScriptPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = assetUrl("src/modules/training.js") + "?v=0.51.0";
+        script.src = assetUrl("src/modules/training.js") + "?v=0.52.0";
         script.onload = resolve;
         script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
         document.body.appendChild(script);
@@ -379,7 +379,7 @@
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = assetUrl(src) + "?v=0.51.0";
+      script.src = assetUrl(src) + "?v=0.52.0";
       script.async = false; // download in parallel, execute in insertion order
       script.onload = resolve;
       script.onerror = () => reject(new Error("تعذر تحميل ملف JavaScript: " + script.src));
@@ -445,7 +445,7 @@
 
     try {
       const htmlUrl = assetUrl("src/modules/business-costing.html");
-      const response = await fetch(htmlUrl + "?v=0.51.0");
+      const response = await fetch(htmlUrl + "?v=0.52.0");
       if (!response.ok) throw new Error("تعذر تحميل ملف HTML: " + response.status + " — " + htmlUrl);
 
       host.innerHTML = await response.text();
@@ -606,6 +606,30 @@ $("globalPDFButton").addEventListener("click", () => {
       console.warn("Excel export is not available until a costing module is loaded.");
     }
   });
+
+  /* Font size control: scales the content area (not the top bar or sidebar); persisted per device */
+  (() => {
+    const range = $("fontScaleRange"), main = $("appMain"); if (!range || !main) return;
+    const MIN = 80, MAX = 160, STEP = 5; let scale = 100;
+    try { const v = parseInt(localStorage.getItem("siyb-font-scale"), 10); if (v >= MIN && v <= MAX) scale = v; } catch (_) {}
+    const labels = () => ({ group: language === "en" ? "Font size" : "حجم الخط", down: language === "en" ? "Decrease font size" : "تصغير الخط", up: language === "en" ? "Increase font size" : "تكبير الخط", reset: language === "en" ? "Reset to default size" : "إعادة الحجم الافتراضي" });
+    const apply = (v, save) => {
+      scale = Math.max(MIN, Math.min(MAX, Math.round(v / STEP) * STEP));
+      main.style.zoom = scale === 100 ? "" : String(scale / 100);
+      document.documentElement.style.setProperty("--font-scale", String(scale / 100));
+      range.value = String(scale); range.setAttribute("aria-valuetext", scale + "%");
+      $("fontScaleVal").textContent = scale + "%";
+      $("fontScaleDown").disabled = scale <= MIN; $("fontScaleUp").disabled = scale >= MAX;
+      if (save) { try { localStorage.setItem("siyb-font-scale", String(scale)); } catch (_) {} }
+    };
+    const text = () => { const l = labels(); $("fontScale").setAttribute("aria-label", l.group); range.setAttribute("aria-label", l.group); $("fontScaleDown").setAttribute("aria-label", l.down); $("fontScaleDown").title = l.down; $("fontScaleUp").setAttribute("aria-label", l.up); $("fontScaleUp").title = l.up; $("fontScaleReset").setAttribute("aria-label", l.reset); $("fontScaleReset").title = l.reset; };
+    $("fontScaleDown").addEventListener("click", () => apply(scale - STEP * 2, true));
+    $("fontScaleUp").addEventListener("click", () => apply(scale + STEP * 2, true));
+    $("fontScaleReset").addEventListener("click", () => apply(100, true));
+    range.addEventListener("input", () => apply(Number(range.value), true));
+    window.addEventListener("siyb:languagechange", text);
+    apply(scale, false); text();
+  })();
 
   $("languageToggle").addEventListener("click", () => {
     language = language === "ar" ? "en" : "ar";
