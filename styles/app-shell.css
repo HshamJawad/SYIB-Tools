@@ -690,3 +690,14 @@ body.sidebar-collapsed .sidebar-group-body{display:block!important;margin-inline
 .welcome-guide-subs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .welcome-guide-chip{padding:5px 11px;border:1px solid #cfe0e8;border-radius:999px;background:#f3f8fb;color:#1E6C90;font:700 11px Cairo,Arial,sans-serif;cursor:pointer}
 .welcome-guide-chip:hover,.welcome-guide-chip:focus-visible{background:#E2EEF4;border-color:#1E6C90}
+
+/* Font size control (A− / slider / A+) next to the language toggle */
+.font-scale{display:inline-flex;align-items:center;gap:6px;margin-inline-end:10px;direction:ltr}
+.font-scale-btn,.font-scale-val{height:35px;min-width:36px;padding:0 8px;border:1px solid #e1e9ed;border-radius:9px;background:#fff;color:#345b70;font:700 12px Inter,Arial,sans-serif;cursor:pointer}
+.font-scale-btn:disabled{opacity:.4;cursor:default}
+.font-scale-val{min-width:46px;font-weight:600;color:#778998}
+.font-scale-range{width:92px;accent-color:var(--app-teal);cursor:pointer}
+.font-scale-btn:focus-visible,.font-scale-val:focus-visible,.font-scale-range:focus-visible{outline:2px solid var(--app-teal);outline-offset:2px}
+@media (max-width:900px){.font-scale-range,.font-scale-val{display:none}.font-scale{gap:4px;margin-inline-end:6px}}
+@media (max-width:480px){.font-scale-btn{height:33px;min-width:30px;padding:0 5px;font-size:11px}}
+@media print{#appMain{zoom:1!important}}

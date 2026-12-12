@@ -24,7 +24,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 3 | Parts V–VIII (Staff, Organization and Management, Buying, Greening) — DONE (v0.48.0) |
 | 4 | Part IX Costing — DONE (v0.49.0) |
 | 5 | Parts X–XII (Financial planning, Start-up capital, Sources) — DONE (v0.50.0) |
-| 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections — DONE (v0.51.0) |
+| 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections — DONE (v0.52.0) |
 | 7 | Remaining booklet sections + print/PDF |
 | 8 | Backup / restore / erase and final QA |
 
