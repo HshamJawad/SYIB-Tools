@@ -52,14 +52,14 @@ window.SIYB_SYB_ACTIVITIES = (() => {
     intro: B('فكّر ملياً بفكرة مشروعك واكتب وصفها في القسم (1): «وصف فكرة المشروع» ضمن كتيّب خطة المشروع. يمكنك أن تسترشد بفكرة المشروع فيما تكمل إعداد ما تبقى من خطة المشروع.',
       'Think through your own business idea and write it down in section 1: “Business idea” in the Business Plan booklet. The business idea will guide you as you write the rest of the Business Plan.'),
     form: [
-      { id: 'name', kind: 'line', label: B('اسم المشروع', 'Name of business (derived label)') },
-      { id: 'type', kind: 'type', label: B('نوع المشروع', 'Type of business (derived label)') },
-      { id: 'products', kind: 'area', label: B('المنتجات التي سيقدمها المشروع', 'Products the business will offer (derived label)') },
-      { id: 'customers', kind: 'area', label: B('زبائن المشروع', 'Customers of the business (derived label)') },
-      { id: 'selling', kind: 'area', label: B('طرق البيع التي سيستخدمها المشروع', 'Sales methods the business will use (derived label)') },
-      { id: 'needs', kind: 'area', label: B('حاجات الزبائن التي سيلبيها المشروع', 'Customer needs the business will meet (derived label)') },
-      { id: 'motives', kind: 'area', label: B('الدوافع الشخصية لاختيار فكرة المشروع', 'Personal motives for choosing the business idea (derived label)') }],
-    types: [['manufacturing', B('تصنيع', 'Manufacturing')], ['service', B('تقديم خدمة', 'Service')], ['retail', B('تجارة بالمفرد', 'Retail')], ['wholesale', B('تجارة بالجملة', 'Wholesale')], ['other', B('نوع آخر، حدد', 'Other (specify)')]] };
+      { id: 'name', kind: 'line', label: B('اسم المشروع', 'Name of the business') },
+      { id: 'type', kind: 'type', label: B('نوع المشروع', 'Type of business') },
+      { id: 'products', kind: 'area', label: B('المنتجات التي سيقدمها المشروع', 'The business is going to produce the following products') },
+      { id: 'customers', kind: 'area', label: B('زبائن المشروع', 'The customers will be') },
+      { id: 'selling', kind: 'area', label: B('طرق البيع التي سيستخدمها المشروع', 'The business will sell in the following ways') },
+      { id: 'needs', kind: 'area', label: B('حاجات الزبائن التي سيلبيها المشروع', 'The business will satisfy the following needs of the customers') },
+      { id: 'motives', kind: 'area', label: B('الدوافع الشخصية لاختيار فكرة المشروع', 'My personal motivation to retain this business idea') }],
+    types: [['manufacturing', B('تصنيع', 'Manufacturer')], ['service', B('تقديم خدمة', 'Service operator')], ['retail', B('تجارة بالمفرد', 'Retailer')], ['wholesale', B('تجارة بالجملة', 'Wholesaler')], ['other', B('نوع آخر، حدد', 'Other')]] };
 
   return { B, A };
 })();

@@ -1,0 +1,73 @@
+/* SYB QA – Phase 6 (Part XIII, Activity 33, Action Plan, Business Plan booklet: Executive summary).
+ * Run: node tests/syb-qa-phase6.js   (Playwright + Chrome + `python3 -m http.server 8123` at the repo root) */
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const URL_ = process.env.SIYB_URL || 'http://localhost:8123/index.html';
+const ROOT = path.join(__dirname, '..');
+const results = []; const rec = (a, n, p, note) => results.push({ a, n, p: !!p, note: note || '' });
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const KEY = 'siyb.syb.v1';
+async function openSyb(pg) {
+  const vis = await pg.evaluate(() => { const h = document.querySelector('[data-tool-head="syb"]'); return !!h && h.offsetParent !== null; });
+  if (!vis) await pg.click('.sidebar-group-head').catch(() => {});
+  await pg.evaluate(() => document.querySelector('[data-tool-head="syb"]').click());
+  await pg.waitForFunction(() => window.SIYBSyb && document.querySelector('#sybRoot'), null, { timeout: 8000 });
+}
+const go = async (pg, id) => { await pg.evaluate((x) => SIYBSyb.open(x), id); await pg.waitForTimeout(200); };
+const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.documentElement.lang); if ((cur === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(600); } };
+(async () => {
+  const W = {}; new Function('window', read('src/modules/syb-data.js') + '; return 0')(W);
+  ['syb-activities-p1', 'syb-content-p6', 'syb-activities-p6'].forEach((f) => new Function('window', read('src/modules/' + f + '.js'))(W));
+  const C = W.SIYB_SYB_CONTENT, A = W.SIYB_SYB_ACTIVITIES.A, D = W.SIYB_SYB_DATA;
+  rec('Data', 'Part XIII acts 33–34 and booklet section acts 35; every section ready', D.SECTIONS.find((s) => s.id === 'p13').acts.join() === '33,34' && D.SECTIONS.find((s) => s.id === 'bp').acts.join() === '35,35' && D.SECTIONS.every((s) => s.ready));
+  rec('Content', 'Part XIII lists activities 33 and 34; Part flagged as preliminary translation', C.p13.blocks.filter((b) => b.t === 'act').map((b) => b.n).join() === '33,34' && /ترجمة أولية/.test(C.p13.blocks[0].x.ar));
+  rec('Content', 'Activity 33 has 24 questions; Action Plan has 16 headings and 4 columns', A[33].parts.find((p) => p.w === 'ready').qs.length === 24 && A[34].parts.find((p) => p.w === 'action').heads.length === 16 && A[34].parts.find((p) => p.w === 'action').cols.length === 4);
+  rec('Content', 'Activity 4 English labels follow the booklet (no derived labels)', A[4].form.every((f) => !/derived/.test(f.label.en)) && A[4].form[2].label.en === 'The business is going to produce the following products');
+  const sw = read('service-worker.js'); const reg = read('src/modules/registry.js');
+  rec('PWA', 'Phase 6 files in registry and service worker', ['syb-content-p6', 'syb-activities-p6'].every((f) => sw.includes(f + '.js') && reg.includes(f + '.js')));
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error' && !/403|proxy|ERR_/.test(m.text())) errs.push(m.text()); });
+  await pg.goto(URL_); await pg.waitForTimeout(1200); await pg.evaluate((k) => localStorage.removeItem(k), KEY); await openSyb(pg); await lang(pg, 'en');
+  await go(pg, 'p13');
+  const base = await pg.evaluate((k) => ({ cards: document.querySelectorAll('#sybRoot details.sy-act').length, ph: !!document.querySelector('#sybRoot .sy-placeholder'), st: localStorage.getItem(k) }), KEY);
+  rec('Part XIII', '2 activity cards, no placeholder, nothing stored by reading', base.cards === 2 && !base.ph && base.st === null, JSON.stringify(base));
+  const o = (a, k) => pg.evaluate(([aa, kk]) => { const e = document.querySelector(`#syAct${aa} [data-fin="${kk}"]`); return e ? e.textContent : null; }, [a, k]);
+  await pg.click('#syAct33 summary'); await pg.waitForTimeout(150);
+  rec('Activity 33', '24 questions with YES/NO radios; counts start at 0', (await pg.$$('#syAct33 [data-sy-radio]')).length === 48 && await o(33, 'rd_yes') === '0' && await o(33, 'rd_no') === '0');
+  for (let i = 1; i <= 12; i++) await pg.click(`#syAct33 [data-sy-radio="activities.a33.q${i}"][value="y"]`);
+  for (let i = 13; i <= 14; i++) await pg.click(`#syAct33 [data-sy-radio="activities.a33.q${i}"][value="n"]`);
+  rec('Activity 33', '12 YES / 2 NO counted; middle band highlighted; unanswered note', await o(33, 'rd_yes') === '12' && await o(33, 'rd_no') === '2' && await pg.evaluate(() => document.querySelector('#syAct33 [data-band="mid"]').classList.contains('sy-hit') && !document.querySelector('#syAct33 [data-band="well"]').classList.contains('sy-hit')) && /10/.test(await o(33, 'rd_msg')), await o(33, 'rd_msg'));
+  for (let i = 13; i <= 24; i++) await pg.click(`#syAct33 [data-sy-radio="activities.a33.q${i}"][value="y"]`);
+  rec('Activity 33', '24 YES → well-prepared band', await o(33, 'rd_yes') === '24' && await o(33, 'rd_no') === '0' && await pg.evaluate(() => document.querySelector('#syAct33 [data-band="well"]').classList.contains('sy-hit')));
+  for (let i = 1; i <= 24; i++) await pg.click(`#syAct33 [data-sy-radio="activities.a33.q${i}"][value="n"]`);
+  rec('Activity 33', '24 NO → risky band', await o(33, 'rd_yes') === '0' && await o(33, 'rd_no') === '24' && await pg.evaluate(() => document.querySelector('#syAct33 [data-band="low"]').classList.contains('sy-hit')));
+  await pg.click(`#syAct33 [data-sy-radio="activities.a33.q1"][value="y"]`);
+  await pg.click('#syAct34 summary'); await pg.waitForTimeout(150);
+  const rows = await pg.$$('#syAct34 tbody tr');
+  await pg.fill('#syAct34 [data-sy-path="plan.action.product.a"]', 'Test product samples'); await pg.fill('#syAct34 [data-sy-path="plan.action.sources.c"]', 'Bank officer');
+  rec('Action Plan', '16 headings, 4 entry columns each', rows.length === 16 && (await pg.$$('#syAct34 tbody [data-sy-path]')).length === 64);
+  await go(pg, 'bp');
+  const b = await pg.evaluate(() => ({ cards: document.querySelectorAll('#sybRoot details.sy-act').length, tbl: document.querySelectorAll('#sybRoot .sy-tbl').length }));
+  rec('Booklet', 'Executive summary card and sections table render', b.cards === 1 && b.tbl >= 1);
+  await pg.click('#syAct35 summary'); await pg.waitForTimeout(150);
+  await pg.fill('#syAct35 [data-sy-path="plan.exec.name"]', 'City Garbage Recyclers'); await pg.click('#syAct35 [data-sy-radio="plan.exec.type"][value="manufacturer"]');
+  await pg.fill('#syAct35 [data-sy-path="plan.exec.src.r0.c0"]', "Owner's equity"); await pg.fill('#syAct35 [data-sy-path="plan.exec.src.r0.c1"]', '42300');
+  await go(pg, 'p3'); await pg.click('#syAct4 summary').catch(() => {}); await pg.fill('#syAct4 [data-sy-path="plan.idea.name"]', 'Idea name').catch(() => {});
+  await pg.waitForTimeout(700);
+  const st = await pg.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  rec('Storage', 'Checklist answers, action plan and executive summary stored as inputs only', st.activities.a33.q1 === 'y' && st.activities.a33.q2 === 'n' && st.plan.action.product.a === 'Test product samples' && st.plan.exec.name === 'City Garbage Recyclers' && st.plan.exec.type === 'manufacturer' && st.plan.exec.src.r0.c1 === '42300' && !/"rd_|well|band/.test(JSON.stringify(st)));
+  await pg.reload(); await pg.waitForTimeout(1200); await openSyb(pg); await lang(pg, 'en'); await go(pg, 'p13'); await pg.click('#syAct33 summary'); await pg.waitForTimeout(300);
+  rec('Reload', 'Counts recalculated from saved answers (1 YES, 23 NO)', await o(33, 'rd_yes') === '1' && await o(33, 'rd_no') === '23');
+  await go(pg, 'p3'); await pg.click('#syAct4 summary').catch(() => {});
+  rec('Activity 4', 'English labels from the booklet; shared field present', await pg.evaluate(() => /The customers will be/.test(document.querySelector('#syAct4').textContent) && !/derived label/.test(document.querySelector('#syAct4').textContent)));
+  rec('Protection', 'Every learner field has translate=no and data-user-text', await (async () => { let ok = true; for (const id of ['p13', 'bp']) { await go(pg, id); ok = ok && await pg.evaluate(() => [...document.querySelectorAll('#sybRoot textarea, #sybRoot input[type=text]')].every((f) => f.getAttribute('translate') === 'no' && f.hasAttribute('data-user-text'))); } return ok; })());
+  await lang(pg, 'ar'); await go(pg, 'p13'); await pg.click('#syAct33 summary'); await pg.waitForTimeout(300);
+  rec('Arabic', 'RTL; Arabic checklist; flagged preliminary; counts still work', await pg.evaluate(() => document.documentElement.dir === 'rtl' && /قائمة الجاهزية/.test(document.querySelector('#syAct33').textContent) && /ترجمة أولية/.test(document.querySelector('#sybRoot').textContent)) && (await o(33, 'rd_yes')).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) === '1');
+  await pg.setViewportSize({ width: 390, height: 800 });
+  for (const id of ['p13', 'bp']) { await go(pg, id); rec('Mobile', id + ': no horizontal page overflow at 390px', await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)); }
+  rec('Console', 'No page errors', errs.length === 0, errs.join(' | ').slice(0, 200));
+  await pg.setViewportSize({ width: 1280, height: 900 });
+  await ctx.setOffline(false); await browser.close();
+  let f = 0; results.forEach((r) => { if (!r.p) f++; console.log((r.p ? 'PASS  ' : 'FAIL  ') + '[' + r.a + '] ' + r.n + (r.note && !r.p ? ' — ' + r.note : '')); });
+  console.log('PASSED ' + (results.length - f) + '  FAILED ' + f); process.exit(f ? 1 : 0);
+})();
