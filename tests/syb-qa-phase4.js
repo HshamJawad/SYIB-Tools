@@ -19,7 +19,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   ['syb-content-p4', 'syb-activities-p4'].forEach((f) => new Function('window', read('src/modules/' + f + '.js'))(W));
   const C = W.SIYB_SYB_CONTENT, A = W.SIYB_SYB_ACTIVITIES.A, D = W.SIYB_SYB_DATA;
   rec('Content', 'Part IX has activities 24 and 25 and a 5-point summary', C.p9.blocks.filter((b) => b.t === 'act').map((b) => b.n).join() === '24,25' && C.p9.blocks.find((b) => b.t === 'sum').items.length === 5);
-  rec('Data', 'Part IX ready with acts 24–25; Part X still a placeholder', D.SECTIONS.find((s) => s.id === 'p9').ready && D.SECTIONS.find((s) => s.id === 'p9').acts.join() === '24,25' && !D.SECTIONS.find((s) => s.id === 'p10').ready);
+  rec('Data', 'Part IX ready with acts 24–25; Part X still a placeholder', D.SECTIONS.find((s) => s.id === 'p9').ready && D.SECTIONS.find((s) => s.id === 'p9').acts.join() === '24,25' && !D.SECTIONS.find((s) => s.id === 'p13').ready);
   const n = (v) => Number(String(v).replace(/[$,]/g, ''));
   const et = C.p9.blocks.filter((b) => b.t === 'etbl'); const en = (i) => et[i].d.en.rows;
   const org = en(0), organic = en(4), dep = en(2), tv = en(3), mp = en(6);

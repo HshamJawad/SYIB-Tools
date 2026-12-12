@@ -5,7 +5,7 @@
    Descriptions, notices and labels are application guidance – NOT text from the manual. */
 window.SIYB_SYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 4, title, topics, acts });
+  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 5, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, 'i', B('المقدمة', 'Introduction'),
       [B('ما موضوع هذا الدليل؟', 'What is this manual about?'), B('لمن هذا الدليل؟', 'Who should read this manual?'), B('أهداف هذا الدليل', 'Objectives of this manual'), B('كيف يُستخدم هذا الدليل؟', 'How to use this manual?')]),
@@ -28,11 +28,11 @@ window.SIYB_SYB_DATA = (() => {
     S('p9', 'IX', 9, '▦', 4, '63', B('احتساب تكلفة سلعك وخدماتك', 'Costing Your Goods and Services'),
       [B('ما التكاليف؟', 'What are costs?'), B('احتساب التكلفة للمصنّع أو مقدّم الخدمة', 'Costing for a manufacturer or service operator'), B('احتساب التكلفة لتاجر التجزئة أو الجملة', 'Costing for a retailer or wholesaler'), B('الخلاصة', 'Summary')], [24, 25]),
     S('p10', 'X', 10, '▨', 5, '81', B('التخطيط المالي', 'Financial Planning'),
-      [B('ما التخطيط المالي؟', 'What is financial planning?'), B('إعداد خطة الأرباح', 'Make a Profit Plan'), B('إعداد خطة التدفق النقدي', 'Make a Cash Flow Plan'), B('الخلاصة', 'Summary')]),
+      [B('ما التخطيط المالي؟', 'What is financial planning?'), B('إعداد خطة الأرباح', 'Make a Profit Plan'), B('إعداد خطة التدفق النقدي', 'Make a Cash Flow Plan'), B('الخلاصة', 'Summary')], [26, 27]),
     S('p11', 'XI', 11, '◐', 5, '91', B('رأس المال اللازم للبدء', 'Required Start-up Capital'),
-      [B('ما الاستثمارات الرأسمالية التي تحتاجها؟', 'What capital investments do you need?'), B('ما رأس المال العامل الذي تحتاجه؟', 'What working capital do you need?'), B('الخلاصة', 'Summary')]),
+      [B('ما الاستثمارات الرأسمالية التي تحتاجها؟', 'What capital investments do you need?'), B('ما رأس المال العامل الذي تحتاجه؟', 'What working capital do you need?'), B('الخلاصة', 'Summary')], [28, 30]),
     S('p12', 'XII', 12, '◑', 5, '97', B('أنواع رأس المال ومصادره', 'Types and Sources of Start-up Capital'),
-      [B('حقوق الملكية', 'Owner’s equity'), B('القروض', 'Loans'), B('الخلاصة', 'Summary')]),
+      [B('حقوق الملكية', 'Owner’s equity'), B('القروض', 'Loans'), B('الخلاصة', 'Summary')], [31, 32]),
     S('p13', 'XIII', 13, '➜', 6, '101', B('بدء المشروع', 'Starting the Business'),
       [B('هل أنت جاهز لبدء مشروعك؟', 'Are you ready to start your business?'), B('أبدأ أم لا؟', 'Start or not?'), B('هل تحتاج إلى معلومات أخرى؟', 'Do you need more information to complete your Business Plan?'), B('عرض خطة المشروع والدفاع عنها', 'Presenting and defending your Business Plan'), B('الخطة التنفيذية لبدء مشروعك', 'Action Plan for starting your business')])
   ];

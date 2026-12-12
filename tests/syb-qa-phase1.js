@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, '..');
 const results = []; const rec = (a, n, p, note) => results.push({ a, n, p: !!p, note: note || '' });
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const KEY = 'siyb.syb.v1';
-const files = ['syb-store', 'syb-data', 'syb-content-p1', 'syb-content-p2', 'syb-content-p3', 'syb-content-p4', 'syb-activities-p1', 'syb-activities-p2', 'syb-activities-p3', 'syb-activities-p4', 'syb'];
+const files = ['syb-store', 'syb-data', 'syb-content-p1', 'syb-content-p2', 'syb-content-p3', 'syb-content-p4', 'syb-content-p5', 'syb-activities-p1', 'syb-activities-p2', 'syb-activities-p3', 'syb-activities-p4', 'syb-activities-p5', 'syb'];
 async function openSyb(pg) {
   const vis = await pg.evaluate(() => { const h = document.querySelector('[data-tool-head="syb"]'); return !!h && h.offsetParent !== null; });
   if (!vis) await pg.click('.sidebar-group-head').catch(() => {});
@@ -17,9 +17,9 @@ const go = async (pg, id) => { await pg.evaluate((x) => SIYBSyb.open(x), id); aw
 const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.documentElement.lang); if ((cur === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(300); } };
 (async () => {
   const W = {}; const D = new Function('window', read('src/modules/syb-data.js') + '; return window.SIYB_SYB_DATA;')(W);
-  new Function('window', read('src/modules/syb-content-p1.js'))(W); new Function('window', read('src/modules/syb-activities-p1.js') + '; return 0')(W); new Function('window', read('src/modules/syb-content-p2.js'))(W); new Function('window', read('src/modules/syb-activities-p2.js'))(W); new Function('window', read('src/modules/syb-content-p3.js'))(W); new Function('window', read('src/modules/syb-activities-p3.js'))(W); new Function('window', read('src/modules/syb-content-p4.js'))(W); new Function('window', read('src/modules/syb-activities-p4.js'))(W);
+  new Function('window', read('src/modules/syb-content-p1.js'))(W); new Function('window', read('src/modules/syb-activities-p1.js') + '; return 0')(W); new Function('window', read('src/modules/syb-content-p2.js'))(W); new Function('window', read('src/modules/syb-activities-p2.js'))(W); new Function('window', read('src/modules/syb-content-p3.js'))(W); new Function('window', read('src/modules/syb-activities-p3.js'))(W); new Function('window', read('src/modules/syb-content-p4.js'))(W); new Function('window', read('src/modules/syb-activities-p4.js'))(W); new Function('window', read('src/modules/syb-content-p5.js'))(W); new Function('window', read('src/modules/syb-activities-p5.js'))(W);
   const C = W.SIYB_SYB_CONTENT, A = W.SIYB_SYB_ACTIVITIES.A;
-  rec('Data', '14 sections: Introduction + Parts I–XIII; phases 1–4 ready = intro, I–IX', D.SECTIONS.length === 14 && D.SECTIONS.filter((s) => s.ready).map((s) => s.id).join() === 'intro,p1,p2,p3,p4,p5,p6,p7,p8,p9');
+  rec('Data', '14 sections: Introduction + Parts I–XIII; phases 1–4 ready = intro, I–IX', D.SECTIONS.length === 14 && D.SECTIONS.filter((s) => s.ready).map((s) => s.id).join() === 'intro,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12');
   rec('Data', 'Every section has bilingual title and topics', D.SECTIONS.every((s) => s.title.ar && s.title.en && s.topics.length && s.topics.every((t) => t.ar && t.en)));
   const allT = (o, out = []) => { if (o && typeof o === 'object' && !o.only) { if (typeof o.ar === 'string' && typeof o.en === 'string') out.push(o); else Object.values(o).forEach((v) => allT(v, out)); } return out; };
   const pairs = allT(C).concat(allT(A));
@@ -30,7 +30,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   rec('Content', 'Activity 2: four rows; Activity 3: five questions; Activity 4: form of 7 fields', A[2].rows.length === 4 && A[3].q.length === 5 && A[4].form.length === 7);
   const reg = read('src/modules/registry.js'); const sw = read('service-worker.js'); const ix = read('index.html');
   rec('Registry', 'Registered as a standalone module between GYB and Costing; scripts in order, shell last', /id: 'syb', order: 1\.5/.test(reg) && files.every((f) => reg.includes(f + '.js')) && reg.indexOf('syb-store.js') < reg.indexOf("syb.js'"));
-  rec('Service worker', 'Stylesheet and five scripts cached; version 0.49.0 consistent', ['./styles/syb.css'].concat(files.map((f) => './src/modules/' + f + '.js')).every((f) => sw.includes('"' + f + '"')) && /v0\.49\.0/.test(sw) && /syb\.css\?v=0\.49\.0/.test(ix) && /0\.49\.0/.test(read('src/app.js')));
+  rec('Service worker', 'Stylesheet and five scripts cached; version 0.50.0 consistent', ['./styles/syb.css'].concat(files.map((f) => './src/modules/' + f + '.js')).every((f) => sw.includes('"' + f + '"')) && /v0\.50\.0/.test(sw) && /syb\.css\?v=0\.50\.0/.test(ix) && /0\.50\.0/.test(read('src/app.js')));
   rec('CSS', 'No other stylesheet uses sy- selectors; no sy- ids/classes in other module sources', fs.readdirSync(path.join(ROOT, 'styles')).filter((f) => f !== 'syb.css').every((f) => !/\.sy-/.test(read('styles/' + f))));
   const help = read('src/modules/help.js'); rec('Help', 'SYB listed in original works and Arabic-edition credit present', /Start Your Business \(SYB\)'\), work: 'Start Your Business \(SYB\)'/.test(help) && /Arabic edition, ILO Regional Office for Arab States, Beirut, 2020/.test(help));
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -40,7 +40,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const home = await pg.evaluate((k) => ({ cards: document.querySelectorAll('#sybRoot .sy-card').length, nav: document.querySelectorAll('[data-nav-group="syb"] [data-nav-item]').length, inputs: document.querySelectorAll('#sybRoot input,#sybRoot textarea').length, st: localStorage.getItem(k), title: document.querySelector('#workspaceTitle').textContent }), KEY);
   rec('Home', '14 section cards, 15 nav items, overview has no inputs, nothing stored by browsing', home.cards === 14 && home.nav === 15 && home.inputs === 0 && home.st === null, JSON.stringify(home));
   rec('Home', 'Title is "Start Your Business (SYB)"', /Start Your Business \(SYB\)/.test(home.title));
-  await go(pg, 'p10'); rec('Placeholder', 'Unbuilt part shows contents list and a placeholder, no inputs', await pg.evaluate(() => !!document.querySelector('#sybRoot .sy-placeholder') && !document.querySelector('#sybRoot textarea')));
+  await go(pg, 'p13'); rec('Placeholder', 'Unbuilt part shows contents list and a placeholder, no inputs', await pg.evaluate(() => !!document.querySelector('#sybRoot .sy-placeholder') && !document.querySelector('#sybRoot textarea')));
   await go(pg, 'p1'); const p1 = await pg.evaluate(() => ({ acts: document.querySelectorAll('#sybRoot details.sy-act').length, open: document.querySelectorAll('#sybRoot details.sy-act[open]').length }));
   rec('Part I', 'Two activity cards, both closed', p1.acts === 2 && p1.open === 0, JSON.stringify(p1));
   await pg.click('#syAct1 summary'); await pg.waitForTimeout(150);

@@ -187,3 +187,13 @@
 .sy-root .sy-tick{text-align:center}
 .sy-root .sy-ans{margin:10px 0;padding:8px 12px;border:1px dashed #24A8E088;border-radius:10px}
 .sy-root .sy-ans summary{cursor:pointer;font-weight:800}
+
+/* Phase 5: financial plan tables */
+.sy-fin{font-size:.82rem;min-width:62rem}
+.sy-fin output{display:inline-block;min-width:3rem;font-variant-numeric:tabular-nums}
+.sy-fin th[scope=row]{min-width:9rem;text-align:start}
+.sy-fin td .sy-input{min-width:4.2rem;width:100%}
+.sy-fin .sy-grouprow th{background:var(--sy-soft,#eef3f1)}
+.sy-fin output.sy-neg{color:#b3261e;font-weight:700}
+.sy-tbl-kv{min-width:0}
+.sy-tbl-kv td .sy-input{min-width:6rem}
