@@ -197,3 +197,7 @@
 .sy-fin output.sy-neg{color:#b3261e;font-weight:700}
 .sy-tbl-kv{min-width:0}
 .sy-tbl-kv td .sy-input{min-width:6rem}
+
+/* Phase 6 */
+.sy-band tr.sy-hit th,.sy-band tr.sy-hit td{background:var(--sy-soft,#e3f1ea);font-weight:700}
+.sy-action td .sy-input{min-width:9rem}

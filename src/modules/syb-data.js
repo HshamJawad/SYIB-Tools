@@ -5,7 +5,7 @@
    Descriptions, notices and labels are application guidance – NOT text from the manual. */
 window.SIYB_SYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 5, title, topics, acts });
+  const S = (id, no, n, icon, phase, page, title, topics, acts) => ({ id, no, n, icon, phase, page, ready: phase <= 6, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, 'i', B('المقدمة', 'Introduction'),
       [B('ما موضوع هذا الدليل؟', 'What is this manual about?'), B('لمن هذا الدليل؟', 'Who should read this manual?'), B('أهداف هذا الدليل', 'Objectives of this manual'), B('كيف يُستخدم هذا الدليل؟', 'How to use this manual?')]),
@@ -34,7 +34,9 @@ window.SIYB_SYB_DATA = (() => {
     S('p12', 'XII', 12, '◑', 5, '97', B('أنواع رأس المال ومصادره', 'Types and Sources of Start-up Capital'),
       [B('حقوق الملكية', 'Owner’s equity'), B('القروض', 'Loans'), B('الخلاصة', 'Summary')], [31, 32]),
     S('p13', 'XIII', 13, '➜', 6, '101', B('بدء المشروع', 'Starting the Business'),
-      [B('هل أنت جاهز لبدء مشروعك؟', 'Are you ready to start your business?'), B('أبدأ أم لا؟', 'Start or not?'), B('هل تحتاج إلى معلومات أخرى؟', 'Do you need more information to complete your Business Plan?'), B('عرض خطة المشروع والدفاع عنها', 'Presenting and defending your Business Plan'), B('الخطة التنفيذية لبدء مشروعك', 'Action Plan for starting your business')])
+      [B('هل أنت جاهز لبدء مشروعك؟', 'Are you ready to start your business?'), B('أبدأ أم لا؟', 'Start or not?'), B('هل تحتاج إلى معلومات أخرى؟', 'Do you need more information to complete your Business Plan?'), B('عرض خطة المشروع والدفاع عنها', 'Presenting and defending your Business Plan'), B('الخطة التنفيذية لبدء مشروعك', 'Action Plan for starting your business')], [33, 34]),
+    S('bp', '', 14, '▤', 6, 'BP', B('كتيّب خطة المشروع', 'Business Plan booklet'),
+      [B('الملخص التنفيذي', 'Executive summary'), B('1. وصف فكرة المشروع', '1. Business idea'), B('فهرس أقسام الكتيّب ومكان تعبئتها', 'Booklet sections and where they are filled in')], [35, 35])
   ];
   return { B, SECTIONS };
 })();

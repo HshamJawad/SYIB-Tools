@@ -20,7 +20,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const C = W.SIYB_SYB_CONTENT, A = W.SIYB_SYB_ACTIVITIES.A, D = W.SIYB_SYB_DATA;
   const acts = (id) => C[id].blocks.filter((b) => b.t === 'act').map((b) => b.n).join();
   rec('Content', 'Parts X–XII carry activities 26,27 / 28,29,30 / 31,32 and summaries', acts('p10') === '26,27' && acts('p11') === '28,29,30' && acts('p12') === '31,32' && ['p10', 'p11', 'p12'].every((id) => C[id].blocks.some((b) => b.t === 'sum')));
-  rec('Data', 'Parts X–XII ready with acts; Part XIII still a placeholder', ['p10', 'p11', 'p12'].every((id) => D.SECTIONS.find((s) => s.id === id).ready) && D.SECTIONS.find((s) => s.id === 'p10').acts.join() === '26,27' && D.SECTIONS.find((s) => s.id === 'p12').acts.join() === '31,32' && !D.SECTIONS.find((s) => s.id === 'p13').ready);
+  rec('Data', 'Parts X–XII ready with acts; Part XIII ready', ['p10', 'p11', 'p12'].every((id) => D.SECTIONS.find((s) => s.id === id).ready) && D.SECTIONS.find((s) => s.id === 'p10').acts.join() === '26,27' && D.SECTIONS.find((s) => s.id === 'p12').acts.join() === '31,32' && D.SECTIONS.find((s) => s.id === 'p13').ready);
   rec('Content', 'Activities 26–32 defined', [26, 27, 28, 29, 30, 31, 32].every((k) => A[k] && A[k].parts.length));
   const n = (v) => Number(String(v).replace(/[$,()]/g, '')) * (/\(/.test(v) ? -1 : 1);
   const et = C.p10.blocks.filter((b) => b.t === 'etbl').map((b) => b.d.en.rows);
