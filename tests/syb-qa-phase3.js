@@ -21,7 +21,7 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const acts = (id) => C[id].blocks.filter((b) => b.t === 'act').map((b) => b.n).join();
   rec('Content', 'Activities per part: V=18; VI=19,20,21; VII=22; VIII=23', acts('p5') === '18' && acts('p6') === '19,20,21' && acts('p7') === '22' && acts('p8') === '23');
   rec('Content', 'Every activity 18–23 exists with bilingual label and parts', [18, 19, 20, 21, 22, 23].every((n) => A[n] && A[n].label.ar && A[n].label.en && A[n].parts.length));
-  rec('Data', 'Parts V–VIII are ready with activity ranges', ['p5', 'p6', 'p7', 'p8'].every((id) => D.SECTIONS.find((s) => s.id === id).ready) && !D.SECTIONS.find((s) => s.id === 'p10').ready && D.SECTIONS.find((s) => s.id === 'p6').acts.join() === '19,21');
+  rec('Data', 'Parts V–VIII are ready with activity ranges', ['p5', 'p6', 'p7', 'p8'].every((id) => D.SECTIONS.find((s) => s.id === id).ready) && !D.SECTIONS.find((s) => s.id === 'p13').ready && D.SECTIONS.find((s) => s.id === 'p6').acts.join() === '19,21');
   const sums = ['p5', 'p6', 'p7', 'p8'].map((id) => C[id].blocks.find((b) => b.t === 'sum').items.length);
   rec('Content', 'Summaries: V=4, VI=7, VII=4, VIII=3 points', sums.join() === '4,7,4,3', sums.join());
   const st = C.p5.blocks.filter((b) => b.t === 'etbl');

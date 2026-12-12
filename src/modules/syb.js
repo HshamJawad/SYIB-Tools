@@ -129,7 +129,7 @@
     });
     const n = Math.min(w.max, Math.max(w.rows, Number(store.get(w.base + '.n', 0)) || 0));
     for (let r = 0; r < n; r++) { const b = `${w.base}.x${r}`; body += `<tr><th scope="row">${cellInput(b + '.name', 'line', X('بند إضافي ', 'Extra item ') + (r + 1))}</th><td class="sy-tick"><input type="checkbox" data-sy-check="${esc(b + '.on')}"${val(b + '.on') === '1' ? ' checked' : ''} aria-label="${esc(X('ينطبق عليّ', 'Applies to me'))}"></td><td>${cellInput(b + '.info', 'line', X('معلومات إضافية', 'More information'))}</td></tr>`; }
-    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${(w.heads ? esc(T(w.heads[0])) : X('المسؤولية القانونية', 'Legal responsibility'))}</th><th scope="col">${(w.heads ? esc(T(w.heads[1])) : X('تنطبق عليك (ضع علامة)', 'Applies to you (tick)'))}</th>${w.noinfo ? '' : `<th scope="col">${X('أين يمكن الحصول على معلومات إضافية؟', 'Where to find more information?')}</th>`}</tr></thead><tbody>${body}</tbody></table></div>
+    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${(w.heads ? esc(T(w.heads[0])) : X('المسؤولية القانونية', 'Legal responsibility'))}</th><th scope="col">${(w.heads ? esc(T(w.heads[1])) : X('تنطبق عليك (ضع علامة)', 'Applies to you (tick)'))}</th>${w.noinfo ? '' : `<th scope="col">${w.heads && w.heads[2] ? esc(T(w.heads[2])) : X('أين يمكن الحصول على معلومات إضافية؟', 'Where to find more information?')}</th>`}</tr></thead><tbody>${body}</tbody></table></div>
       ${n < w.max ? `<button type="button" class="sy-btn" data-act="syx-addrow" data-base="${esc(w.base)}" data-n="${n}">${X('+ إضافة بند', '+ Add an item')}</button>` : ''}`;
   }
   /* ---------- Part IX costing widgets (display-only results, never stored) ---------- */
@@ -201,6 +201,127 @@
       rows.forEach((r) => { set('rt' + r.i, r.q * r.p ? f(r.q * r.p) : ''); const fx = charge === null || !r.p ? null : (r.p * charge) / 100; set('rn' + r.i, r.name); set('rv' + r.i, r.p ? f(r.p) : ''); set('rf' + r.i, fx === null ? '' : f(fx)); set('rtot' + r.i, fx === null ? '' : f(r.p + fx)); });
     }
   }
+  /* ---------- Parts X–XII widgets: financial plans, capital, sources (inputs stored; results display-only) ---------- */
+  const NEG = (v) => (v < 0 ? '(' + fmt(-v) + ')' : fmt(v));
+  const FM = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const mHead = (extra) => `<thead><tr><th scope="col">${X('التفاصيل', 'Details')}</th>${FM.map((k) => `<th scope="col">${k + 1}</th>`).join('')}${extra === false ? '' : `<th scope="col">${X('المجموع', 'Total')}</th>`}</tr></thead>`;
+  const mIn = (base, label) => FM.map((k) => `<td>${cellInput(`${base}.m${k}`, 'num', label + ' ' + (k + 1))}</td>`).join('');
+  const mOut = (key, tot) => FM.map((k) => `<td>${outf(key + '_' + k)}</td>`).join('') + (tot === false ? '' : `<td>${outf(key + '_t')}</td>`);
+  const outf = (k) => `<output data-fin="${k}"></output>`;
+  function wFinPlan() {
+    let sales = '', cost = '';
+    for (let j = 0; j < 4; j++) {
+      const nm = X('المنتج ', 'Product ') + (j + 1);
+      sales += `<tr class="sy-grouprow"><th scope="rowgroup" colspan="14">${cellInput(`plan.fin.p${j}.name`, 'line', nm)}</th></tr>
+        <tr><th scope="row">${X('سعر البيع', 'Sales price')}</th><td colspan="12">${cellInput(`plan.fin.p${j}.price`, 'num', X('سعر البيع ', 'Sales price ') + nm)}</td><td></td></tr>
+        <tr><th scope="row">${X('حجم المبيعات', 'Sales volume')}</th>${mIn(`plan.fin.p${j}.sv`, X('حجم المبيعات ', 'Sales volume ') + nm)}<td>${outf('vol' + j + '_t')}</td></tr>
+        <tr><th scope="row">${X('قيمة المبيعات', 'Sales value')}</th>${mOut('sv' + j)}</tr>`;
+      cost += `<tr class="sy-grouprow"><th scope="rowgroup" colspan="14">${outf('nm' + j)}</th></tr>
+        <tr><th scope="row">${X('حجم الإنتاج', 'Production volume')}</th>${mIn(`plan.fin.p${j}.pv`, X('حجم الإنتاج ', 'Production volume ') + nm)}<td>${outf('pvt' + j + '_t')}</td></tr>
+        <tr><th scope="row">${X('التكلفة المتغيرة لكل وحدة', 'Variable Cost per item')}</th><td colspan="12">${cellInput(`plan.fin.p${j}.vc`, 'num', X('التكلفة المتغيرة لكل وحدة ', 'Variable Cost per item ') + nm)}</td><td></td></tr>
+        <tr><th scope="row">${X('إجمالي التكلفة المتغيرة', 'Total Variable Cost')}</th>${mOut('cv' + j)}</tr>`;
+    }
+    const t = (key, ar, en, cls) => `<tr class="${cls || 'sy-sumrow'}"><th scope="row">${X(ar, en)}</th>${mOut(key)}</tr>`;
+    return `<p class="sy-count"><label class="sy-fieldlabel" for="syf-plan-fin-start">${X('الشهر الأول في الخطة (مثلاً: حزيران)', 'First month of the plan (for example: June)')}</label> ${cellInput('plan.fin.start', 'line', X('الشهر الأول في الخطة', 'First month of the plan')).replace('<input ', '<input id="syf-plan-fin-start" ')}</p>
+      <div class="sy-scroll"><table class="sy-tbl sy-fin"><caption>${X('7.1 خطة المبيعات (الأشهر 1–12)', '7.1 Sales Plan (months 1–12)')}</caption>${mHead()}<tbody>${sales}${t('ts', 'إجمالي المبيعات', 'Total sales value')}</tbody></table></div>
+      <div class="sy-scroll"><table class="sy-tbl sy-fin"><caption>${X('7.2 خطة التكاليف (الأشهر 1–12)', '7.2 Cost Plan (months 1–12)')}</caption>${mHead()}<tbody>${cost}${t('tv', 'إجمالي التكلفة المتغيرة للمشروع', 'Total Variable Cost of the business')}
+        <tr><th scope="row">${X('إجمالي التكلفة الثابتة شهرياً', 'Total Fixed Cost per month')}</th><td colspan="12">${cellInput('plan.fin.fixed', 'num', X('إجمالي التكلفة الثابتة شهرياً', 'Total Fixed Cost per month'))}</td><td>${outf('fx_t')}</td></tr>${t('tc', 'إجمالي التكلفة', 'Total cost')}</tbody></table></div>
+      <div class="sy-scroll"><table class="sy-tbl sy-fin"><caption>${X('7.3 خطة الربح (الأشهر 1–12) — تُحسب تلقائياً', '7.3 Profit Plan (months 1–12) — calculated automatically')}</caption>${mHead()}<tbody>${t('ps', 'إجمالي المبيعات (1)', 'Total Sales (1)', '')}${t('pv', 'إجمالي التكلفة المتغيرة (2)', 'Total Variable Cost (2)', '')}${t('gp', 'الربح الإجمالي (3) = (1) − (2)', 'Gross Profit (3) = (1) − (2)')}${t('pf', 'إجمالي التكلفة الثابتة (4)', 'Total Fixed Cost (4)', '')}${t('np', 'صافي الربح (5) = (3) − (4)', 'Net Profit (5) = (3) − (4)')}</tbody></table></div>
+      <p class="sy-count" aria-live="polite"><output data-fin="profitmsg"></output></p>`;
+  }
+  const CASHROWS = [['cs', B('2. النقد من المبيعات النقدية', '2. Cash from cash sales'), 'in'], ['cr', B('3. النقد من المبيعات الآجلة', '3. Cash from credit sales'), 'in'], ['oi', B('4. نقد داخل آخر', '4. Other cash in'), 'in'], ['pg', B('6. شراء البضائع', '6. Purchase of goods'), 'out'], ['pw', B('7. دفع الأجور', '7. Payment of wages'), 'out'], ['pe', B('8. شراء المعدات', '8. Purchase of equipment'), 'out'], ['lr', B('9. سداد القروض', '9. Loan repayment'), 'out'], ['op', B('10. مدفوعات أخرى', '10. Other payments'), 'out']];
+  function wCashPlan() {
+    const row = (r) => `<tr><th scope="row">${esc(T(r[1]))}</th>${mIn('plan.fin.cash.' + r[0], T(r[1]))}<td>${outf('c' + r[0] + '_t')}</td></tr>`;
+    const body = `<tr><th scope="row">${X('1. النقد في بداية الشهر', '1. Cash at the beginning of the month')}</th><td>${cellInput('plan.fin.cash.open', 'num', X('النقد في بداية الشهر الأول', 'Cash at the beginning of month 1'))}</td>${FM.slice(1).map((k) => `<td>${outf('cb_' + k)}</td>`).join('')}<td></td></tr>
+      <tr class="sy-grouprow"><th scope="rowgroup" colspan="14">${X('النقد الداخل', 'CASH IN')}</th></tr>${CASHROWS.filter((r) => r[2] === 'in').map(row).join('')}<tr class="sy-sumrow"><th scope="row">${X('5. إجمالي النقد الداخل', '5. Total cash in')}</th>${mOut('ci')}</tr>
+      <tr class="sy-grouprow"><th scope="rowgroup" colspan="14">${X('النقد الخارج', 'CASH OUT')}</th></tr>${CASHROWS.filter((r) => r[2] === 'out').map(row).join('')}<tr class="sy-sumrow"><th scope="row">${X('11. إجمالي النقد الخارج', '11. Total cash out')}</th>${mOut('co')}</tr>
+      <tr class="sy-sumrow"><th scope="row">${X('12. النقد في نهاية الشهر', '12. Cash at month end')}</th>${mOut('ce', false)}<td></td></tr>`;
+    return `<div class="sy-scroll"><table class="sy-tbl sy-fin"><caption>${X('7.4 خطة التدفق النقدي (الأشهر 1–12)', '7.4 Cash Flow Plan (months 1–12)')}</caption>${mHead()}<tbody>${body}</tbody></table></div><p class="sy-count" aria-live="polite"><output data-fin="cashmsg"></output></p>`;
+  }
+  const CAPROWS = [['inv', B('الاستثمارات', 'INVESTMENTS'), [['bld', B('إنشاء أو شراء مبنى', 'Construction or purchase of a building')], ['conv', B('تحويل أو إعادة بناء مباني المشروع', 'Conversion or reconstruction of business premises')], ['mach', B('الآلات والأدوات', 'Machinery and tools')], ['furn', B('الأثاث والتجهيزات', 'Furniture')]]], ['wc', B('رأس المال العامل', 'WORKING CAPITAL'), [['stock', B('مخزون المواد الخام أو البضائع الجاهزة', 'Stock of raw materials or finished goods')], ['lic', B('الرخص والرسوم', 'Licences and fees')], ['mkt', B('مصاريف التسويق', 'Marketing expenses')], ['sal', B('الرواتب', 'Salaries')], ['rent', B('الإيجار', 'Rent')], ['elec', B('الكهرباء والمياه', 'Electricity and water')], ['cont', B('احتياطي للطوارئ', 'Contingency for emergency')]]]];
+  const CAPKEYS = ['bld', 'conv', 'mach', 'furn', 'stock', 'lic', 'mkt', 'sal', 'rent', 'elec', 'cont'];
+  function wCapital() {
+    let body = '';
+    CAPROWS.forEach((g) => {
+      body += `<tr class="sy-grouprow"><th scope="rowgroup" colspan="2">${esc(T(g[1]))}</th></tr>` + g[2].map((r) => `<tr><th scope="row">${esc(T(r[1]))}</th><td>${cellInput('plan.cap.' + r[0], 'num', T(r[1]))}</td></tr>`).join('');
+      if (g[0] === 'wc') for (let x = 0; x < 2; x++) body += `<tr><th scope="row">${cellInput(`plan.cap.x${x}.name`, 'line', X('بند آخر ', 'Other item ') + (x + 1))}</th><td>${cellInput(`plan.cap.x${x}.v`, 'num', X('مبلغ بند آخر ', 'Other item amount ') + (x + 1))}</td></tr>`;
+      body += `<tr class="sy-sumrow"><th scope="row">${g[0] === 'inv' ? X('مجموع الاستثمارات', 'Total investments') : X('مجموع رأس المال العامل', 'Total working capital')}</th><td>${outf('cap_' + g[0])}</td></tr>`;
+    });
+    return `<div class="sy-formrow sy-pair"><label class="sy-fieldlabel" for="syf-plan-cap-from">${X('للفترة من', 'For the period from')}</label>${cellInput('plan.cap.from', 'line', X('بداية الفترة', 'Start of the period')).replace('<input ', '<input id="syf-plan-cap-from" ')} <label class="sy-fieldlabel" for="syf-plan-cap-to">${X('إلى', 'to')}</label>${cellInput('plan.cap.to', 'line', X('نهاية الفترة', 'End of the period')).replace('<input ', '<input id="syf-plan-cap-to" ')}</div>
+      <div class="sy-scroll"><table class="sy-tbl sy-fin sy-tbl-kv"><caption>${X('8. رأس المال اللازم للبدء', '8. Required start-up capital')}</caption><thead><tr><th scope="col">${X('البند', 'Item')}</th><th scope="col">${X('المبلغ', 'Amount')}</th></tr></thead><tbody>${body}<tr class="sy-sumrow"><th scope="row">${X('إجمالي رأس المال اللازم للبدء', 'TOTAL START-UP CAPITAL')}</th><td>${outf('cap_total')}</td></tr></tbody></table></div>
+      <p class="sy-count" aria-live="polite">${X('مقترح الاحتياطي (30% من رأس المال العامل الآخر): ', 'Suggested contingency (30% of the other working capital): ')}<output data-fin="cap_hint"></output></p>`;
+  }
+  const capTotalStore = () => CAPKEYS.reduce((t, k) => t + num(val('plan.cap.' + k)), 0) + num(val('plan.cap.x0.v')) + num(val('plan.cap.x1.v'));
+  function wSources() {
+    let oth = '';
+    for (let i = 0; i < 3; i++) oth += `<tr><th scope="row">${cellInput(`plan.src.o${i}.name`, 'line', X('مصدر آخر ', 'Other source ') + (i + 1))}</th><td>${cellInput(`plan.src.o${i}.amt`, 'num', X('مبلغ مصدر آخر ', 'Other source amount ') + (i + 1))}</td></tr>`;
+    return `<div class="sy-scroll"><table class="sy-tbl sy-fin sy-tbl-kv"><caption>${X('9.1 مصادر رأس المال اللازم للبدء', '9.1 Sources of start-up capital')}</caption><thead><tr><th scope="col">${X('البند', 'Item')}</th><th scope="col">${X('المبلغ', 'Amount')}</th></tr></thead><tbody>
+      <tr><th scope="row">${X('رأس المال اللازم للبدء (من القسم 8)', 'Required start-up capital (from section 8)')}</th><td>${outf('src_req')}</td></tr>
+      <tr class="sy-grouprow"><th scope="rowgroup" colspan="2">${X('مصادر رأس المال', 'Sources of start-up capital')}</th></tr>
+      <tr><th scope="row">${X('حقوق الملكية (أموال المالك)', 'Owner’s equity')}</th><td>${cellInput('plan.src.equity', 'num', X('حقوق الملكية', 'Owner’s equity'))}</td></tr>${oth}
+      <tr class="sy-sumrow"><th scope="row">${X('المجموع (يجب أن يساوي رأس المال اللازم للبدء)', 'Total (must be the same amount as the required start-up capital)')}</th><td>${outf('src_total')}</td></tr></tbody></table></div>
+      <p class="sy-count" aria-live="polite"><output data-fin="src_msg"></output></p>
+      <div class="sy-formrow"><label class="sy-fieldlabel" for="syf-plan-src-collateral">${X('الضمانات (عند التقدّم بطلب قرض)', 'Collateral (if applying for a loan)')}</label>${cellInput('plan.src.collateral', 'area', X('الضمانات', 'Collateral')).replace('<textarea ', '<textarea id="syf-plan-src-collateral" ')}</div>`;
+  }
+  function wRepay() {
+    const f = (k, ar, en) => `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-plan-loan-${k}">${X(ar, en)}</label>${cellInput('plan.loan.' + k, 'line', X(ar, en)).replace('<input ', `<input id="syf-plan-loan-${k}" `)}</div>`;
+    let body = '';
+    for (let r = 0; r < 12; r++) body += `<tr><th scope="row">${r + 1}</th>${[0, 1, 2, 3, 4, 5].map((c) => `<td>${cellInput(`plan.loan.t.r${r}.c${c}`, c === 0 ? 'line' : 'num', (c === 0 ? X('فترة القسط ', 'Instalment period ') : X('مبلغ ', 'Amount ')) + (r + 1))}</td>`).join('')}</tr>`;
+    return `${f('provider', 'جهة الإقراض', 'Loan provider')}${f('amount', 'إجمالي المبلغ المقترض', 'Total amount borrowed')}${f('period', 'مدة القرض', 'Loan period')}${f('inst', 'فترة القسط', 'Instalment period')}${f('rate', 'سعر الفائدة', 'Interest rate')}${f('grace', 'فترة السماح', 'Grace period')}${f('cap1', 'تكلفة رأس المال في السنة الأولى', '1st year capital cost')}${f('ins', 'بوليصة التأمين', 'Insurance policy')}
+      <div class="sy-scroll"><table class="sy-tbl sy-fin"><caption>${X('9.2 جدول سداد القرض', '9.2 Loan repayment schedule')}</caption><thead><tr><th scope="col">#</th><th scope="col">${X('فترة القسط', 'Instalment period')}</th><th scope="col">${X('رأس المال المتبقي', 'Outstanding capital')}</th><th scope="col">${X('القسط', 'Instalment')}</th><th scope="col">${X('سداد رأس المال', 'Capital repayment')}</th><th scope="col">${X('الفائدة', 'Interest')}</th><th scope="col">${X('التأمين', 'Insurance')}</th></tr></thead><tbody>${body}<tr class="sy-sumrow"><th scope="row" colspan="3">${X('المجموع', 'Total')}</th>${[2, 3, 4, 5].map((c) => `<td>${outf('ln' + c)}</td>`).join('')}</tr></tbody></table></div>`;
+  }
+  function wRate(w) {
+    const n = 3; let body = '';
+    const row = (b, lab) => `<td class="sy-tick"><input type="radio" name="syr-${esc(b)}" data-sy-radio="${esc(b + '.v')}" value="imp"${val(b + '.v') === 'imp' ? ' checked' : ''} aria-label="${esc(X('مهم: ', 'Important: ') + lab)}"></td><td class="sy-tick"><input type="radio" name="syr-${esc(b)}" data-sy-radio="${esc(b + '.v')}" value="not"${val(b + '.v') === 'not' ? ' checked' : ''} aria-label="${esc(X('غير مهم: ', 'Not important: ') + lab)}"></td>`;
+    w.items.forEach((it, i) => { const b = `${w.base}.i${i}`; body += `<tr><th scope="row">${esc(T(it))}</th>${row(b, T(it))}</tr>`; });
+    for (let x = 0; x < n; x++) { const b = `${w.base}.x${x}`; body += `<tr><th scope="row">${cellInput(b + '.name', 'line', X('عامل آخر ', 'Other factor ') + (x + 1))}</th>${row(b, X('عامل آخر ', 'Other factor ') + (x + 1))}</tr>`; }
+    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${X('العامل', 'Factor')}</th><th scope="col">${X('مهم', 'Important')}</th><th scope="col">${X('غير مهم', 'Not important')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function calcFin() {
+    if (!root) return;
+    const has = (k) => root.querySelector(`[data-fin="${k}"]`);
+    const set = (k, t) => { const o = has(k); if (o) o.textContent = t; };
+    if (has('src_req')) {
+      const req = capTotalStore(), eq = num(val('plan.src.equity')), oth = [0, 1, 2].reduce((t, i) => t + num(val(`plan.src.o${i}.amt`)), 0), tot = eq + oth;
+      set('src_req', req ? fmt(req) : ''); set('src_total', tot ? fmt(tot) : '');
+      set('src_msg', !req && !tot ? '' : (Math.abs(tot - req) < 0.005 ? X('المصادر تغطي رأس المال اللازم بالكامل.', 'The sources cover the required start-up capital exactly.') : (tot < req ? X('ينقص ', 'Still missing: ') : X('يزيد المبلغ بمقدار ', 'Over the required amount by: ')) + fmt(Math.abs(tot - req))));
+    }
+    if (has('cap_total')) {
+      const g = (k) => dv('plan.cap.' + k); const inv = g('bld') + g('conv') + g('mach') + g('furn'); const oth = g('stock') + g('lic') + g('mkt') + g('sal') + g('rent') + g('elec') + g('x0.v') + g('x1.v'); const wc = oth + g('cont');
+      set('cap_inv', inv ? fmt(inv) : ''); set('cap_wc', wc ? fmt(wc) : ''); set('cap_total', inv + wc ? fmt(inv + wc) : ''); set('cap_hint', oth ? fmt(oth * 0.3) : '');
+    }
+    if (has('ln2') || has('ln3')) [2, 3, 4, 5].forEach((c) => { const t = [...Array(12).keys()].reduce((a, r) => a + dv(`plan.loan.t.r${r}.c${c}`), 0); set('ln' + c, c === 2 ? '' : (t ? fmt(t) : '')); });
+    if (has('ts_0')) {
+      const P = [0, 1, 2, 3].map((j) => ({ price: dv(`plan.fin.p${j}.price`), vc: dv(`plan.fin.p${j}.vc`), name: root.querySelector(`[data-sy-path="plan.fin.p${j}.name"]`).value }));
+      const fixed = dv('plan.fin.fixed'); const tot = { ts: 0, tv: 0, tc: 0, fx: 0 }; const mk = (key, arr, neg) => { arr.forEach((v, k) => set(key + '_' + k, v || v === 0 && neg ? (neg ? NEG(v) : fmt(v)) : '')); const t = arr.reduce((a, b) => a + b, 0); set(key + '_t', t || neg ? (neg ? NEG(t) : fmt(t)) : ''); return t; };
+      const ts = FM.map(() => 0), tv = FM.map(() => 0); let any = false;
+      P.forEach((p, j) => {
+        const sv = FM.map((k) => dv(`plan.fin.p${j}.sv.m${k}`)), pv = FM.map((k) => dv(`plan.fin.p${j}.pv.m${k}`));
+        set('vol' + j + '_t', sv.reduce((a, b) => a + b, 0) ? fmt(sv.reduce((a, b) => a + b, 0)) : ''); set('pvt' + j + '_t', pv.reduce((a, b) => a + b, 0) ? fmt(pv.reduce((a, b) => a + b, 0)) : '');
+        const val1 = sv.map((v) => v * p.price), cv = pv.map((v) => v * p.vc); mk('sv' + j, val1); mk('cv' + j, cv); set('nm' + j, p.name || (X('المنتج ', 'Product ') + (j + 1)));
+        val1.forEach((v, k) => { ts[k] += v; }); cv.forEach((v, k) => { tv[k] += v; }); if (val1.some((v) => v) || cv.some((v) => v)) any = true;
+      });
+      const fx = FM.map(() => (fixed || 0)); if (fixed) any = true;
+      mk('ts', ts); mk('tv', tv); set('fx_t', fixed ? fmt(fixed * 12) : ''); const tc = FM.map((k) => tv[k] + fx[k]); mk('tc', tc);
+      const gp = FM.map((k) => ts[k] - tv[k]), np = FM.map((k) => gp[k] - fx[k]);
+      if (any) { mk('ps', ts, true); mk('pv', tv, true); mk('gp', gp, true); mk('pf', fx, true); mk('np', np, true); } else ['ps', 'pv', 'gp', 'pf', 'np'].forEach((key) => { FM.forEach((k) => set(key + '_' + k, '')); set(key + '_t', ''); });
+      FM.forEach((k) => { const o = has('np_' + k); if (o) o.classList.toggle('sy-neg', np[k] < 0); });
+      const neg = np.map((v, k) => (v < 0 ? k + 1 : 0)).filter(Boolean);
+      set('profitmsg', !any ? '' : (neg.length ? X('خسارة صافية في الأشهر: ', 'Net loss in months: ') + neg.join(', ') + X(' — راجع الأسعار أو الأحجام أو التكاليف.', ' — review prices, volumes or costs.') : X('صافي الربح موجب في كل الأشهر.', 'Net profit is positive in every month.')));
+    }
+    if (has('ce_0')) {
+      let begin = dv('plan.fin.cash.open'); const negM = []; const sums = {};
+      FM.forEach((k) => {
+        const g = (r) => dv(`plan.fin.cash.${r}.m${k}`); const ci = g('cs') + g('cr') + g('oi'); const co = g('pg') + g('pw') + g('pe') + g('lr') + g('op'); const end = begin + ci - co;
+        if (k > 0) set('cb_' + k, NEG(begin)); set('ci_' + k, ci ? fmt(ci) : ''); set('co_' + k, co ? fmt(co) : ''); set('ce_' + k, NEG(end)); const o = has('ce_' + k); if (o) o.classList.toggle('sy-neg', end < 0); if (end < 0) negM.push(k + 1); begin = end;
+        sums.ci = (sums.ci || 0) + ci; sums.co = (sums.co || 0) + co;
+      });
+      set('ci_t', sums.ci ? fmt(sums.ci) : ''); set('co_t', sums.co ? fmt(sums.co) : '');
+      CASHROWS.forEach((r) => { const t = FM.reduce((a, k) => a + dv(`plan.fin.cash.${r[0]}.m${k}`), 0); set('c' + r[0] + '_t', t ? fmt(t) : ''); });
+      const any = sums.ci || sums.co || dv('plan.fin.cash.open');
+      set('cashmsg', !any ? '' : (negM.length ? X('تحذير: النقد في نهاية الأشهر ', 'Warning: cash at month end is negative in months ') + negM.join(', ') + X(' سالب — سينفد المال. عدّل الخطة (تمويل إضافي أو تأجيل مشتريات).', ' — the business would run out of cash. Adjust the plan (more financing or later purchases).') : X('النقد في نهاية كل شهر موجب.', 'Cash at month end is positive in every month.')));
+    }
+  }
   function renderParts(a) {
     return a.parts.map((w) => {
       if (w.w === 'p') return `<p>${esc(T(w.x))}</p>`;
@@ -211,6 +332,12 @@
       if (w.w === 'radio') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(T(w.label))}</legend><div class="sy-radios">${w.opts.filter((o) => !o[2] || o[2] === lang()).map((o) => radio(w.path, o[0], o[1], 'syr-' + w.path)).join('')}</div></fieldset>`;
       if (w.w === 'h') return `<h4 class="sy-h3">${esc(T(w.x))}</h4>`;
       if (w.w === 'ans') return `<details class="sy-ans"><summary>${X('إظهار الإجابة المقترحة', 'Show the suggested answer')}</summary><p>${esc(T(w.x))}</p></details>`;
+      if (w.w === 'finplan') return wFinPlan();
+      if (w.w === 'cashplan') return wCashPlan();
+      if (w.w === 'capital') return wCapital();
+      if (w.w === 'sources') return wSources();
+      if (w.w === 'repay') return wRepay();
+      if (w.w === 'rate') return wRate(w);
       if (w.w === 'costfixed') return wCostFixed();
       if (w.w === 'costdep') return wCostDep();
       if (w.w === 'costmfg') return wCostMfg();
@@ -223,7 +350,7 @@
   }
   function calc() {
     if (!root) return;
-    calcCost();
+    calcCost(); calcFin();
     root.querySelectorAll('table.sy-grid').forEach((t) => {
       if (t.classList.contains('sy-sales')) {
         const rows = [...t.querySelectorAll('tbody tr')].filter((r) => !r.classList.contains('sy-sumrow'));
@@ -285,7 +412,7 @@
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="sy-grid">${cards}</div>
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المراحل 1–4: المقدمة والأقسام I–IX مع الأنشطة 1–25. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–4: the Introduction and Parts I–IX with Activities 1–25. The remaining parts and the Business Plan booklet follow in later phases.')}
+        <p class="sy-small">${X('المراحل 1–5: المقدمة والأقسام I–XII مع الأنشطة 1–32. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–5: the Introduction and Parts I–XII with Activities 1–32. The remaining parts and the Business Plan booklet follow in later phases.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;

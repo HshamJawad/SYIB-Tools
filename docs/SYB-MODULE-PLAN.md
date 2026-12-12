@@ -23,7 +23,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 2 | Part IV Marketing Plan (market research, 7 Ps, sales estimation) |
 | 3 | Parts V–VIII (Staff, Organization and Management, Buying, Greening) — DONE (v0.48.0) |
 | 4 | Part IX Costing — DONE (v0.49.0) |
-| 5 | Parts X–XII (Financial planning, Start-up capital, Sources) |
+| 5 | Parts X–XII (Financial planning, Start-up capital, Sources) — DONE (v0.50.0) |
 | 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections |
 | 7 | Remaining booklet sections + print/PDF |
 | 8 | Backup / restore / erase and final QA |
@@ -49,3 +49,11 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 - Calculators = booklet sections 6.1–6.6: depreciation, Fixed Cost Form, manufacturer product costing (up to 4 products, 6.5 total variable cost), retailer/wholesaler Monthly Purchase Form and Fixed Cost Charge. Only inputs are stored (`plan.cost.*`); every result is display-only. Exact ratio is used (no intermediate rounding), so results may differ by one cent from the manual's rounded examples.
 - Arabic: the official Arabic edition uses a different costing method and examples; its content is not carried. Arabic text of Part IX is a PRELIMINARY translation from the English (flagged in the section).
 - To verify against the English PDF: itemisation of the CGR (other items $4,400) and Tosama (other items $2,362) Fixed Cost Forms. The manual's step diagram prints $6.55 for Super Organic variable cost; $6.05 is used.
+
+## Phase 5 notes (Parts X–XII, Activities 26–32)
+- Files: `syb-content-p5.js` (p10–p12), `syb-activities-p5.js` (A26–A32); widgets in `syb.js`: `finplan` (booklet 7.1–7.3: 4 products × 12 months, computed sales values, cost plan, profit plan), `cashplan` (7.4), `rate` (A28), `capital` (8), `sources` (9.1), `repay` (9.2); `check` gained a third column heading (`heads[2]`).
+- Paths: `plan.fin.*`, `plan.cap.*`, `plan.src.*`, `plan.loan.*`, `activities.a28|a29`. Only inputs are stored; totals, profit plan, cash chain and the capital/sources comparison are display-only. Sources reads the required capital from the stored `plan.cap`.
+- Negative profit / negative month-end cash are shown in brackets, highlighted, with a warning message.
+- Arabic: the official Arabic edition structures the financial sections differently; Arabic text of Parts X–XII is a flagged PRELIMINARY translation of the English. Example figures are the English edition's (USD).
+- Corrections to the English print (flagged): CGR cost plan September total cost printed 36,674 but 27,680 + 8,964 = 36,644 (the printed grand total 315,448 agrees with 36,644). The Tosama profit plan prints the variable-cost and gross-profit rows swapped relative to their labels in the extraction; rebuilt so that sales − variable = gross and gross − fixed = net (net total 17,288).
+- To verify against the printed PDF: Tosama and CGR cash flow tables (column order rebuilt from extraction; month-end chains verified), CGR opening cash row (47,200 placed under Other cash in).
