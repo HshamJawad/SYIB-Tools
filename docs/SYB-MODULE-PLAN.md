@@ -24,7 +24,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 3 | Parts V–VIII (Staff, Organization and Management, Buying, Greening) — DONE (v0.48.0) |
 | 4 | Part IX Costing — DONE (v0.49.0) |
 | 5 | Parts X–XII (Financial planning, Start-up capital, Sources) — DONE (v0.50.0) |
-| 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections |
+| 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections — DONE (v0.51.0) |
 | 7 | Remaining booklet sections + print/PDF |
 | 8 | Backup / restore / erase and final QA |
 
@@ -57,3 +57,10 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 - Arabic: the official Arabic edition structures the financial sections differently; Arabic text of Parts X–XII is a flagged PRELIMINARY translation of the English. Example figures are the English edition's (USD).
 - Corrections to the English print (flagged): CGR cost plan September total cost printed 36,674 but 27,680 + 8,964 = 36,644 (the printed grand total 315,448 agrees with 36,644). The Tosama profit plan prints the variable-cost and gross-profit rows swapped relative to their labels in the extraction; rebuilt so that sales − variable = gross and gross − fixed = net (net total 17,288).
 - To verify against the printed PDF: Tosama and CGR cash flow tables (column order rebuilt from extraction; month-end chains verified), CGR opening cash row (47,200 placed under Other cash in).
+
+## Phase 6 notes (Part XIII, Activities 33–35, booklet section)
+- Files: `syb-content-p6.js` (p13 and the new booklet section `bp`), `syb-activities-p6.js` (A33 readiness checklist, A34 Action Plan, A35 booklet Executive summary); widgets `ready`, `readyband`, `action` in `syb.js`. Radio changes now also trigger display-only recalculation.
+- New nav section `bp` "Business Plan booklet" (no part number, phase 6): Executive summary form (`plan.exec.*`, English booklet p.01), a table mapping booklet sections to the activities that fill them, and a note that print/PDF follows in a later phase. Section 1 "Business idea" remains Activity 4 (`plan.idea`); its English labels now follow the English booklet (the "derived label" markers were removed).
+- Activity 33: 24 YES/NO questions, counts computed (not stored). The manual's score table prints 24, 11-22 and 0-10 and omits 23; 23 is treated as the middle band and flagged for verification against the printed manual.
+- The Action Plan is not numbered in the manual; it is keyed 34 internally and shown by its title only. Paths `plan.action.<heading>.a|c|w|r` (16 headings × Action required / Contact / When / Responsible person).
+- Arabic text of Part XIII and the booklet section is a flagged PRELIMINARY translation of the English (the Arabic edition extract has no matching section-11 text).

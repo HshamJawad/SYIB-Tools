@@ -81,10 +81,10 @@
     return `<p>${esc(T(a.intro))}</p>${a.q.map((q, i) => `<p class="sy-q"><bdi>${i + 1}</bdi>. ${esc(T(q))}</p>${area('activities.a3.q' + (i + 1), q, 3)}`).join('')}`;
   }
   function actA4(a) {
-    const note = `<p class="sy-appnote">${appTag()} ${X('هذه الحقول هي نفسها القسم (1) «وصف فكرة المشروع» من كتيّب خطة المشروع، وتُحفظ معه في المراحل اللاحقة. تسميات الحقول في الإنجليزية مشتقة من الدليل (لم يُزوَّد إلا بالكتيّب العربي).', 'These fields are section 1 “Business idea” of the Business Plan booklet and will be shared with it in later phases. The English field labels are derived from the manual (only the Arabic booklet was supplied).')}</p>`;
+    const note = `<p class="sy-appnote">${appTag()} ${X('هذه الحقول هي نفسها القسم (1) «وصف فكرة المشروع» من كتيّب خطة المشروع، وتُحفظ معه (انظر قسم «كتيّب خطة المشروع»).', 'These fields are section 1 “Business idea” of the Business Plan booklet and are shared with the “Business Plan booklet” section.')}</p>`;
     const form = a.form.map((f) => {
       const p = 'plan.idea.' + f.id; const lab = f.label;
-      const shown = lang() === 'en' ? lab.en.replace(' (derived label)', '') : lab.ar;
+      const shown = lang() === 'en' ? lab.en : lab.ar;
       if (f.kind === 'type') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(shown)}</legend><div class="sy-radios">${a.types.map((t) => radio(p, t[0], t[1], 'sya4-type')).join('')}</div></fieldset>`;
       if (f.kind === 'line') return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${p.replace(/\./g, '-')}">${esc(shown)}</label><input type="text" class="sy-input" translate="no" data-user-text data-sy-path="${p}" id="syf-${p.replace(/\./g, '-')}" value="${esc(val(p))}"></div>`;
       return `<div class="sy-formrow"><label class="sy-fieldlabel" for="syf-${p.replace(/\./g, '-')}">${esc(shown)}</label>${area(p, D.B(shown, shown), 3)}</div>`;
@@ -281,6 +281,13 @@
     if (!root) return;
     const has = (k) => root.querySelector(`[data-fin="${k}"]`);
     const set = (k, t) => { const o = has(k); if (o) o.textContent = t; };
+    if (has('rd_yes')) {
+      let y = 0, nn = 0; for (let i = 1; i <= READY_N; i++) { const v = val('activities.a33.q' + i); if (v === 'y') y++; else if (v === 'n') nn++; }
+      set('rd_yes', String(y)); set('rd_no', String(nn));
+      const band = y === READY_N ? 'well' : (y >= 11 ? 'mid' : 'low');
+      root.querySelectorAll('[data-band]').forEach((r) => r.classList.toggle('sy-hit', y + nn > 0 && r.dataset.band === band));
+      set('rd_msg', y + nn === 0 ? '' : (y + nn < READY_N ? X('أسئلة بلا إجابة: ', 'Unanswered questions: ') + (READY_N - y - nn) + X(' — إذا لم تكن متأكداً فاختر «لا». ', ' — if you are not sure, tick NO. ') : '') + (y === 23 ? X('ملاحظة: جدول الدليل لا يذكر النتيجة 23؛ عُدّت ضمن الفئة الوسطى (للتحقق).', 'Note: the manual’s table does not list a score of 23; it is treated as the middle band (to be verified).') : ''));
+    }
     if (has('src_req')) {
       const req = capTotalStore(), eq = num(val('plan.src.equity')), oth = [0, 1, 2].reduce((t, i) => t + num(val(`plan.src.o${i}.amt`)), 0), tot = eq + oth;
       set('src_req', req ? fmt(req) : ''); set('src_total', tot ? fmt(tot) : '');
@@ -322,6 +329,26 @@
       set('cashmsg', !any ? '' : (negM.length ? X('تحذير: النقد في نهاية الأشهر ', 'Warning: cash at month end is negative in months ') + negM.join(', ') + X(' سالب — سينفد المال. عدّل الخطة (تمويل إضافي أو تأجيل مشتريات).', ' — the business would run out of cash. Adjust the plan (more financing or later purchases).') : X('النقد في نهاية كل شهر موجب.', 'Cash at month end is positive in every month.')));
     }
   }
+  /* ---------- Part XIII widgets: readiness checklist (Activity 33) and Action Plan ---------- */
+  const READY_N = 24;
+  function wReady(w) {
+    const rows = w.qs.map((q, i) => { const b = `activities.a33.q${i + 1}`; const nm = 'syq-' + (i + 1);
+      return `<tr><th scope="row"><bdi>${i + 1}</bdi>. ${esc(T(q))}</th><td class="sy-tick"><input type="radio" name="${nm}" data-sy-radio="${b}" value="y"${val(b) === 'y' ? ' checked' : ''} aria-label="${esc(X('نعم: ', 'YES: ') + T(q))}"></td><td class="sy-tick"><input type="radio" name="${nm}" data-sy-radio="${b}" value="n"${val(b) === 'n' ? ' checked' : ''} aria-label="${esc(X('لا: ', 'NO: ') + T(q))}"></td></tr>`; }).join('');
+    return `<div class="sy-scroll"><table class="sy-tbl sy-check"><caption>${X('قائمة الجاهزية لبدء المشروع', 'Readiness checklist for starting the business')}</caption><thead><tr><th scope="col">${X('السؤال', 'Question')}</th><th scope="col">${X('نعم', 'YES')}</th><th scope="col">${X('لا', 'NO')}</th></tr></thead><tbody>${rows}
+      <tr class="sy-sumrow"><th scope="row">${X('عدد إجابات «نعم»', 'Number of “YES” answers')}</th><td colspan="2"><output data-fin="rd_yes"></output></td></tr>
+      <tr class="sy-sumrow"><th scope="row">${X('عدد إجابات «لا»', 'Number of “NO” answers')}</th><td colspan="2"><output data-fin="rd_no"></output></td></tr></tbody></table></div>
+      <p class="sy-count" aria-live="polite"><output data-fin="rd_msg"></output></p>`;
+  }
+  const ACTION_KEYS = ['product', 'place', 'process', 'price', 'people', 'promotion', 'physical', 'staff', 'legal', 'costing', 'capital', 'form', 'impact', 'buying', 'financial', 'sources'];
+  function wReadyBand() {
+    const rows = [['well', '24', X('أنت مستعد جيداً وربما عليك المضي في بدء مشروعك.', 'You are well prepared and should probably go ahead and start your business.')], ['mid', '11–22', X('حلّل أسباب إجابتك بـ«لا» وقرّر ما عليك فعله لتجيب «نعم» عن كل الأسئلة بصدق.', 'Analyze the reasons you answered “NO” and decide what you need to do so that you can honestly answer YES to all questions.')], ['low', '0–10', X('بدء المشروع محفوف بالمخاطر؛ عد إلى بداية خطة المشروع وربما غيّر الفكرة.', 'It would be very risky to start; go back to the beginning of your Business Plan and maybe change your idea.')]];
+    return `<div class="sy-scroll"><table class="sy-tbl sy-band"><caption>${X('تفسير النتيجة (انظر الجزء XIII)', 'What your score means (see Part XIII)')}</caption><tbody>${rows.map((r) => `<tr data-band="${r[0]}"><th scope="row"><bdi>${r[1]}</bdi></th><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function wAction(w) {
+    const rows = w.heads.map((h, i) => { const b = `plan.action.${ACTION_KEYS[i]}`; const lab = T(h);
+      return `<tr><th scope="row">${esc(lab)}</th>${['a', 'c', 'w', 'r'].map((k, ci) => `<td>${cellInput(`${b}.${k}`, ci === 0 ? 'area' : 'line', lab + ': ' + T(w.cols[ci]))}</td>`).join('')}</tr>`; }).join('');
+    return `<div class="sy-scroll"><table class="sy-tbl sy-fin sy-action"><caption>${X('الخطة التنفيذية لبدء مشروعك', 'Action Plan for starting your business')}</caption><thead><tr><th scope="col">${X('المجال', 'Heading')}</th>${w.cols.map((c) => `<th scope="col">${esc(T(c))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
   function renderParts(a) {
     return a.parts.map((w) => {
       if (w.w === 'p') return `<p>${esc(T(w.x))}</p>`;
@@ -332,6 +359,9 @@
       if (w.w === 'radio') return `<fieldset class="sy-formrow"><legend class="sy-fieldlabel">${esc(T(w.label))}</legend><div class="sy-radios">${w.opts.filter((o) => !o[2] || o[2] === lang()).map((o) => radio(w.path, o[0], o[1], 'syr-' + w.path)).join('')}</div></fieldset>`;
       if (w.w === 'h') return `<h4 class="sy-h3">${esc(T(w.x))}</h4>`;
       if (w.w === 'ans') return `<details class="sy-ans"><summary>${X('إظهار الإجابة المقترحة', 'Show the suggested answer')}</summary><p>${esc(T(w.x))}</p></details>`;
+      if (w.w === 'readyband') return wReadyBand();
+      if (w.w === 'ready') return wReady(w);
+      if (w.w === 'action') return wAction(w);
       if (w.w === 'finplan') return wFinPlan();
       if (w.w === 'cashplan') return wCashPlan();
       if (w.w === 'capital') return wCapital();
@@ -412,7 +442,7 @@
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="sy-grid">${cards}</div>
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المراحل 1–5: المقدمة والأقسام I–XII مع الأنشطة 1–32. باقي الأقسام وكتيّب خطة المشروع في المراحل التالية.', 'Phases 1–5: the Introduction and Parts I–XII with Activities 1–32. The remaining parts and the Business Plan booklet follow in later phases.')}
+        <p class="sy-small">${X('المراحل 1–6: المقدمة والأقسام I–XIII مع الأنشطة 1–34، وقسم كتيّب خطة المشروع (الملخص التنفيذي وفكرة المشروع). باقي أقسام الكتيّب والطباعة في المراحل التالية.', 'Phases 1–6: the Introduction and Parts I–XIII with Activities 1–34, and the Business Plan booklet section (Executive summary and Business idea). The remaining booklet sections and printing follow in later phases.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
@@ -420,7 +450,7 @@
     const s = byId(id); const ar = lang() === 'ar';
     const i = NAV.findIndex((x) => x.id === id); const p = NAV[i - 1], n = NAV[i + 1];
     const c = s.ready ? CONTENT()[id] : null;
-    const meta = s.acts ? `<p class="sy-meta"><strong>${X('الأنشطة: ', 'Activities: ')}</strong><bdi>${s.acts[0]}–${s.acts[1]}</bdi></p>` : '';
+    const meta = s.acts ? `<p class="sy-meta"><strong>${X('الأنشطة: ', 'Activities: ')}</strong><bdi>${s.acts[0] === s.acts[1] ? s.acts[0] : s.acts[0] + '–' + s.acts[1]}</bdi></p>` : '';
     const body = c ? `${meta}<div class="sy-content">${c.blocks.map(renderBlock).join('')}</div>`
       : `<p class="sy-cov"><strong>${X('محتويات الدليل (حسب الفهرس): ', 'Manual contents (per its table of contents): ')}</strong></p><ul class="sy-topics">${s.topics.map((t) => `<li>${esc(T(t))}</li>`).join('')}</ul>${meta}<div class="sy-placeholder">${X('المحتوى التعليمي والأنشطة لم تُضَف بعد؛ تُنفَّذ في المرحلة ' + s.phase + ' بعد مراجعتك.', 'The learning content and activities have not been added yet; they arrive in phase ' + s.phase + ' after your review.')}</div>`;
     return `<div class="sy-actions"><button type="button" class="sy-btn" data-act="syx-go" data-id="home">${ar ? '→' : '←'} ${X('العودة إلى اللوحة', 'Back to overview')}</button></div>
@@ -461,7 +491,7 @@
     root.addEventListener('change', (e) => {
       const k = e.target.closest && e.target.closest('[data-sy-check]'); if (k) { store.set(k.dataset.syCheck, k.checked ? '1' : ''); touch(); return; }
       const r = e.target.closest && e.target.closest('[data-sy-radio]'); if (!r || !r.checked) return;
-      store.set(r.dataset.syRadio, r.value); touch(); counts();
+      store.set(r.dataset.syRadio, r.value); touch(); counts(); calc();
     });
     root.addEventListener('toggle', (e) => {
       const d = e.target; if (!d || !d.classList || !d.classList.contains('sy-act')) return;
