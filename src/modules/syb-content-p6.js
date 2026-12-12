@@ -50,6 +50,6 @@
       [B('7.1–7.4 خطط المبيعات والتكاليف والأرباح والتدفق النقدي', '7.1–7.4 Sales, Cost, Profit and Cash Flow Plans'), B('الجزء X، النشاطان 26 و27', 'Part X, Activities 26 and 27')],
       [B('8. رأس المال اللازم للبدء', '8. Required start-up capital'), B('الجزء XI، النشاط 30', 'Part XI, Activity 30')],
       [B('9.1–9.2 مصادر رأس المال وجدول سداد القرض', '9.1–9.2 Sources of start-up capital, Loan repayment schedule'), B('الجزء XII، النشاط 32', 'Part XII, Activity 32')]] },
-    { t: 'note', x: B('الطباعة والتصدير بصيغة PDF لكامل الكتيّب في مرحلة لاحقة.', 'Printing and PDF export of the whole booklet come in a later phase.') }
+    { t: 'note', x: B('لطباعة الكتيّب كاملاً أو حفظه بصيغة PDF افتح صفحة «خطة المشروع المجمّعة» من القائمة.', 'To print the whole booklet or save it as a PDF, open the “Compiled Business Plan” page from the menu.') }
   ] };
 })();

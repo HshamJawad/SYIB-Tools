@@ -201,3 +201,27 @@
 /* Phase 6 */
 .sy-band tr.sy-hit th,.sy-band tr.sy-hit td{background:var(--sy-soft,#e3f1ea);font-weight:700}
 .sy-action td .sy-input{min-width:9rem}
+
+/* Phase 7: compiled Business Plan, print / PDF */
+.sy-bpcover{margin:0 0 1.2rem;padding:1.2rem;border:1px solid var(--sy-line,#dde6ea);border-radius:12px;text-align:center}
+.sy-bpname{font-size:1.4rem;font-weight:800;margin:.3rem 0}
+.sy-bpsec{margin:1.4rem 0;padding-top:.4rem;border-top:2px solid var(--sy-line,#dde6ea)}
+.sy-bph{margin:.2rem 0 .6rem}
+#sybRoot:has(.sy-bpf){page:bpf}
+@page bpf{size:A4 landscape;margin:12mm}
+@media print{
+  .sy-noprint,.sy-pager,.sy-actions,.sy-syncnote,.syx-addrow,[data-act="syx-addrow"],.sy-small.sy-noprint{display:none!important}
+  .sy-bpf .sy-input,.sy-bpf textarea,.sy-bpf input[type=text],.sy-bpf input[type=number]{border:0!important;border-bottom:1px solid #999!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;resize:none;overflow:visible}
+  .sy-bpf .sy-scroll{overflow:visible!important}
+  .sy-bpf .sy-fin{min-width:0!important;font-size:7.5pt}
+  .sy-bpf .sy-tbl{font-size:8pt;break-inside:auto}
+  .sy-bpf tr{break-inside:avoid}
+  .sy-bpsec{break-inside:auto}
+  .sy-bph{break-after:avoid}
+  .sy-panel{box-shadow:none!important;border:0!important;padding:0!important}
+  #sybRoot{padding:0!important}
+  html body:has(.sy-bpf){background:#fff!important}
+  html body:has(.sy-bpf) .app-main{margin:0!important;margin-inline:0!important;padding:0!important;width:auto!important}
+  html body:has(.sy-bpf) .app-body{padding-top:0!important}
+  .sy-bpf .sy-input,.sy-bpf textarea{width:100%}
+}

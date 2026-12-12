@@ -442,14 +442,35 @@
       ${storageNote()}${prelim()}${edu()}${privacy()}
       <div class="sy-grid">${cards}</div>
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المراحل 1–6: المقدمة والأقسام I–XIII مع الأنشطة 1–34، وقسم كتيّب خطة المشروع (الملخص التنفيذي وفكرة المشروع). باقي أقسام الكتيّب والطباعة في المراحل التالية.', 'Phases 1–6: the Introduction and Parts I–XIII with Activities 1–34, and the Business Plan booklet section (Executive summary and Business idea). The remaining booklet sections and printing follow in later phases.')}
+        <p class="sy-small">${X('المراحل 1–7: المقدمة والأقسام I–XIII مع الأنشطة 1–34، وقسم كتيّب خطة المشروع، وصفحة «خطة المشروع المجمّعة» للطباعة أو الحفظ بصيغة PDF. النسخ الاحتياطي والاستعادة والمسح في المرحلة التالية.', 'Phases 1–7: the Introduction and Parts I–XIII with Activities 1–34, the Business Plan booklet section, and the “Compiled Business Plan” page for printing or saving as PDF. Backup, restore and erase come in the next phase.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
+  /* ---------- Compiled Business Plan (booklet order) + print / PDF ---------- */
+  const BPF = [
+    ['0', B('الملخص التنفيذي', 'Executive summary'), 35], ['1', B('فكرة المشروع', 'Business idea'), 4],
+    ['2.1', B('بحث السوق', 'Market research'), 6], ['2.2', B('خطة التسويق (المنتج)', 'Marketing Plan (Product)'), 9], ['2.3', B('خطة التسويق (السعر)', 'Marketing Plan (Price)'), 11],
+    ['2.4', B('خطة التسويق (المكان)', 'Marketing Plan (Place)'), 12], ['2.5', B('خطة التسويق (الترويج)', 'Marketing Plan (Promotion)'), 13], ['2.6', B('خطة التسويق (الأشخاص)', 'Marketing Plan (People)'), 14],
+    ['2.7', B('خطة التسويق (العملية)', 'Marketing Plan (Process)'), 15], ['2.8', B('خطة التسويق (الدليل المادي)', 'Marketing Plan (Physical Evidence)'), 16], ['3', B('تقدير المبيعات', 'Sales estimation'), 17],
+    ['4', B('الهيكل التنظيمي والعاملون وتكاليفهم', 'Organization structure; Staff requirements and costs'), 18], ['5.1', B('الشكل القانوني للمشروع', 'Legal form of business'), 19], ['5.2', B('المسؤوليات القانونية والتأمين', 'Legal responsibilities and insurance'), 21],
+    ['6', B('احتساب التكلفة', 'Costing'), 25], ['7', B('الخطط المالية: المبيعات والتكاليف والأرباح والتدفق النقدي', 'Financial plans: Sales, Cost, Profit and Cash Flow'), 26], ['7.4', B('خطة التدفق النقدي', 'Cash Flow Plan'), 27],
+    ['8', B('رأس المال اللازم للبدء', 'Required start-up capital'), 30], ['9', B('مصادر رأس المال وجدول سداد القرض', 'Sources of start-up capital; Loan repayment schedule'), 32], ['A', B('الخطة التنفيذية', 'Action Plan'), 34]];
+  function renderCompiled() {
+    const nm = val('plan.exec.name');
+    const secs = BPF.map((r) => { const a = ACTS()[r[2]]; if (!a) return '';
+      const body = r[2] === 4 ? actA4(a) : renderParts({ parts: a.parts.filter((w) => !(w.w === 'p' || w.w === 'appnote' || w.w === 'ans')) });
+      return `<section class="sy-bpsec"><h3 class="sy-bph"><bdi>${r[0] === 'A' ? '' : r[0] + '.'}</bdi> ${esc(T(r[1]))}</h3>${body}</section>`; }).join('');
+    return `<div class="sy-bpf">
+      <div class="sy-actions sy-noprint"><button type="button" class="sy-btn primary" data-act="syx-print">🖨 ${X('طباعة / حفظ بصيغة PDF', 'Print / Save as PDF')}</button></div>
+      <p class="sy-small sy-noprint">${X('تجمع هذه الصفحة ما أدخلته في الأنشطة بترتيب كتيّب خطة المشروع. يمكنك التعديل هنا أو في الأنشطة نفسها. للحفظ بصيغة PDF اختر «حفظ بصيغة PDF» في نافذة الطباعة. تبقى بياناتك على هذا الجهاز.', 'This page gathers what you entered in the activities in the order of the Business Plan booklet. You can edit here or in the activities themselves. To save a PDF choose “Save as PDF” in the print window. Your data stays on this device.')}</p>
+      <header class="sy-bpcover"><h2>${X('خطة المشروع', 'Business Plan')}</h2><p class="sy-bpname">${esc(nm || X('(اسم المشروع في الملخص التنفيذي)', '(business name: see Executive summary)'))}</p>
+      <p class="sy-small">${X('أُعدّت بواسطة أدوات ورش SIYB الرقمية — ابدأ مشروعك (SYB). المنهجية: منظمة العمل الدولية.', 'Prepared with the SIYB Digital Workshop Tools — Start Your Business (SYB). Methodology: International Labour Organization.')}</p></header>${secs}</div>`;
+  }
   function renderSection(id) {
     const s = byId(id); const ar = lang() === 'ar';
     const i = NAV.findIndex((x) => x.id === id); const p = NAV[i - 1], n = NAV[i + 1];
     const c = s.ready ? CONTENT()[id] : null;
+    if (id === 'bpf') return `<div class="sy-actions sy-noprint"><button type="button" class="sy-btn" data-act="syx-go" data-id="home">${ar ? '→' : '←'} ${X('العودة إلى اللوحة', 'Back to overview')}</button></div><section class="sy-panel"><div class="sy-panel-head"><h2>${esc(secName(s))}</h2></div>${renderCompiled()}</section>${pager(p, n, ar)}`;
     const meta = s.acts ? `<p class="sy-meta"><strong>${X('الأنشطة: ', 'Activities: ')}</strong><bdi>${s.acts[0] === s.acts[1] ? s.acts[0] : s.acts[0] + '–' + s.acts[1]}</bdi></p>` : '';
     const body = c ? `${meta}<div class="sy-content">${c.blocks.map(renderBlock).join('')}</div>`
       : `<p class="sy-cov"><strong>${X('محتويات الدليل (حسب الفهرس): ', 'Manual contents (per its table of contents): ')}</strong></p><ul class="sy-topics">${s.topics.map((t) => `<li>${esc(T(t))}</li>`).join('')}</ul>${meta}<div class="sy-placeholder">${X('المحتوى التعليمي والأنشطة لم تُضَف بعد؛ تُنفَّذ في المرحلة ' + s.phase + ' بعد مراجعتك.', 'The learning content and activities have not been added yet; they arrive in phase ' + s.phase + ' after your review.')}</div>`;
@@ -476,12 +497,14 @@
     render(false);
   }
   const touch = () => { store.set('lastSection', currentId); };
+  window.addEventListener('beforeprint', () => { if (root) root.querySelectorAll('.sy-bpf textarea').forEach((t) => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }); });
   function mount(host) {
     host.innerHTML = '<div class="sy-root" id="sybRoot"></div>';
     root = host.querySelector('#sybRoot');
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
       if (b.dataset.act === 'syx-go') open(b.dataset.id);
+      else if (b.dataset.act === 'syx-print') { window.print(); }
       else if (b.dataset.act === 'syx-addrow') { store.set(b.dataset.base + '.n', Number(b.dataset.n) + 1); touch(); render(true); }
     });
     root.addEventListener('input', (e) => {

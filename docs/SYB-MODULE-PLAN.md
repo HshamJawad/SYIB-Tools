@@ -25,7 +25,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 4 | Part IX Costing — DONE (v0.49.0) |
 | 5 | Parts X–XII (Financial planning, Start-up capital, Sources) — DONE (v0.50.0) |
 | 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections — DONE (v0.52.0) |
-| 7 | Remaining booklet sections + print/PDF |
+| 7 | Remaining booklet sections + print/PDF — DONE (v0.53.0) |
 | 8 | Backup / restore / erase and final QA |
 
 ## Phase 2 notes (Part IV)
@@ -64,3 +64,9 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 - Activity 33: 24 YES/NO questions, counts computed (not stored). The manual's score table prints 24, 11-22 and 0-10 and omits 23; 23 is treated as the middle band and flagged for verification against the printed manual.
 - The Action Plan is not numbered in the manual; it is keyed 34 internally and shown by its title only. Paths `plan.action.<heading>.a|c|w|r` (16 headings × Action required / Contact / When / Responsible person).
 - Arabic text of Part XIII and the booklet section is a flagged PRELIMINARY translation of the English (the Arabic edition extract has no matching section-11 text).
+
+## Phase 7 notes (compiled Business Plan, print / PDF)
+- New nav section `bpf` "Compiled Business Plan (print / PDF)": renders, in booklet order (Executive summary, 1, 2.1–2.8, 3, 4, 5.1, 5.2, 6, 7, 7.4, 8, 9, Action Plan), the same widgets as the activities that fill each booklet section (A35, A4, A6, A9, A11–A17, A18, A19, A21, A25, A26, A27, A30, A32, A34), with the manual's instruction text removed. It reads and writes the same store paths, so edits are shared with the activity pages; totals are display-only.
+- Print / Save as PDF uses the browser print dialog (offline-safe, no new library): print CSS hides the app shell, buttons and pager, turns inputs into underlined text, expands textareas and prints on A4 landscape via a named page (`@page bpf`).
+- Booklet sections that the manual does not fill from this module (e.g. exercises such as A5/A7/A8/A10/A20/A22–A24, A28–A29, A31, A33) are intentionally not part of the compiled plan.
+- Arabic headings of the booklet sections are a flagged preliminary translation of the English booklet titles.
