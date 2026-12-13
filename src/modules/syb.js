@@ -431,6 +431,58 @@
     }
   }
 
+  /* ---- Phase 8: backup / restore / erase of the learner's own entries (local only; nothing is sent anywhere) ---- */
+  const FILE_ERR = {
+    'invalid-json': ['الملف ليس بصيغة JSON صحيحة.', 'The file is not valid JSON.'],
+    'not-syb-backup': ['هذا الملف ليس نسخة احتياطية لوحدة «ابدأ مشروعك (SYB)».', 'This file is not a Start Your Business (SYB) backup.'],
+    'unsupported-version': ['إصدار النسخة الاحتياطية غير مدعوم.', 'This backup version is not supported.'],
+    'invalid-structure': ['بنية الملف غير صالحة أو تحتوي قيماً غير مسموحة.', 'The file structure is invalid or contains values that are not allowed.'],
+    'too-large': ['الملف كبير جداً (الحد 2 ميغابايت).', 'The file is too large (limit 2 MB).']
+  };
+  const dmsg = { text: '', ok: true };
+  const sayData = (text, ok) => { dmsg.text = text; dmsg.ok = ok; const m = root && root.querySelector('#syDataMsg'); if (m) { m.textContent = text; m.className = 'sy-msg ' + (ok ? 'ok' : 'bad'); } };
+  function dataPanel() {
+    return `<section class="sy-panel sy-data" aria-labelledby="syDataH"><h3 id="syDataH">${X('بياناتي (نسخ احتياطي واستعادة ومسح)', 'My data (backup, restore and erase)')}</h3>
+      <p class="sy-small">${X('تُحفظ إجاباتك وخطة مشروعك على هذا الجهاز فقط ولا تُرسل إلى أي جهة. يمكنك حفظ نسخة احتياطية بصيغة JSON، أو استعادتها لاحقاً (مثلاً على جهاز آخر)، أو مسح بيانات هذه الوحدة. لا تتأثر الوحدات الأخرى.', 'Your answers and business plan are saved on this device only and are never sent anywhere. You can save a JSON backup, restore it later (for example on another device), or erase this module’s data. Other modules are not affected.')}</p>
+      <div class="sy-actions"><button type="button" class="sy-btn" data-act="syx-export">${X('تصدير نسخة احتياطية', 'Export backup')}</button>
+        <button type="button" class="sy-btn" data-act="syx-import">${X('استعادة من نسخة احتياطية', 'Restore from backup')}</button>
+        <button type="button" class="sy-btn sy-danger" data-act="syx-erase">${X('مسح بيانات هذه الوحدة', 'Erase this module’s data')}</button></div>
+      <p id="syDataMsg" class="sy-msg ${dmsg.ok ? 'ok' : 'bad'}" role="status" aria-live="polite">${esc(dmsg.text)}</p></section>`;
+  }
+  function doExport() {
+    if (!store.hasData()) return sayData(X('لا توجد بيانات مُدخلة بعد، فلا شيء لحفظه.', 'You have not entered any data yet, so there is nothing to back up.'), false);
+    const blob = new Blob([store.exportJson()], { type: 'application/json' }); const l = document.createElement('a');
+    l.href = URL.createObjectURL(blob); l.download = 'siyb-syb-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 1000);
+    sayData(X('تم تصدير النسخة الاحتياطية.', 'Backup exported.'), true);
+  }
+  function doErase() {
+    if (!window.confirm(X('سيُمسح كل ما أدخلته في وحدة «ابدأ مشروعك (SYB)» على هذا الجهاز (الإجابات وخطة المشروع والخطة التنفيذية) ولا يمكن التراجع. لن تتأثر الوحدات الأخرى. هل تريد المتابعة؟', 'Everything you entered in the Start Your Business (SYB) module on this device (answers, business plan and action plan) will be erased and this cannot be undone. Other modules are not affected. Do you want to continue?'))) return;
+    const word = X('مسح', 'ERASE');
+    const typed = window.prompt(X('للتأكيد النهائي اكتب الكلمة: ', 'For final confirmation type the word: ') + word, '');
+    if (typed === null || typed.trim().toLowerCase() !== word.toLowerCase()) return sayData(X('لم يتم المسح: لم تُكتب كلمة التأكيد.', 'Nothing erased: the confirmation word was not typed.'), false);
+    store.reset(); ui.openAct = null; dmsg.text = X('تم مسح بيانات هذه الوحدة.', 'This module’s data was erased.'); dmsg.ok = true; currentId = 'home'; open('home');
+  }
+  /* The file picker is created only when "Restore" is pressed, so no page contains an extra input. */
+  function pickBackup() {
+    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'application/json,.json'; fi.hidden = true; fi.setAttribute('aria-label', X('اختر ملف النسخة الاحتياطية', 'Choose the backup file'));
+    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; fi.remove(); if (f) doImport(f); });
+    document.body.appendChild(fi); fi.click();
+  }
+  function doImport(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      const res = store.parseBackup(String(r.result));
+      if (!res.ok) { const e = FILE_ERR[res.error]; return sayData(e ? X(e[0], e[1]) : X('تعذر الاستيراد.', 'Import failed.'), false); }
+      if (store.hasData()) {
+        const when = res.exportedAt ? new Date(res.exportedAt).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-IQ') : X('غير معروف', 'unknown');
+        if (!window.confirm(X('تحذير: سيحل محتوى النسخة الاحتياطية (بتاريخ ' + when + ') محل بياناتك الحالية في هذه الوحدة. تُحفظ نسخة أمان من بياناتك الحالية على الجهاز قبل الاستبدال. هل تريد المتابعة؟', 'Warning: the backup (dated ' + when + ') will replace your current data in this module. A safety copy of your current data is kept on this device before replacing. Do you want to continue?'))) return;
+      }
+      if (store.applyBackup(res)) { ui.openAct = null; dmsg.text = X('تم استيراد النسخة الاحتياطية.', 'Backup imported.'); dmsg.ok = true; currentId = 'home'; open('home'); } else sayData(X('تعذر الاستيراد.', 'Import failed.'), false);
+    };
+    r.onerror = () => sayData(X('تعذرت قراءة الملف.', 'The file could not be read.'), false);
+    r.readAsText(file);
+  }
   /* ---------- pages ---------- */
   function renderHome() {
     const cards = D.SECTIONS.map((s) => `<button type="button" class="sy-card" data-act="syx-go" data-id="${s.id}" aria-label="${esc(secName(s))}">
@@ -440,9 +492,9 @@
     return `<h2>${X('ابدأ مشروعك (SYB)', 'Start Your Business (SYB)')}</h2>
       <p class="sy-lead">${X('تتبع هذه الوحدة تسلسل الدليل: المقدمة ثم ثلاثة عشر قسماً، من تقييم جاهزيتك وفكرة مشروعك إلى الخطة التنفيذية للبدء.', 'This module follows the manual: the Introduction and thirteen parts, from assessing your readiness and your business idea to the Action Plan for starting.')}</p>
       ${storageNote()}${prelim()}${edu()}${privacy()}
-      <div class="sy-grid">${cards}</div>
+      <div class="sy-grid">${cards}</div>${dataPanel()}
       <section class="sy-panel" aria-labelledby="syFoundH"><h3 id="syFoundH">${X('المحتوى المتاح', 'Available content')}</h3>
-        <p class="sy-small">${X('المراحل 1–7: المقدمة والأقسام I–XIII مع الأنشطة 1–34، وقسم كتيّب خطة المشروع، وصفحة «خطة المشروع المجمّعة» للطباعة أو الحفظ بصيغة PDF. النسخ الاحتياطي والاستعادة والمسح في المرحلة التالية.', 'Phases 1–7: the Introduction and Parts I–XIII with Activities 1–34, the Business Plan booklet section, and the “Compiled Business Plan” page for printing or saving as PDF. Backup, restore and erase come in the next phase.')}
+        <p class="sy-small">${X('المراحل 1–8: المقدمة والأقسام I–XIII مع الأنشطة 1–34، وقسم كتيّب خطة المشروع، وصفحة «خطة المشروع المجمّعة» للطباعة أو الحفظ بصيغة PDF. والنسخ الاحتياطي والاستعادة والمسح في لوحة «بياناتي» أدناه.', 'Phases 1–8: the Introduction and Parts I–XIII with Activities 1–34, the Business Plan booklet section, and the “Compiled Business Plan” page for printing or saving as PDF. Backup, restore and erase are in the “My data” panel below.')}
         <button type="button" class="sy-linkbtn" data-welcome-tool="help">${X('المصدر والترخيص والترجمة: انظر المساعدة', 'Source, licence and translation: see Help')}</button></p></section>`;
   }
   const pager = (p, n, ar) => `<div class="sy-pager">${p ? `<button type="button" class="sy-btn" data-act="syx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="sy-btn primary" data-act="syx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
@@ -505,6 +557,9 @@
       const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
       if (b.dataset.act === 'syx-go') open(b.dataset.id);
       else if (b.dataset.act === 'syx-print') { window.print(); }
+      else if (b.dataset.act === 'syx-export') doExport();
+      else if (b.dataset.act === 'syx-import') pickBackup();
+      else if (b.dataset.act === 'syx-erase') doErase();
       else if (b.dataset.act === 'syx-addrow') { store.set(b.dataset.base + '.n', Number(b.dataset.n) + 1); touch(); render(true); }
     });
     root.addEventListener('input', (e) => {

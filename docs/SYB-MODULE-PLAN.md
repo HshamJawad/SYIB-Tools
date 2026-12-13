@@ -26,7 +26,7 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 | 5 | Parts X–XII (Financial planning, Start-up capital, Sources) — DONE (v0.50.0) |
 | 6 | Part XIII (readiness, Action Plan) + first Business Plan booklet sections — DONE (v0.52.0) |
 | 7 | Remaining booklet sections + print/PDF — DONE (v0.53.0) |
-| 8 | Backup / restore / erase and final QA |
+| 8 | Backup / restore / erase and final QA — DONE (v0.54.0) |
 
 ## Phase 2 notes (Part IV)
 - Activities 5–17 follow the English manual numbering; the Arabic edition numbers them one higher in places. Arabic edition sections 5 (marketing plan) and 6 (sales plan) both map to Part IV.
@@ -70,3 +70,8 @@ Sidebar tab "ابدأ مشروعك (SYB)" / "Start Your Business (SYB)", standal
 - Print / Save as PDF uses the browser print dialog (offline-safe, no new library): print CSS hides the app shell, buttons and pager, turns inputs into underlined text, expands textareas and prints on A4 landscape via a named page (`@page bpf`).
 - Booklet sections that the manual does not fill from this module (e.g. exercises such as A5/A7/A8/A10/A20/A22–A24, A28–A29, A31, A33) are intentionally not part of the compiled plan.
 - Arabic headings of the booklet sections are a flagged preliminary translation of the English booklet titles.
+
+## Phase 8 notes (backup / restore / erase, final QA)
+- "My data" panel on the module overview: export a JSON backup (`siyb-syb-backup-DATE.json`, only learner inputs), restore (validated: format, module id, schema version, whitelisted groups, plain values only, 2 MB limit; confirm before replacing; a safety copy `siyb.syb.v1.beforeImport` is kept), erase (confirm + typed word). Only the `siyb.syb.v1` keys are touched; other modules and the language setting are never affected. The file picker is created only when "Restore" is pressed. Nothing is sent anywhere.
+- Final QA sweep (`tests/syb-qa-phase8.js`): all 17 pages × AR/EN (no placeholders, no undefined/NaN, every learner field `translate=no` + `data-user-text`), no horizontal overflow at 390 px, every activity 1–35 renders, offline use, no console errors.
+- Open items (need the original English PDF): verification of the garbled Part IV items, the CGR/Tosama "other" fixed-cost itemisations, the CGR staff table mapping, the English form-comparison table, the Part X cash-flow tables (column order rebuilt), the score 23 band in Part XIII; Arabic text of Parts X–XIII and the booklet titles is a flagged preliminary translation.
