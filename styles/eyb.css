@@ -225,3 +225,5 @@
   html body:has(.ey-bpf) .app-body{padding-top:0!important}
   .ey-bpf .ey-input,.ey-bpf textarea{width:100%}
 }
+.ey-grouprow th{background:#e8f4fa;text-align:start}
+.ey-h4{font-size:1rem;margin:14px 0 6px;color:#1a6d94}
