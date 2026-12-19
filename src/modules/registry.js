@@ -98,6 +98,17 @@
   });
 
   registry.register({
+    id: 'eyb', order: 8, icon: '⇱',
+    desc: { ar: 'استراتيجية نمو لمشروعك القائم: الرؤية والأهداف ومقاييس الأداء، ثم إمكانات النمو وخيارات الاستراتيجية وخريطة الاستراتيجية ونظام المتابعة.', en: 'A growth strategy for your existing business: vision, objectives and performance measures, then growth potential, strategy options, a strategy map and a control system.' },
+    title: { ar: 'وسّع عملك (EYB)', en: 'Expand Your Business (EYB)' },
+    modes: ['eyb'],
+    external: {
+      global: 'SIYBEyb', rootSelector: '#eybRoot', bodyClass: 'mode-eyb', badge: 'EYB', defaultSection: 'home',
+      scripts: ['src/modules/eyb-store.js', 'src/modules/eyb-data.js', 'src/modules/eyb-content-p1.js', 'src/modules/eyb-activities-p1.js', 'src/modules/eyb.js']
+    }
+  });
+
+  registry.register({
     id: 'help', order: 99, icon: '?',
     desc: { ar: 'معلومات مشتركة عن الأداة: المصدر والترخيص، وبطاقات أخرى لاحقاً.', en: 'Shared information about the tool: source and licence, with more cards to come.' },
     title: { ar: 'المساعدة', en: 'Help' },
