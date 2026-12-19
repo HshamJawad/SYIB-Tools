@@ -84,6 +84,7 @@
       case 'appnote': return `<p class="ey-appnote">${appTag()} ${esc(T(b.x))}</p>`;
       case 'sum': return `<section class="ey-summary" aria-label="${esc(X('الخلاصة', 'Summary'))}"><h3>${X('الخلاصة', 'Summary')}</h3>${b.lead ? `<p>${esc(T(b.lead))}</p>` : ''}<ul class="ey-list">${li(b.items)}</ul></section>`;
       case 'h3': return `<h4 class="ey-h3">${esc(T(b.title))}</h4>`;
+      case 'h4': return `<h5 class="ey-h4">${esc(T(b.title))}</h5>`;
       case 'etbl': return etbl(b);
       case 'flow': return flow(b);
       case 'tbl': return tbl(b);
@@ -145,6 +146,51 @@
     r.onerror = () => sayData(X('تعذرت قراءة الملف.', 'The file could not be read.'), false);
     r.readAsText(file);
   }
+
+  /* ---------- Phase 2 widgets: financial ratios, strengths/weaknesses checklist, attractiveness matrix ---------- */
+  const RATIO_IN = [['ebit', B2('الربح التشغيلي قبل الفوائد والضريبة', 'Operating profit before interest and tax')], ['assets', B2('إجمالي الأصول', 'Total assets')], ['np', B2('صافي الربح', 'Net profit')], ['sales', B2('إجمالي المبيعات', 'Gross sales')], ['pat', B2('الربح بعد الضريبة', 'Profit after taxes')], ['equity', B2('متوسط حقوق الملكية', 'Average total equity')], ['debt', B2('إجمالي الديون', 'Total debt')], ['ca', B2('الأصول المتداولة', 'Current assets')], ['cl', B2('الالتزامات المتداولة', 'Current liabilities')]];
+  function B2(ar, en) { return { ar, en }; }
+  function wRatios(w) {
+    const ins = RATIO_IN.map((r) => `<tr><th scope="row"><label for="eyf-${w.base}-${r[0]}">${esc(T(r[1]))}</label></th><td><input type="text" inputmode="decimal" class="ey-input" translate="no" data-user-text data-ey-num data-ey-path="${w.base}.${r[0]}" id="eyf-${w.base}-${r[0]}" value="${esc(val(w.base + '.' + r[0]))}"></td></tr>`).join('');
+    const out = [['roa', B2('العائد على الأصول %', 'Return on assets %')], ['npm', B2('هامش صافي الربح %', 'Net profit margin %')], ['roe', B2('العائد على حقوق الملكية %', 'Return on equity %')], ['da', B2('نسبة الدين إلى الأصول', 'Debt to asset ratio')], ['cr', B2('نسبة التداول', 'Current ratio')]]
+      .map((r) => `<tr><th scope="row">${esc(T(r[1]))}</th><td><output data-ey-ratio="${r[0]}" data-base="${w.base}"></output></td><td><span data-ey-ratio-note="${r[0]}"></span></td></tr>`).join('');
+    return `<div class="ey-scroll"><table class="ey-tbl ey-tbl-kv"><caption>${X('مدخلاتك (من قائمة الدخل والميزانية)', 'Your figures (from the income statement and balance sheet)')}</caption><tbody>${ins}</tbody></table></div>
+      <div class="ey-scroll"><table class="ey-tbl ey-tbl-kv" aria-live="polite"><caption>${X('النتائج (تُحسب تلقائياً ولا تُحفظ)', 'Results (calculated automatically, not saved)')}</caption><tbody>${out}</tbody></table></div>`;
+  }
+  function calcRatios() {
+    root.querySelectorAll('[data-ey-ratio]').forEach((o) => {
+      const g = (k) => num(store.get(o.dataset.base + '.' + k, ''));
+      const div = (a, b) => (b ? a / b : null); const k = o.dataset.eyRatio; let v = null; let note = '';
+      if (k === 'roa') { v = div(g('ebit') * 100, g('assets')); note = v === null ? '' : X('قارنها بتكلفة رأس المال في السوق المحلي: إن كانت أقل فركّز على الكفاءة التشغيلية لا على النمو.', 'Compare with the cost of capital in the local market: if lower, focus on operating efficiency, not growth.'); }
+      if (k === 'npm') { v = div(g('np') * 100, g('sales')); note = v === null ? '' : X('فوق 10% عادي، لكنه يختلف كثيراً بين القطاعات.', 'Above 10% is normal but it varies a lot between industries.'); }
+      if (k === 'roe') { v = div(g('pat') * 100, g('equity')); note = v === null ? '' : X('يجب أن يفوق كثيراً الفائدة الخالية من المخاطر، وكلما زادت المخاطرة ارتفع العائد المطلوب.', 'Should be well above the risk-free interest rate; the riskier the business, the higher it should be.'); }
+      if (k === 'da') { v = div(g('debt'), g('assets')); note = v === null ? '' : (v > 0.5 ? X('أكبر من 0.5: المشروع مثقل بالديون وقدرته على الاقتراض محدودة.', 'Above 0.5: heavily indebted, limited room to raise more funds.') : X('منخفض نسبياً: يوجد مجال للاقتراض لتمويل جزء من الاستثمار.', 'Relatively low: some room to borrow to finance part of the investment.')); }
+      if (k === 'cr') { v = div(g('ca'), g('cl')); note = v === null ? '' : (v < 1 ? X('أقل من 1: خطر سيولة (إفلاس تقني).', 'Below 1: liquidity risk (technically bankrupt).') : (v > 2 ? X('فوق 2: استخدام غير كفء للأصول.', 'Above 2: assets used inefficiently.') : X('نحو 1.5 يُعدّ صحياً.', 'Around 1.5 is considered healthy.'))); }
+      o.textContent = v === null || !Number.isFinite(v) ? '' : fmt(v);
+      const n = root.querySelector(`[data-ey-ratio-note="${k}"]`); if (n) n.textContent = o.textContent ? note : '';
+    });
+  }
+  function wSw(w) {
+    const rows = w.groups.map((g) => `<tr class="ey-grouprow"><th scope="colgroup" colspan="4">${esc(T(g.h))}</th></tr>` + g.items.map((it, i) => { const path = `${w.base}.${g.k}${i}`; return `<tr><th scope="row">${esc(T(it))}</th>${[['up', X('أعلى من المتوسط', 'Above average')], ['avg', X('متوسط', 'Average')], ['down', X('أقل من المتوسط', 'Below average')]].map((o) => `<td>${radio(path, o[0], o[1], 'eyr-' + path)}</td>`).join('')}</tr>`; }).join('')).join('');
+    return `<div class="ey-scroll"><table class="ey-tbl ey-grid"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${X('المجال', 'Area')}</th><th scope="col">+</th><th scope="col">0</th><th scope="col">−</th></tr></thead><tbody>${rows}</tbody></table></div><p class="ey-small">${X('+ أعلى من متوسط منافسيك (كفاءة جوهرية محتملة)، 0 متوسط، − أقل من المتوسط.', '+ above the average of your competitors (possible core competency), 0 average, − below average.')}</p>`;
+  }
+  const LV = [['hi', B2('عالية', 'High')], ['mid', B2('متوسطة', 'Medium')], ['lo', B2('منخفضة', 'Low')]];
+  function wPos(w) {
+    let body = '';
+    for (let r = 0; r < w.rows; r++) {
+      const a = `${w.base}.r${r}.att`; const c = `${w.base}.r${r}.cmp`;
+      body += `<tr><td>${cellInput(`${w.base}.r${r}.name`, 'line', T(w.nameLabel) + ' ' + (r + 1))}</td><td>${LV.map((o) => radio(a, o[0], o[1], 'eyr-' + a)).join('')}</td><td>${LV.map((o) => radio(c, o[0], o[1], 'eyr-' + c)).join('')}</td><td><output data-ey-pos="${w.base}.r${r}"></output></td></tr>`;
+    }
+    return `<div class="ey-scroll"><table class="ey-tbl ey-grid"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${esc(T(w.nameLabel))}</th><th scope="col">${X('جاذبية القطاع', 'Industry attractiveness')}</th><th scope="col">${X('قدرة مشروعي على المنافسة', 'My ability to compete')}</th><th scope="col">${X('الموقع / التوجّه', 'Position / direction')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function calcPos() {
+    const M = { 'hi|hi': 'g', 'hi|mid': 'g', 'mid|hi': 'g', 'mid|mid': 's', 'hi|lo': 's', 'lo|hi': 's', 'mid|lo': 'h', 'lo|mid': 'h', 'lo|lo': 'h' };
+    root.querySelectorAll('[data-ey-pos]').forEach((o) => {
+      const b = o.dataset.eyPos; const k = M[store.get(b + '.att', '') + '|' + store.get(b + '.cmp', '')];
+      o.textContent = k === 'g' ? X('استثمر ونمّ', 'Invest / grow') : k === 's' ? X('استثمار انتقائي', 'Selective investment') : k === 'h' ? X('حصاد / تخارج', 'Harvest / divest') : '';
+    });
+  }
+
   function renderParts(a) {
     return a.parts.map((w) => {
       if (w.w === 'p') return `<p>${esc(T(w.x))}</p>`;
@@ -156,11 +202,15 @@
       if (w.w === 'h') return `<h4 class="ey-h3">${esc(T(w.x))}</h4>`;
       if (w.w === 'ans') return `<details class="ey-ans"><summary>${X('إظهار المثال', 'Show the example')}</summary><p>${esc(T(w.x))}</p></details>`;
       if (w.w === 'grid') return wGrid(w);
+      if (w.w === 'ratios') return wRatios(w);
+      if (w.w === 'sw') return wSw(w);
+      if (w.w === 'pos') return wPos(w);
       return '';
     }).join('');
   }
   function calc() {
     if (!root) return;
+    calcRatios(); calcPos();
     root.querySelectorAll('table.ey-grid').forEach((t) => {
       t.querySelectorAll('[data-ey-gsum]').forEach((o) => { const i = o.dataset.eyGsum; let sum = 0; t.querySelectorAll(`tbody tr:not(.ey-sumrow) td:nth-child(${Number(i) + 1}) [data-ey-num]`).forEach((f) => { sum += num(f.value); }); o.textContent = sum ? fmt(sum) : ''; });
     });

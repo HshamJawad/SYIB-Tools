@@ -12,7 +12,7 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 | Phase | Content |
 |---|---|
 | 1 | Foundation (registry, store, SW, Help card, CSS, backup/restore/erase), About EYB, Chapter 1 (vision, objectives, measures, thresholds) + Exercises 1–4 |
-| 2 | Chapter 2: key success factors (customer segmentation, competitor analysis, STEEP, stakeholders), core competencies (strengths/weaknesses), competitive advantage + matrix |
+| 2 (done) | Chapter 2: key success factors (customer segmentation, competitor analysis, STEEP, stakeholders), core competencies (strengths/weaknesses), competitive advantage + matrix |
 | 3 | Chapter 3: growth strategies (planned vs unplanned, growth directions, cost/differentiation/focus, growth strategy matrix) |
 | 4 | Chapter 4: marketing, strategic operations and HR initiatives |
 | 5 | Chapter 5: risk exposure, investment plan and financial forecasts, growth strategy grid |
@@ -23,3 +23,8 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 - Engine cloned from SYB (`eyb.js`) and reduced to generic widgets (grid, area, line, radio) plus content blocks.
 - Store groups: `activities` (`e1…e4`). Display-only values are never stored; learner fields carry `translate="no" data-user-text`.
 - Version 0.55.0. Tests: `tests/eyb-qa-phase1.js` (added to `run-all.js`).
+
+## Phase 2 notes (v0.56.0)
+- Chapter 2 content (`eyb-content-p2.js`) and Exercises 5–15 (`eyb-activities-p2.js`); new widgets in `eyb.js`: `ratios` (five financial ratios, display-only, never stored), `sw` (35-area strengths/weaknesses checklist, radios up/avg/down), `pos` (attractiveness × ability matrix with computed direction), plus `h4` block.
+- Matrix reading (3×3 → invest/grow, selective, harvest/divest) is a documented simplification of the manual's nine-cell figure.
+- The manual's Table 17 (consolidated goals) is Exercise 15; Chapter 1 Exercises 1–4 stay as drafts.
