@@ -1,0 +1,227 @@
+/* EYB module (mode "eyb"). Scoped under .ey-root; every class is ey-prefixed. Palette shared with IYB modules: #24A8E0 / #F48D01 / #A4CF06. */
+.ey-root{color:#111;font-size:14px;line-height:1.7}
+.ey-root *{box-sizing:border-box}
+.ey-root h2{margin:0 0 6px;font-size:19px;font-weight:850;color:#111}
+.ey-root h3{margin:0 0 8px;font-size:16px;font-weight:850;color:#111}
+.ey-root p{margin:0 0 10px}
+.ey-lead{font-size:14px}
+.ey-small{font-size:12px;color:#2a4656}
+.ey-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.ey-card{display:flex;flex-direction:column;gap:8px;text-align:start;background:#fff;border:1px solid #dce8ec;border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:#111;box-shadow:0 2px 8px rgba(20,55,73,.05)}
+.ey-card:hover{box-shadow:0 4px 14px rgba(20,55,73,.12)}
+.ey-card:focus-visible,.ey-btn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+.ey-card-top{display:flex;align-items:center;justify-content:space-between}
+.ey-card-no{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;background:#24A8E01f;border:1px solid #24A8E066;font-weight:850}
+.ey-card-icon{font-size:22px;color:#F48D01}
+.ey-card-title{font-size:16px;font-weight:850}
+.ey-card-desc{font-size:13px;color:#2a4656;flex:1}
+.ey-status{align-self:flex-start;display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid #cfd9e0;background:#f3f8fa;color:#111}
+.ey-panel{background:#fff;border:1px solid #dce8ec;border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:0 2px 8px rgba(20,55,73,.05)}
+.ey-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.ey-panel-head h2{margin:0;flex:1;min-width:180px}
+.ey-placeholder{padding:14px;border:2px dashed #cfd9e0;border-radius:12px;background:#f9fbfc}
+.ey-notice{margin:12px 0;padding:9px 12px;border-radius:10px;background:#f3f8fa;border:1px dashed #24A8E088;font-size:13px}
+.ey-notice.warn{background:#F48D011a;border-color:#F48D0188}
+.ey-apptag{display:inline-block;padding:1px 8px;border-radius:999px;background:#F48D011f;border:1px solid #F48D0188;font-size:11px;font-weight:800}
+.ey-actions,.ey-pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+.ey-btn{border:1px solid #cfd9e0;background:#fff;color:#111;padding:8px 14px;border-radius:10px;font:700 13px Cairo,Arial,sans-serif;cursor:pointer}
+.ey-forms{margin:0 0 10px;padding-inline-start:26px}
+.ey-meta{font-size:13px}
+.ey-nav-no{font-weight:850}
+.ey-root .ey-lead{overflow-wrap:anywhere}
+.ey-btn:hover{background:#f3f8fa}
+.ey-btn.primary{background:#24A8E0;border-color:#1b8fc0;color:#111}
+.ey-topics{margin:0 0 10px;padding-inline-start:22px}
+.ey-credit p{font-size:13px}
+.ey-root code{font-size:12px;background:#f3f8fa;padding:1px 6px;border-radius:6px}
+@media (max-width:600px){.ey-grid{grid-template-columns:1fr}.ey-card{min-height:0}}
+.ey-linkbtn{border:0;background:none;padding:0;color:#0a6a99;text-decoration:underline;font:inherit;cursor:pointer}
+.ey-linkbtn:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+.ey-btn:hover{background:#f3f8fa}
+.ey-btn.primary{background:#24A8E0;border-color:#1b8fc0;color:#111}
+.ey-topics{margin:0 0 10px;padding-inline-start:22px}
+.ey-credit p{font-size:13px}
+.ey-root .ey-lead{overflow-wrap:anywhere}
+.ey-credit-line{margin:8px 0}
+.ey-quote{margin:10px 0;padding:8px 12px;border-inline-start:4px solid #24A8E0;background:#f3f8fa;border-radius:8px;font-size:13px}
+@media print{.ey-actions,.ey-pager{display:none!important}}
+/* ---- Phase 2: content, activities, assessments (all .ey- scoped) ---- */
+.ey-status.ready{background:#e6f6ec;border-color:#8fcfa5}
+.ey-ref{display:inline-block;margin:0 4px;padding:0 8px;border-radius:999px;background:#f3f8fa;border:1px solid #dce8ec;font-size:11px;font-weight:700;color:#2a4656;white-space:nowrap}
+.ey-content{margin-top:10px}
+.ey-h2{margin:18px 0 4px;font-size:17px;font-weight:850}
+.ey-list{margin:0 0 10px;padding-inline-start:24px}
+.ey-list li{margin-bottom:4px}
+.ey-blk{margin:0 0 6px}
+.ey-keynote{margin:10px 0;padding:8px 12px;border:1px solid #24A8E088;border-radius:10px;background:#f3f8fa}
+.ey-summary{margin:14px 0;padding:12px 14px;border:1px solid #dce8ec;border-inline-start:5px solid #F48D01;border-radius:12px;background:#fffaf3}
+.ey-io{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:10px;margin:12px 0}
+.ey-io-box{flex:1;min-width:0;padding:10px;border:1px solid #cfd9e0;border-radius:12px;background:#fff;text-align:center;overflow-wrap:anywhere}
+.ey-io-box.biz{background:#24A8E01f}
+.ey-io-box ul{margin:6px 0 0;padding:0;list-style:none}
+.ey-io-arrow{font-size:22px;color:#F48D01;flex:none}
+.ey-case-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.ey-case{padding:10px 12px;border:1px solid #dce8ec;border-radius:12px;background:#fff}
+.ey-case h4{margin:0 0 4px;font-size:14px}
+.ey-cap{font-size:13px;color:#2a4656}
+.ey-bubble{margin:4px 0;padding:6px 10px;border-radius:12px;background:#f3f8fa;font-size:13px}
+.ey-ind{margin:10px 0;padding:10px 12px;border:1px solid #dce8ec;border-radius:12px;background:#fff}
+.ey-ind h4{margin:0 0 6px;font-size:14px}
+.ey-indhead{margin:4px 0;font-weight:800;font-size:13px}
+.ey-act{margin:14px 0;border:1px solid #F48D0188;border-radius:12px;background:#fffdf9}
+.ey-act>summary{cursor:pointer;padding:10px 14px;font-weight:850;list-style:none}
+.ey-act>summary:focus-visible{outline:3px solid #24A8E066;outline-offset:2px}
+.ey-act-tag{display:inline-block;padding:2px 10px;border-radius:999px;background:#F48D011f;border:1px solid #F48D0188}
+.ey-act-body{padding:4px 14px 14px}
+.ey-input{width:100%;padding:8px 10px;border:1px solid #cfd9e0;border-radius:10px;font:inherit;background:#fff;color:#111;resize:vertical}
+.ey-input:focus-visible{outline:3px solid #24A8E066;outline-offset:1px}
+.ey-field{display:block;margin:0 0 10px}
+.ey-q{margin:8px 0 4px;font-weight:700}
+.ey-appnote{padding:6px 10px;border:1px dashed #F48D0188;border-radius:10px;background:#F48D010f;font-size:13px}
+.ey-scroll{overflow-x:auto;margin:8px 0}
+.ey-tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.ey-tbl th,.ey-tbl td{border:1px solid #cfd9e0;padding:6px 8px;text-align:start;vertical-align:top}
+.ey-tbl thead th{background:#f3f8fa}
+.ey-ansbox{margin-top:12px}
+.ey-answer{padding:10px 12px;border:1px solid #8fcfa5;border-radius:12px;background:#f4fbf6}
+.ey-assess{margin:16px 0;padding:14px;border:1px solid #24A8E088;border-radius:14px;background:#fff}
+.ey-q-set{margin:0 0 12px;padding:8px 12px;border:1px solid #dce8ec;border-radius:10px}
+.ey-q-set legend{padding:0 6px;font-weight:800}
+.ey-opt{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:8px;cursor:pointer}
+.ey-opt.sel{background:#f3f8fa}
+.ey-opt.key{background:#e6f6ec;outline:2px solid #8fcfa5}
+.ey-opt-text{flex:1;min-width:0}
+.ey-keymark,.ey-selmark{font-size:11px;font-weight:800;padding:0 8px;border-radius:999px;border:1px solid #cfd9e0;background:#fff}
+.ey-verdict{margin:4px 0 0;font-size:13px;font-weight:700}
+.ey-warnmsg{padding:6px 10px;border-radius:8px;background:#F48D011a;font-weight:700}
+@media (max-width:640px){
+  .ey-io{flex-direction:column}
+  .ey-io-box{width:100%}
+  .ey-io-arrow{transform:rotate(90deg)}
+  .ey-io-arrow.rtl{transform:rotate(-90deg)}
+  .ey-tbl-a5 thead,.ey-tbl-a5ans thead{display:none}
+  .ey-tbl-a5 tr,.ey-tbl-a5ans tr{display:block;margin-bottom:10px;border:1px solid #cfd9e0;border-radius:10px}
+  .ey-tbl-a5 th,.ey-tbl-a5 td,.ey-tbl-a5ans th,.ey-tbl-a5ans td{display:block;border:0;border-bottom:1px solid #eef3f5}
+  .ey-tbl-a5 td::before,.ey-tbl-a5ans td::before{content:attr(data-label);display:block;font-weight:800;font-size:12px;color:#2a4656}
+}
+@media print{.ey-act{break-inside:avoid}}
+/* ---- Phase 3: tables, forms, outline charts (all .ey- scoped) ---- */
+.ey-tbl caption{caption-side:top;text-align:start;font-weight:850;padding:6px 0}
+.ey-tbl-kv th{width:32%;background:#f3f8fa}
+.ey-tbl-a11 td,.ey-tbl-a11 th{font-variant-numeric:tabular-nums}
+.ey-form{margin:8px 0}
+.ey-formrow{margin:0 0 10px}
+.ey-fieldlabel{display:block;margin-bottom:3px;font-weight:800;font-size:13px}
+.ey-tree{margin:10px 0;padding:10px 12px;border:1px solid #dce8ec;border-radius:12px;background:#fff}
+.ey-tree figcaption{font-weight:800;margin-bottom:6px}
+.ey-tree ul{list-style:none;margin:4px 0 0;padding-inline-start:18px;border-inline-start:2px solid #24A8E066}
+.ey-tree-root{padding-inline-start:0;border:0}
+.ey-tree li{margin:4px 0}
+.ey-node{display:inline-block;padding:2px 10px;border:1px solid #cfd9e0;border-radius:8px;background:#f3f8fa;font-size:13px}
+@media (max-width:640px){
+  .ey-tbl-kv th,.ey-tbl-kv td{display:block;width:auto;border:0;border-bottom:1px solid #eef3f5}
+  .ey-tbl-kv tr{display:block;margin-bottom:8px;border:1px solid #cfd9e0;border-radius:10px}
+}
+.ey-levels-list{margin:0 0 10px;padding-inline-start:24px}.ey-levels-list li{margin-bottom:8px}
+.ey-sub{margin:14px 0 6px;font-size:1.02em}
+.ey-plan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.ey-plan-col .ey-input{min-height:160px}
+.ey-tbl-gloss th,.ey-tbl-gloss td{vertical-align:top}
+.ey-tbl-wood td,.ey-tbl-plan-ex td{text-align:start}
+@media (max-width:900px){.ey-plan{grid-template-columns:1fr}.ey-plan-col .ey-input{min-height:110px}.ey-tbl-gloss thead{display:none}.ey-tbl-gloss tr{display:block;margin-bottom:8px;border:1px solid #cfd9e0;border-radius:10px}.ey-tbl-gloss th,.ey-tbl-gloss td{display:block;border:0}.ey-tbl-gloss td::before{content:attr(data-label) ": ";font-weight:600}}
+.ey-printdoc{display:none}
+@media print{
+  @page{margin:16mm}
+  .ey-printing > *:not(#syPrint){display:none!important}
+  .ey-printing{background:#fff!important}
+  .ey-printing #syPrint{display:block!important;color:#000;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:12pt;line-height:1.45}
+  .ey-print-title{font-size:18pt;text-align:center;margin:0 0 12pt}
+  .ey-print-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .ey-print-tbl th,.ey-print-tbl td{border:1px solid #000;padding:6pt 8pt;vertical-align:top;text-align:start;overflow-wrap:anywhere}
+  .ey-print-tbl th{width:32%;font-weight:700;background:#eee}
+  .ey-print-tbl thead th{width:auto;text-align:center}
+  .ey-print-tbl tr{break-inside:avoid}
+  .ey-print-val{white-space:pre-wrap;min-height:28pt}
+  .ey-print-plan .ey-print-val{height:150mm}
+  .ey-print-note{margin-top:12pt;font-size:9pt;color:#333}
+}
+.ey-data .ey-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ey-btn.ey-danger{border-color:#c0392b;color:#c0392b}
+.ey-msg{margin:6px 0 0;font-size:13px;min-height:1em}
+.ey-msg.ok{color:#1b6e3c}
+.ey-msg.bad{color:#b3261e}
+@media print{.ey-data{display:none}}
+/* ---- EYB-specific: Activity 1 table, Activity 2 plan, Activity 4 form, business examples ---- */
+.ey-tbl-a1 th[scope=row]{width:auto}
+.ey-tbl-a1 .ey-grouprow th{background:#24A8E01f;font-weight:850}
+.ey-tbl-a1 td.ey-pick{text-align:center;width:90px;vertical-align:middle}
+.ey-tbl-a1 input[type=radio],.ey-radios input[type=radio]{width:20px;height:20px;accent-color:#24A8E0}
+.ey-factor-name{font-weight:850;display:block}
+.ey-factor-x{font-size:13px;color:#2a4656}
+.ey-count{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0;font-weight:800}
+.ey-count output{display:inline-block;min-width:2em;padding:2px 10px;border:1px solid #24A8E088;border-radius:8px;background:#24A8E01f;text-align:center}
+.ey-radios{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 12px}
+.ey-radios label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ey-plan2{display:grid;gap:10px;margin:10px 0}
+.ey-plan2-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ey-plan2 .ey-input{min-height:96px}
+.ey-ex{margin:14px 0;padding:14px;border:1px solid #dce8ec;border-radius:12px;background:#f9fbfc}
+.ey-ex h4{margin:0 0 6px}
+.ey-formrow{margin:0 0 12px}
+.ey-fieldlabel{display:block;font-weight:800;margin-bottom:4px}
+@media (max-width:700px){.ey-plan2-row{grid-template-columns:1fr}}
+.ey-h3{margin:22px 0 8px;font-size:1.1em;color:#0b6b99}
+.ey-flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:8px 0;counter-reset:syf}
+.ey-flow li{counter-increment:syf;padding:8px 12px;border:1px solid #24A8E088;border-radius:10px;background:#fff;position:relative}
+.ey-flow li::before{content:counter(syf) ". ";font-weight:850;color:#0b6b99}
+.ey-grid td,.ey-grid th{vertical-align:top}
+.ey-grid .ey-input{width:100%;min-width:110px}
+.ey-grid .ey-mh{min-width:70px;text-align:center;font-weight:700}
+.ey-sumrow th,.ey-sumrow td{background:#24A8E01f;font-weight:850}
+.ey-sumrow output{display:inline-block;min-width:2em}
+.ey-tbl[rowspan],.ey-tbl td[rowspan]{vertical-align:middle}
+
+/* Phase 4: costing forms */
+.ey-root .ey-cost output{display:inline-block;min-width:3em;font-weight:700}
+.ey-root .ey-costblock{margin:14px 0;padding:10px 12px;border:1px solid #24A8E055;border-radius:12px}
+.ey-root .ey-tick{text-align:center}
+.ey-root .ey-ans{margin:10px 0;padding:8px 12px;border:1px dashed #24A8E088;border-radius:10px}
+.ey-root .ey-ans summary{cursor:pointer;font-weight:800}
+
+/* Phase 5: financial plan tables */
+.ey-fin{font-size:.82rem;min-width:62rem}
+.ey-fin output{display:inline-block;min-width:3rem;font-variant-numeric:tabular-nums}
+.ey-fin th[scope=row]{min-width:9rem;text-align:start}
+.ey-fin td .ey-input{min-width:4.2rem;width:100%}
+.ey-fin .ey-grouprow th{background:var(--ey-soft,#eef3f1)}
+.ey-fin output.ey-neg{color:#b3261e;font-weight:700}
+.ey-tbl-kv{min-width:0}
+.ey-tbl-kv td .ey-input{min-width:6rem}
+
+/* Phase 6 */
+.ey-band tr.ey-hit th,.ey-band tr.ey-hit td{background:var(--ey-soft,#e3f1ea);font-weight:700}
+.ey-action td .ey-input{min-width:9rem}
+
+/* Phase 7: compiled Business Plan, print / PDF */
+.ey-bpcover{margin:0 0 1.2rem;padding:1.2rem;border:1px solid var(--ey-line,#dde6ea);border-radius:12px;text-align:center}
+.ey-bpname{font-size:1.4rem;font-weight:800;margin:.3rem 0}
+.ey-bpsec{margin:1.4rem 0;padding-top:.4rem;border-top:2px solid var(--ey-line,#dde6ea)}
+.ey-bph{margin:.2rem 0 .6rem}
+#eybRoot:has(.ey-bpf){page:bpf}
+@page bpf{size:A4 landscape;margin:12mm}
+@media print{
+  .ey-noprint,.ey-pager,.ey-actions,.ey-syncnote,.eyx-addrow,[data-act="eyx-addrow"],.ey-small.ey-noprint{display:none!important}
+  .ey-bpf .ey-input,.ey-bpf textarea,.ey-bpf input[type=text],.ey-bpf input[type=number]{border:0!important;border-bottom:1px solid #999!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;resize:none;overflow:visible}
+  .ey-bpf .ey-scroll{overflow:visible!important}
+  .ey-bpf .ey-fin{min-width:0!important;font-size:7.5pt}
+  .ey-bpf .ey-tbl{font-size:8pt;break-inside:auto}
+  .ey-bpf tr{break-inside:avoid}
+  .ey-bpsec{break-inside:auto}
+  .ey-bph{break-after:avoid}
+  .ey-panel{box-shadow:none!important;border:0!important;padding:0!important}
+  #eybRoot{padding:0!important}
+  html body:has(.ey-bpf){background:#fff!important}
+  html body:has(.ey-bpf) .app-main{margin:0!important;margin-inline:0!important;padding:0!important;width:auto!important}
+  html body:has(.ey-bpf) .app-body{padding-top:0!important}
+  .ey-bpf .ey-input,.ey-bpf textarea{width:100%}
+}

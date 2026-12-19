@@ -1,0 +1,25 @@
+# EYB module plan — Expand Your Business (وسّع عملك)
+
+Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own store key `siyb.eyb.v1`, backup format `siyb-tools.eyb.backup`, CSS prefix `.ey-`, actions `eyx-`.
+
+## Source and rights (decision needed)
+- Source: *Expand Your Business: A training manual*, ILO 2012 (first published 2007), English only, 218 pp. No Arabic edition was supplied.
+- **The manual is © ILO 2012 and is not published under the CC BY-SA IGO licence** that covers the GYB/IYB/SYB manuals. The copyright page allows only short excerpts with the source indicated; reproduction and translation need ILO Publications' permission (pubdroit@ilo.org).
+- Policy used here: the module contains a **condensed learning summary worded for this application**, the exercise structure, and brief case excerpts (Mega Juice Industries, "MJI"). It does not reproduce the manual's text or tables wholesale. Arabic is an **unofficial preliminary translation**. Help states all of this (one card, no CC claim).
+- Before public release the owner should decide whether to request ILO permission (adaptation + Arabic translation).
+
+## Phases (one PR each, no merge without approval)
+| Phase | Content |
+|---|---|
+| 1 | Foundation (registry, store, SW, Help card, CSS, backup/restore/erase), About EYB, Chapter 1 (vision, objectives, measures, thresholds) + Exercises 1–4 |
+| 2 | Chapter 2: key success factors (customer segmentation, competitor analysis, STEEP, stakeholders), core competencies (strengths/weaknesses), competitive advantage + matrix |
+| 3 | Chapter 3: growth strategies (planned vs unplanned, growth directions, cost/differentiation/focus, growth strategy matrix) |
+| 4 | Chapter 4: marketing, strategic operations and HR initiatives |
+| 5 | Chapter 5: risk exposure, investment plan and financial forecasts, growth strategy grid |
+| 6 | Chapter 6: strategy map and strategy control system (thresholds, traffic lights, data reporting form) |
+| 7 | Growth strategy summary page (print / PDF), final QA |
+
+## Phase 1 notes
+- Engine cloned from SYB (`eyb.js`) and reduced to generic widgets (grid, area, line, radio) plus content blocks.
+- Store groups: `activities` (`e1…e4`). Display-only values are never stored; learner fields carry `translate="no" data-user-text`.
+- Version 0.55.0. Tests: `tests/eyb-qa-phase1.js` (added to `run-all.js`).

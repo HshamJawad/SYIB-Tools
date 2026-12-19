@@ -1,4 +1,4 @@
-const CACHE_NAME = "siyb-workshop-shell-v0.54.0";
+const CACHE_NAME = "siyb-workshop-shell-v0.55.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const APP_SHELL = [
   "./styles/recordkeeping.css",
   "./styles/peopleproductivity.css",
   "./styles/syb.css",
+  "./styles/eyb.css",
   "./styles/help.css",
   "./src/locales/translations.js",
   "./src/app.js",
@@ -106,6 +107,11 @@ const APP_SHELL = [
   "./src/modules/syb-activities-p5.js",
   "./src/modules/syb-activities-p6.js",
   "./src/modules/syb.js",
+  "./src/modules/eyb-store.js",
+  "./src/modules/eyb-data.js",
+  "./src/modules/eyb-content-p1.js",
+  "./src/modules/eyb-activities-p1.js",
+  "./src/modules/eyb.js",
   "./src/modules/help.js",
   "./src/modules/arabic-pdf.js",
   "./src/modules/report-pdf.js",
@@ -135,7 +141,7 @@ self.addEventListener("activate", (event) => {
   );
   self.clients.claim();
   self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-    clients.forEach((client) => client.postMessage({ type: "SIYB_APP_UPDATED", version: "0.54.0" }));
+    clients.forEach((client) => client.postMessage({ type: "SIYB_APP_UPDATED", version: "0.55.0" }));
   });
 });
 
@@ -175,7 +181,7 @@ self.addEventListener("fetch", (event) => {
   })());
 });
 
-// Release note: v0.54.0 update flow is ready for the Pages deployment.
+// Release note: v0.55.0 update flow is ready for the Pages deployment.
 // The update is activated only after an explicit user action in the app banner.
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SIYB_SKIP_WAITING") self.skipWaiting();

@@ -29,9 +29,9 @@ const fillAll = async (pg, sel, text) => { const n = await pg.locator(sel).count
     const pg = await newPage(browser, { width: 1280, height: 800 });
     await go(pg);
     const order = await G(pg, () => SIYBModules.list().map((m) => m.id));
-    rec('A shell', 'Sidebar order GYB, SYB, Costing, Stock, Marketing, Planning, Record Keeping, People and Productivity, Help', order.join() === 'gyb,syb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,help', order.join());
+    rec('A shell', 'Sidebar order GYB, SYB, Costing, Stock, Marketing, Planning, Record Keeping, People and Productivity, EYB, Help', order.join() === 'gyb,syb,costing,stock,marketing,planning,recordkeeping,peopleproductivity,eyb,help', order.join());
     const heads = await G(pg, () => [...document.querySelectorAll('[data-tool-head]')].map((b) => b.dataset.toolHead));
-    rec('A shell', 'Nine tool heads rendered', heads.length === 9, heads.join());
+    rec('A shell', 'Ten tool heads rendered', heads.length === 10, heads.join());
     const grp = await G(pg, () => { const g = document.querySelector('[data-group="iyb"]'); return g ? { tools: [...g.querySelectorAll('[data-tool-head]')].map((b) => b.dataset.toolHead), label: g.querySelector('.sidebar-group-head').innerText.trim(), gybInside: !!g.querySelector('[data-tool="gyb"]'), expandedAtStart: !g.querySelector('.sidebar-group-body').hidden } : null; });
     rec('A shell', 'IYB group holds Costing, Stock, Marketing, Planning, Record Keeping and People and Productivity; GYB stays top-level', !!grp && grp.tools.join() === 'costing,stock,marketing,planning,recordkeeping,peopleproductivity' && !grp.gybInside, JSON.stringify(grp));
     rec('A shell', 'IYB group is collapsed while GYB is active', !!grp && !grp.expandedAtStart);
@@ -244,7 +244,7 @@ const fillAll = async (pg, sel, text) => { const n = await pg.locator(sel).count
     }
     rec('F a11y', 'Form controls have accessible names (static pages)', unl.length === 0, unl.join());
     await G(pg, () => SIYBGyb.open('p1')); await pg.waitForTimeout(150);
-    await pg.keyboard.press('Tab'); let reachable = 0; for (let i = 0; i < 25; i++) { await pg.keyboard.press('Tab'); if (await G(pg, () => !!document.activeElement && document.activeElement.closest('#gybRoot'))) reachable++; }
+    await pg.keyboard.press('Tab'); let reachable = 0; for (let i = 0; i < 30; i++) { await pg.keyboard.press('Tab'); if (await G(pg, () => !!document.activeElement && document.activeElement.closest('#gybRoot'))) reachable++; }
     rec('F a11y', 'GYB controls are reachable with the keyboard', reachable > 5, String(reachable));
     rec('F a11y', 'Status messages use live regions', await G(pg, () => !!document.querySelector('#gybRoot [aria-live]')));
     await pg.context().close();
