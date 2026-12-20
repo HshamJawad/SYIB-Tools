@@ -24,14 +24,14 @@ const lang = async (pg, l) => { const cur = await pg.evaluate(() => document.doc
   const order = await pg.evaluate(() => SIYBModules.list().map((m) => m.id));
   rec('Registry', 'EYB is registered last before Help', order[order.length - 1] === 'help' && order[order.length - 2] === 'eyb', order.join(','));
   const sw = read('service-worker.js'); const ix = read('index.html');
-  rec('Packaging', 'Stylesheet and five scripts cached; version 0.60.0 consistent', ['./styles/eyb.css'].concat(['eyb-store', 'eyb-data', 'eyb-content-p1', 'eyb-activities-p1', 'eyb'].map((f) => './src/modules/' + f + '.js')).every((f) => sw.includes('"' + f + '"')) && /v0\.60\.0/.test(sw) && /eyb\.css\?v=0\.60\.0/.test(ix));
-  rec('Structure', 'Introduction + Chapters 1–6 + summary; intro and Chapters 1–6 ready after Phase 6', SECS.length === 8 && SECS.filter((s) => s.ready).map((s) => s.id).join() === 'intro,c1,c2,c3,c4,c5,c6');
+  rec('Packaging', 'Stylesheet and five scripts cached; version 0.61.0 consistent', ['./styles/eyb.css'].concat(['eyb-store', 'eyb-data', 'eyb-content-p1', 'eyb-activities-p1', 'eyb'].map((f) => './src/modules/' + f + '.js')).every((f) => sw.includes('"' + f + '"')) && /v0\.61\.0/.test(sw) && /eyb\.css\?v=0\.61\.0/.test(ix));
+  rec('Structure', 'Introduction + Chapters 1–6 + summary; all sections ready after Phase 7', SECS.length === 8 && SECS.filter((s) => s.ready).map((s) => s.id).join() === 'intro,c1,c2,c3,c4,c5,c6,sum');
   await openEyb(pg); await lang(pg, 'en'); await go(pg, 'home');
   rec('Sidebar', 'EYB sub-menu lists home plus every section', await pg.evaluate((n) => document.querySelectorAll('[data-nav-group="eyb"] [data-nav-item^="eyb-"]').length === n, SECS.length + 1));
   rec('Home', 'Overview shows 8 cards, My data panel and the Help link; heading in English', await pg.evaluate(() => document.querySelectorAll('#eybRoot .ey-card').length === 8 && !!document.querySelector('.ey-data') && !!document.querySelector('[data-welcome-tool="help"]') && /Expand Your Business/.test(document.getElementById('workspaceTitle').textContent)));
   rec('Store', 'Browsing creates no record', await pg.evaluate((k) => localStorage.getItem(k) === null, KEY));
   await go(pg, 'sum');
-  rec('Placeholder', 'Later chapters show contents and the phase they arrive in', await pg.evaluate(() => /phase 7/.test(document.querySelector('.ey-placeholder').textContent) && document.querySelectorAll('.ey-topics li').length === 2));
+  rec('Placeholder', 'No placeholder is left; the summary page is available', await pg.evaluate(() => !document.querySelector('.ey-placeholder') && !!document.querySelector('.ey-bpf')));
   await go(pg, 'intro');
   rec('Intro', 'About EYB renders sections and the delivery road map', await pg.evaluate(() => document.querySelectorAll('#eybRoot .ey-h2').length >= 4 && document.querySelectorAll('.ey-flow li').length === 6));
   await go(pg, 'c1');

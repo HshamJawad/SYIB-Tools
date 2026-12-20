@@ -1,0 +1,34 @@
+/* EYB QA – Phase 7 (summary page (print / PDF) and final QA). Run: node tests/eyb-qa-phase7.js */
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const URL_ = process.env.SIYB_URL || 'http://localhost:8123/index.html'; const KEY = 'siyb.eyb.v1';
+const results = []; const rec = (a, n, p, note) => results.push({ a, n, p: !!p, note: note || '' });
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const pg = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); const errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error' && !/403|proxy|ERR_/.test(m.text())) errs.push(m.text()); });
+  await pg.goto(URL_); await pg.waitForTimeout(1200); await pg.evaluate((k) => localStorage.removeItem(k), KEY);
+  const sw = read('service-worker.js'); const reg = read('src/modules/registry.js');
+  rec('Packaging', 'Version 0.61.0 in service worker', /v0\.61\.0/.test(sw));
+  await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb && document.querySelector('#eybRoot'));
+  const lang = async (l) => { const c = await pg.evaluate(() => document.documentElement.lang); if ((c === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(600); } };
+  await lang('en'); await pg.evaluate(() => SIYBEyb.open('sum')); await pg.waitForTimeout(250);
+  rec('Summary', 'Empty state: no data, shows the "nothing entered yet" message and the print button, writes no record', await pg.evaluate((k) => !!document.querySelector('[data-act="eyx-print"]') && !document.querySelector('.ey-bpsec') && /not entered anything/.test(document.querySelector('.ey-bpf').textContent) && localStorage.getItem(k) === null, KEY));
+  const seed = { schemaVersion: 1, moduleId: 'eyb', language: null, lastSection: 'home', updatedAt: '2026-01-01T00:00:00.000Z', activities: { e1: { vision: 'To be the <b>best</b> bakery', purpose: 'Feed the town' }, e31: { obj: { n: 6, r0: { c0: 'Grow sales', c1: 'Revenue', c2: '10', c3: '15' } } }, e30: { choice: 'Strategy 2: new markets' }, e35: { system: 'manual' }, e36: { card: { r0: { c0: 'Turnover', c1: 'left / total' } } } } };
+  await pg.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [KEY, seed]);
+  await pg.reload(); await pg.waitForTimeout(1500); await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb); await pg.evaluate(() => SIYBEyb.open('sum')); await pg.waitForTimeout(300);
+  const r = await pg.evaluate(() => ({ secs: [...document.querySelectorAll('.ey-bph')].map((e) => e.textContent.trim().slice(0, 2)).join(','), txt: document.querySelector('.ey-bpf').textContent, html: document.querySelector('.ey-bpf').innerHTML, ut: [...document.querySelectorAll('.ey-bpv')].every((e) => e.hasAttribute('data-user-text') && e.getAttribute('translate') === 'no') }));
+  rec('Summary', 'Sections 1, 2, 3 and 5 appear from entered data; section 4 is omitted when empty', r.secs === '1.,2.,3.,5.', r.secs);
+  rec('Summary', 'Entered values appear (vision, objective row, choice, control system, card)', ['best', 'Grow sales', 'Revenue', 'new markets', 'Manual traffic-light', 'Turnover'].every((x) => r.txt.includes(x)));
+  rec('Security', 'Entered HTML is escaped, not rendered', !r.html.includes('<b>best</b>') && r.html.includes('&lt;b&gt;best'));
+  rec('Privacy', 'User text is marked translate=no / data-user-text', r.ut);
+  rec('Print', 'Print button calls window.print and the page uses the landscape print layout', await pg.evaluate(() => { let c = 0; const o = window.print; window.print = () => { c++; }; document.querySelector('[data-act="eyx-print"]').click(); window.print = o; return c === 1 && document.querySelector('#eybRoot:has(.ey-bpf)') !== null; }));
+  rec('Store', 'Viewing the summary does not change stored data', await pg.evaluate(([k, s]) => localStorage.getItem(k) === JSON.stringify(s) || JSON.stringify(JSON.parse(localStorage.getItem(k)).activities) === JSON.stringify(s.activities), [KEY, seed]));
+  await lang('ar'); await pg.evaluate(() => SIYBEyb.open('sum')); await pg.waitForTimeout(250);
+  rec('Arabic', 'Arabic title, RTL, Arabic headings, no raw placeholders', await pg.evaluate(() => document.documentElement.dir === 'rtl' && /ملخص استراتيجية النمو/.test(document.querySelector('#eybRoot h2').textContent) && /رؤية المشروع/.test(document.querySelector('.ey-bpf').textContent) && !/undefined|\[object|NaN/.test(document.getElementById('eybRoot').textContent)));
+  rec('Home', 'All eight sections show "Available" on the overview', await pg.evaluate(() => { SIYBEyb.open('home'); return document.querySelectorAll('.ey-status.ready').length === 8; }));
+  rec('Isolation', 'No page errors', errs.length === 0, errs.join(' | '));
+  await browser.close();
+  const bad = results.filter((x) => !x.p); results.forEach((x) => console.log((x.p ? 'PASS' : 'FAIL') + ' [' + x.a + '] ' + x.n + (x.p ? '' : ' — ' + x.note)));
+  console.log('PASSED ' + (results.length - bad.length) + ' FAILED ' + bad.length); process.exit(bad.length ? 1 : 0);
+})();

@@ -41,3 +41,9 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 
 ## Phase 6 notes
 - Chapter 6 (6.1 strategy map; 6.2 strategy control system: traffic-light and IT-based systems, performance measurement card, monitoring, evaluation) as condensed summary; Exercises 32–38 (text-based cause-effect map, measures/targets review, initiative sequence, control system + thresholds, measurement cards, evaluation plan, lessons). No new widgets. Version 0.60.0. Only the summary page (Phase 7) remains a placeholder.
+
+## Phase 7 notes (final)
+- Summary page («ملخص استراتيجية النمو»): read-only document compiled from the learner's entries (vision E1; objectives/measures/targets E31 → E33 → E3; shortlist E17 + chosen strategy E30; initiatives E23 → E18–E20; strategy map E32, sequence E34, control system E35, measurement cards E36, evaluation E37). Empty sections are omitted; nothing is written to storage by viewing it; all learner text is escaped and marked translate=no / data-user-text.
+- Print / Save as PDF uses the browser print dialog and the A4 landscape print layout (`.ey-bpf`). Version 0.61.0.
+- Final QA: all eight sections ready; no placeholders remain; tests updated accordingly (eyb-qa-phase1/3/4/5/6) and `eyb-qa-phase7` added.
+- Still open (outside EYB): verify SYB open items against the original English SYB PDF when supplied.

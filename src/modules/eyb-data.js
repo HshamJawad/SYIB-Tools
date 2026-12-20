@@ -4,7 +4,7 @@
    (see Help for the source and copyright position and docs/EYB-MODULE-PLAN.md). */
 window.SIYB_EYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const READY_PHASE = 6;
+  const READY_PHASE = 7;
   const S = (id, no, n, icon, phase, title, topics, acts) => ({ id, no, n, icon, phase, ready: phase <= READY_PHASE, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, B('عن برنامج EYB', 'About the EYB programme'),
