@@ -1,0 +1,33 @@
+/* EYB QA – Phase 6 (Chapter 6: strategy map and control system; Exercises 32–38). Run: node tests/eyb-qa-phase6.js */
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const URL_ = process.env.SIYB_URL || 'http://localhost:8123/index.html'; const KEY = 'siyb.eyb.v1';
+const results = []; const rec = (a, n, p, note) => results.push({ a, n, p: !!p, note: note || '' });
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const pg = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); const errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error' && !/403|proxy|ERR_/.test(m.text())) errs.push(m.text()); });
+  await pg.goto(URL_); await pg.waitForTimeout(1200); await pg.evaluate((k) => localStorage.removeItem(k), KEY);
+  const sw = read('service-worker.js'); const reg = read('src/modules/registry.js');
+  rec('Packaging', 'Phase 6 scripts registered and cached; version 0.60.0', ['eyb-content-p6', 'eyb-activities-p6'].every((f) => sw.includes('"./src/modules/' + f + '.js"') && reg.includes('src/modules/' + f + '.js')) && /v0\.60\.0/.test(sw));
+  await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb && document.querySelector('#eybRoot'));
+  const lang = async (l) => { const c = await pg.evaluate(() => document.documentElement.lang); if ((c === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(600); } };
+  await lang('en'); await pg.evaluate(() => SIYBEyb.open('c6')); await pg.waitForTimeout(250);
+  rec('Chapter 6', 'Subsections 6.1–6.2, exercises 32–38 and a summary', await pg.evaluate(() => { const h = [...document.querySelectorAll('.ey-h2')].map((e) => e.textContent.trim().slice(0, 3)); return ['6.1', '6.2'].every((x) => h.includes(x)) && [...document.querySelectorAll('details.ey-act')].map((d) => d.dataset.n).join() === '32,33,34,35,36,37,38' && !!document.querySelector('.ey-summary'); }));
+  await pg.click('#eyAct32 summary'); await pg.fill('#eyAct32 [data-ey-path="activities.e32.map.r0.c0"]', 'Qualified workers'); await pg.waitForTimeout(500);
+  rec('Exercise 32', 'Map row stored as user text', await pg.evaluate((k) => JSON.parse(localStorage.getItem(k)).activities.e32.map.r0.c0 === 'Qualified workers' && document.querySelector('#eyAct32 textarea,#eyAct32 input.ey-input').hasAttribute('data-user-text'), KEY));
+  await pg.click('#eyAct35 summary'); await pg.check('#eyAct35 [data-ey-radio="activities.e35.system"][value="both"]'); await pg.fill('#eyAct35 [data-ey-path="activities.e35.thr.r0.c1"]', 'below 60%'); await pg.waitForTimeout(500);
+  rec('Exercise 35', 'System choice and threshold stored', await pg.evaluate((k) => { const a = JSON.parse(localStorage.getItem(k)).activities.e35; return a.system === 'both' && a.thr.r0.c1 === 'below 60%'; }, KEY));
+  await pg.click('#eyAct36 summary'); await pg.fill('#eyAct36 [data-ey-path="activities.e36.card.r0.c2"]', 'Salary system'); await pg.click('#eyAct36 [data-act="eyx-addrow"]');
+  rec('Exercise 36', 'Add-row grows the card grid', await pg.evaluate(() => { document.querySelector('#eyAct36').open = true; return document.querySelectorAll('#eyAct36 tbody tr').length === 5; }));
+  await pg.click('#eyAct38 summary'); await pg.fill('#eyAct38 [data-ey-path="activities.e38.next"]', 'Raise training'); await pg.waitForTimeout(500);
+  await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb); await pg.evaluate(() => SIYBEyb.open('c6')); await pg.waitForTimeout(250); await pg.evaluate(() => { document.querySelectorAll('details.ey-act').forEach((d) => { d.open = true; }); });
+  rec('Persistence', 'Entries survive reload', await pg.evaluate(() => document.querySelector('#eyAct32 [data-ey-path="activities.e32.map.r0.c0"]').value === 'Qualified workers' && document.querySelector('#eyAct35 [data-ey-radio="activities.e35.system"][value="both"]').checked && document.querySelector('#eyAct38 [data-ey-path="activities.e38.next"]').value === 'Raise training'));
+  await lang('ar'); await pg.evaluate(() => SIYBEyb.open('c6')); await pg.waitForTimeout(250);
+  rec('Arabic', 'Arabic title, RTL, no raw placeholders', await pg.evaluate(() => document.documentElement.dir === 'rtl' && /كيف أجعل استراتيجية النمو قابلة للتنفيذ/.test(document.querySelector('#eybRoot h2').textContent) && !/undefined|\[object|NaN/.test(document.getElementById('eybRoot').textContent)));
+  rec('Home', 'Summary page still a placeholder', await pg.evaluate(() => { SIYBEyb.open('sum'); return !!document.querySelector('.ey-placeholder'); }));
+  rec('Isolation', 'No page errors', errs.length === 0, errs.join(' | '));
+  await browser.close();
+  const bad = results.filter((x) => !x.p); results.forEach((x) => console.log((x.p ? 'PASS' : 'FAIL') + ' [' + x.a + '] ' + x.n + (x.p ? '' : ' — ' + x.note)));
+  console.log('PASSED ' + (results.length - bad.length) + ' FAILED ' + bad.length); process.exit(bad.length ? 1 : 0);
+})();
