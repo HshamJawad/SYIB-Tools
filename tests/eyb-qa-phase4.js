@@ -1,0 +1,34 @@
+/* EYB QA – Phase 4 (Chapter 4: functional initiatives; Exercises 18–22). Run: node tests/eyb-qa-phase4.js */
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const URL_ = process.env.SIYB_URL || 'http://localhost:8123/index.html'; const KEY = 'siyb.eyb.v1';
+const results = []; const rec = (a, n, p, note) => results.push({ a, n, p: !!p, note: note || '' });
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const pg = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); const errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error' && !/403|proxy|ERR_/.test(m.text())) errs.push(m.text()); });
+  await pg.goto(URL_); await pg.waitForTimeout(1200); await pg.evaluate((k) => localStorage.removeItem(k), KEY);
+  const sw = read('service-worker.js'); const reg = read('src/modules/registry.js');
+  rec('Packaging', 'Phase 4 scripts registered and cached; version 0.58.0', ['eyb-content-p4', 'eyb-activities-p4'].every((f) => sw.includes('"./src/modules/' + f + '.js"') && reg.includes('src/modules/' + f + '.js')) && /v0\.58\.0/.test(sw));
+  await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb && document.querySelector('#eybRoot'));
+  const lang = async (l) => { const c = await pg.evaluate(() => document.documentElement.lang); if ((c === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(600); } };
+  await lang('en'); await pg.evaluate(() => SIYBEyb.open('c4')); await pg.waitForTimeout(250);
+  rec('Chapter 4', 'Subsections 4.1–4.3, exercises 18–22 and a summary', await pg.evaluate(() => { const h = [...document.querySelectorAll('.ey-h2')].map((e) => e.textContent.trim().slice(0, 3)); return ['4.1', '4.2', '4.3'].every((x) => h.includes(x)) && [...document.querySelectorAll('details.ey-act')].map((d) => d.dataset.n).join() === '18,19,20,21,22' && !!document.querySelector('.ey-summary'); }));
+  await pg.click('#eyAct18 summary');
+  rec('Exercise 18', 'Template starts with 6 rows (plus total row)', await pg.evaluate(() => document.querySelectorAll('#eyAct18 tbody tr:not(.ey-sumrow)').length === 6));
+  await pg.fill('#eyAct18 [data-ey-path="activities.e18.mkt.r0.c1"]', 'Launch brand'); await pg.waitForTimeout(600);
+  rec('Exercise 18', 'Entry stored as user text', await pg.evaluate((k) => JSON.parse(localStorage.getItem(k)).activities.e18.mkt.r0.c1 === 'Launch brand' && document.querySelector('#eyAct18 textarea').hasAttribute('data-user-text'), KEY));
+  await pg.click('#eyAct18 [data-act="eyx-addrow"]');
+  rec('Exercise 18', 'Add-row grows the grid', await pg.evaluate(() => { document.querySelector('#eyAct18').open = true; return document.querySelectorAll('#eyAct18 tbody tr:not(.ey-sumrow)').length === 7; }));
+  await pg.click('#eyAct21 summary'); await pg.fill('#eyAct21 [data-ey-path="activities.e21.gap.r0.c0"]', 'Sales manager'); await pg.waitForTimeout(600);
+  rec('Exercise 21', 'Skills gap entry stored', await pg.evaluate((k) => JSON.parse(localStorage.getItem(k)).activities.e21.gap.r0.c0 === 'Sales manager', KEY));
+  await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb); await pg.evaluate(() => SIYBEyb.open('c4')); await pg.waitForTimeout(250); await pg.evaluate(() => { document.querySelectorAll('details.ey-act').forEach((d) => { d.open = true; }); });
+  rec('Persistence', 'Entries survive reload', await pg.evaluate(() => document.querySelector('#eyAct18 [data-ey-path="activities.e18.mkt.r0.c1"]').value === 'Launch brand' && document.querySelector('#eyAct21 [data-ey-path="activities.e21.gap.r0.c0"]').value === 'Sales manager'));
+  await lang('ar'); await pg.evaluate(() => SIYBEyb.open('c4')); await pg.waitForTimeout(250);
+  rec('Arabic', 'Arabic title, RTL, no raw placeholders', await pg.evaluate(() => document.documentElement.dir === 'rtl' && /المبادرات الوظيفية الداعمة للنمو/.test(document.querySelector('#eybRoot h2').textContent) && !/undefined|\[object|NaN/.test(document.getElementById('eybRoot').textContent)));
+  rec('Home', 'Chapter 5 still a placeholder', await pg.evaluate(() => { SIYBEyb.open('c5'); return !!document.querySelector('.ey-placeholder'); }));
+  rec('Isolation', 'No page errors', errs.length === 0, errs.join(' | '));
+  await browser.close();
+  const bad = results.filter((x) => !x.p); results.forEach((x) => console.log((x.p ? 'PASS' : 'FAIL') + ' [' + x.a + '] ' + x.n + (x.p ? '' : ' — ' + x.note)));
+  console.log('PASSED ' + (results.length - bad.length) + ' FAILED ' + bad.length); process.exit(bad.length ? 1 : 0);
+})();

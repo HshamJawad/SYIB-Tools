@@ -32,3 +32,6 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 ## Phase 3 notes (v0.57.0)
 - Chapter 3 content (`eyb-content-p3.js`): planned vs unplanned growth, four growth directions (Ansoff) with pros/cons, three thrusts (cost, differentiation, focus) with pros/cons, direction × thrust matrix with examples and the MJI matrix.
 - Exercises 16 (3×4 growth strategy matrix, new `mat` widget) and 17 (shortlist of candidate strategies, feeds Chapter 5).
+
+## Phase 4 notes
+- Chapter 4 (functional initiatives: marketing 4.1, operations 4.2, HRM 4.3) as condensed summary; Exercises 18–22 (initiative templates for marketing/operations/HRM, skills gap, delegation). Budget totals are display-only. Version 0.58.0.
