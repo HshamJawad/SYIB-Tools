@@ -170,6 +170,31 @@
       const n = root.querySelector(`[data-ey-ratio-note="${k}"]`); if (n) n.textContent = o.textContent ? note : '';
     });
   }
+  function wAppr(w) {
+    const f = (k, lab) => `<tr><th scope="row"><label for="eyf-${w.base}-${k}">${esc(T(lab))}</label></th><td><input type="text" inputmode="decimal" class="ey-input" translate="no" data-user-text data-ey-num data-ey-path="${w.base}.${k}" id="eyf-${w.base}-${k}" value="${esc(val(w.base + '.' + k))}"></td></tr>`;
+    const yrs = [1, 2, 3, 4, 5].map((i) => f('cf' + i, B2('صافي التدفق النقدي السنوي، السنة ' + i, 'Net annual cash flow, year ' + i))).join('');
+    return `<div class="ey-scroll"><table class="ey-tbl ey-tbl-kv"><caption>${esc(T(w.cap))}</caption><tbody>${f('inv', B2('الاستثمار الأولي', 'Original investment'))}${f('rate', B2('كلفة رأس المال % (سنوياً)', 'Cost of capital % per year'))}${yrs}</tbody></table></div>
+      <div class="ey-scroll"><table class="ey-tbl ey-tbl-kv" aria-live="polite"><caption>${X('النتائج (تُحسب تلقائياً ولا تُحفظ)', 'Results (calculated automatically, not saved)')}</caption><tbody><tr><th scope="row">${X('فترة الاسترداد (سنوات)', 'Payback period (years)')}</th><td><output data-ey-appr="pb" data-base="${w.base}"></output></td></tr><tr><th scope="row">${X('صافي القيمة الحالية NPV', 'Net present value (NPV)')}</th><td><output data-ey-appr="npv" data-base="${w.base}"></output></td></tr><tr><th scope="row">${X('القراءة', 'Reading')}</th><td><span data-ey-appr="note" data-base="${w.base}"></span></td></tr></tbody></table></div>`;
+  }
+  function calcAppr() {
+    const seen = new Set();
+    root.querySelectorAll('[data-ey-appr="pb"]').forEach((o) => {
+      const b = o.dataset.base; if (seen.has(b)) return; seen.add(b);
+      const g = (k) => num(store.get(b + '.' + k, '')); const inv = g('inv'); const r = g('rate') / 100;
+      const cf = [1, 2, 3, 4, 5].map((i) => g('cf' + i));
+      const q = (k) => root.querySelector(`[data-ey-appr="${k}"][data-base="${b}"]`);
+      const any = inv || cf.some((x) => x);
+      let pb = ''; let npv = ''; let note = '';
+      if (any && inv > 0) {
+        let cum = 0; let hit = false;
+        for (let i = 0; i < 5; i++) { if (cum + cf[i] >= inv && cf[i] > 0) { pb = fmt(i + (inv - cum) / cf[i]); hit = true; break; } cum += cf[i]; }
+        if (!hit) pb = X('لا يُسترد خلال 5 سنوات', 'Not recovered within 5 years');
+        const v = cf.reduce((s, c, i) => s + c / Math.pow(1 + r, i + 1), 0) - inv; npv = fmt(v);
+        note = v > 0 ? X('NPV موجب: الاستثمار يغطي كلفة رأس المال، ويُنفَّذ إن كانت التقديرات واقعية.', 'Positive NPV: covers the cost of capital; implement if the estimates are realistic.') : (v < 0 ? X('NPV سالب: لا تنفّذ الاستثمار بهذه الأرقام.', 'Negative NPV: do not implement the investment on these figures.') : X('NPV صفر: يغطي الكلفة بالكاد، فراجع الافتراضات بحذر.', 'Zero NPV: barely covers the cost; check your assumptions carefully.'));
+      }
+      o.textContent = pb; q('npv').textContent = npv; q('note').textContent = note;
+    });
+  }
   function wSw(w) {
     const rows = w.groups.map((g) => `<tr class="ey-grouprow"><th scope="colgroup" colspan="4">${esc(T(g.h))}</th></tr>` + g.items.map((it, i) => { const path = `${w.base}.${g.k}${i}`; return `<tr><th scope="row">${esc(T(it))}</th>${[['up', X('أعلى من المتوسط', 'Above average')], ['avg', X('متوسط', 'Average')], ['down', X('أقل من المتوسط', 'Below average')]].map((o) => `<td>${radio(path, o[0], o[1], 'eyr-' + path)}</td>`).join('')}</tr>`; }).join('')).join('');
     return `<div class="ey-scroll"><table class="ey-tbl ey-grid"><caption>${esc(T(w.cap))}</caption><thead><tr><th scope="col">${X('المجال', 'Area')}</th><th scope="col">+</th><th scope="col">0</th><th scope="col">−</th></tr></thead><tbody>${rows}</tbody></table></div><p class="ey-small">${X('+ أعلى من متوسط منافسيك (كفاءة جوهرية محتملة)، 0 متوسط، − أقل من المتوسط.', '+ above the average of your competitors (possible core competency), 0 average, − below average.')}</p>`;
@@ -210,6 +235,7 @@
       if (w.w === 'ans') return `<details class="ey-ans"><summary>${X('إظهار المثال', 'Show the example')}</summary><p>${esc(T(w.x))}</p></details>`;
       if (w.w === 'grid') return wGrid(w);
       if (w.w === 'ratios') return wRatios(w);
+      if (w.w === 'appr') return wAppr(w);
       if (w.w === 'sw') return wSw(w);
       if (w.w === 'pos') return wPos(w);
       if (w.w === 'mat') return wMat(w);
@@ -218,7 +244,7 @@
   }
   function calc() {
     if (!root) return;
-    calcRatios(); calcPos();
+    calcRatios(); calcPos(); calcAppr();
     root.querySelectorAll('table.ey-grid').forEach((t) => {
       t.querySelectorAll('[data-ey-gsum]').forEach((o) => { const i = o.dataset.eyGsum; let sum = 0; t.querySelectorAll(`tbody tr:not(.ey-sumrow) td:nth-child(${Number(i) + 1}) [data-ey-num]`).forEach((f) => { sum += num(f.value); }); o.textContent = sum ? fmt(sum) : ''; });
     });
