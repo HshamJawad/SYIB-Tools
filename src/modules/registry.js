@@ -104,7 +104,7 @@
     modes: ['eyb'],
     external: {
       global: 'SIYBEyb', rootSelector: '#eybRoot', bodyClass: 'mode-eyb', badge: 'EYB', defaultSection: 'home',
-      scripts: ['src/modules/eyb-store.js', 'src/modules/eyb-data.js', 'src/modules/eyb-content-p1.js', 'src/modules/eyb-content-p2.js', 'src/modules/eyb-content-p3.js', 'src/modules/eyb-activities-p1.js', 'src/modules/eyb-activities-p2.js', 'src/modules/eyb-activities-p3.js', 'src/modules/eyb.js']
+      scripts: ['src/modules/eyb-store.js', 'src/modules/eyb-data.js', 'src/modules/eyb-content-p1.js', 'src/modules/eyb-content-p2.js', 'src/modules/eyb-content-p3.js', 'src/modules/eyb-content-p4.js', 'src/modules/eyb-activities-p1.js', 'src/modules/eyb-activities-p2.js', 'src/modules/eyb-activities-p3.js', 'src/modules/eyb-activities-p4.js', 'src/modules/eyb.js']
     }
   });
 
