@@ -227,3 +227,9 @@
 }
 .ey-grouprow th{background:#e8f4fa;text-align:start}
 .ey-h4{font-size:1rem;margin:14px 0 6px;color:#1a6d94}
+
+.ey-bpv{white-space:pre-wrap;overflow-wrap:anywhere}
+.ey-bph4{margin:.8rem 0 .2rem;font-size:1rem}
+.ey-bptxt{margin:0 0 .6rem}
+.ey-bptbl th,.ey-bptbl td{text-align:start;vertical-align:top}
+@media print{.ey-bpcover{border:0;padding:0}.ey-bptbl{font-size:8.5pt}}

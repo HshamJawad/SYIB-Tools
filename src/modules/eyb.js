@@ -273,9 +273,40 @@
 
   const pager = (p, n, ar) => `<div class="ey-pager">${p ? `<button type="button" class="ey-btn" data-act="eyx-go" data-id="${p.id}">${ar ? '→ ' : '← '}${esc(T(p.title))}</button>` : '<span></span>'}${n ? `<button type="button" class="ey-btn primary" data-act="eyx-go" data-id="${n.id}">${esc(T(n.title))} ${ar ? '←' : '→'}</button>` : '<span></span>'}</div>`;
 
+  /* ---- Phase 7: compiled growth strategy summary (read-only, built from what the learner entered) ---- */
+  const findW = (n, key, v) => { const a = ACTS()[n]; return a ? a.parts.find((w) => w[key] === v) : null; };
+  const stat = (v) => `<span class="ey-bpv" translate="no" data-user-text>${esc(v)}</span>`;
+  const sumArea = (n, path) => { const v = val(path); const w = findW(n, 'path', path); return v ? `<h4 class="ey-bph4">${esc(T(w.label))}</h4><p class="ey-bptxt">${stat(v)}</p>` : ''; };
+  const sumGrid = (n, base) => {
+    const w = findW(n, 'base', base); if (!w) return '';
+    const cnt = Math.min(w.max, Math.max(w.rows, Number(store.get(base + '.n', 0)) || 0)); const rows = [];
+    for (let r = 0; r < cnt; r++) { const cells = w.cols.map((c, i) => val(`${base}.r${r}.c${i}`)); if (cells.some((x) => x.trim())) rows.push(cells); }
+    if (!rows.length) return '';
+    return `<div class="ey-scroll"><table class="ey-tbl ey-bptbl"><caption>${esc(T(w.cap))}</caption><thead><tr>${w.cols.map((c) => `<th scope="col">${esc(T(c.h))}</th>`).join('')}</tr></thead><tbody>${rows.map((cs) => `<tr>${cs.map((x) => `<td>${stat(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  };
+  const sumRadio = (n, path) => { const w = findW(n, 'path', path); const v = val(path); if (!w || !v) return ''; const o = (w.opts || []).find((x) => x[0] === v); return o ? `<h4 class="ey-bph4">${esc(T(w.label))}</h4><p class="ey-bptxt"><strong>${esc(T(o[1]))}</strong></p>` : ''; };
+  function renderSummaryDoc() {
+    const sec = (no, title, body) => (body ? `<section class="ey-bpsec"><h3 class="ey-bph"><bdi>${no}.</bdi> ${esc(T(title))}</h3>${body}</section>` : '');
+    const obj = sumGrid(31, 'activities.e31.obj') || sumGrid(33, 'activities.e33.m') || sumGrid(3, 'activities.e3.meas');
+    const init = [1, 2, 3].map((i) => sumGrid(23, 'activities.e23.s' + i)).join('') || (sumGrid(18, 'activities.e18.mkt') + sumGrid(19, 'activities.e19.ops') + sumGrid(20, 'activities.e20.hrm'));
+    const parts = [
+      sec(1, D.B('رؤية المشروع', 'Business vision'), ['vision', 'purpose', 'values', 'goal'].map((k) => sumArea(1, 'activities.e1.' + k)).join('')),
+      sec(2, D.B('الأهداف الاستراتيجية والمقاييس والمستهدفات', 'Strategic objectives, measures and targets'), obj),
+      sec(3, D.B('استراتيجية النمو المختارة', 'Selected growth strategy'), sumGrid(17, 'activities.e17.short') + sumArea(30, 'activities.e30.choice')),
+      sec(4, D.B('المبادرات وخطة العمل', 'Initiatives and action plan'), init),
+      sec(5, D.B('خريطة الاستراتيجية ونظام المتابعة', 'Strategy map and control system'), sumGrid(32, 'activities.e32.map') + sumGrid(34, 'activities.e34.seq') + sumRadio(35, 'activities.e35.system') + sumGrid(35, 'activities.e35.thr') + sumGrid(36, 'activities.e36.card') + sumArea(37, 'activities.e37.when') + sumGrid(37, 'activities.e37.fb'))
+    ].join('');
+    const empty = parts.trim() ? '' : `<p class="ey-bptxt">${X('لم تُدخل بيانات بعد في التمارين. أكمل التمارين ثم عد إلى هذه الصفحة.', 'You have not entered anything in the exercises yet. Complete the exercises, then come back to this page.')}</p>`;
+    return `<div class="ey-bpf">
+      <div class="ey-actions ey-noprint"><button type="button" class="ey-btn primary" data-act="eyx-print">🖨 ${X('طباعة / حفظ بصيغة PDF', 'Print / Save as PDF')}</button></div>
+      <p class="ey-small ey-noprint">${X('تجمع هذه الصفحة ما أدخلته في تمارين الفصول 1 إلى 6 في ملخص واحد للقراءة والطباعة؛ للتعديل ارجع إلى التمارين نفسها. للحفظ بصيغة PDF اختر «حفظ بصيغة PDF» في نافذة الطباعة. تبقى بياناتك على هذا الجهاز.', 'This page gathers what you entered in the exercises of Chapters 1 to 6 into one summary for reading and printing; to change anything go back to the exercises themselves. To save as PDF choose "Save as PDF" in the print dialog. Your data stays on this device.')}</p>
+      <header class="ey-bpcover"><h2>${X('ملخص استراتيجية النمو', 'Growth strategy summary')}</h2>
+      <p class="ey-small">${X('أُعدّ بواسطة أدوات ورش SIYB الرقمية — وسّع عملك (EYB). المنهجية: منظمة العمل الدولية (ترجمة عربية أولية غير رسمية).', 'Prepared with the SIYB Digital Workshop Tools — Expand Your Business (EYB). Methodology: International Labour Organization (unofficial preliminary Arabic).')}</p></header>${parts}${empty}</div>`;
+  }
   function renderSection(id) {
     const s = byId(id); const ar = lang() === 'ar';
     const i = NAV.findIndex((x) => x.id === id); const p = NAV[i - 1], n = NAV[i + 1];
+    if (id === 'sum') return `<div class="ey-actions ey-noprint"><button type="button" class="ey-btn" data-act="eyx-go" data-id="home">${ar ? '→' : '←'} ${X('العودة إلى اللوحة', 'Back to overview')}</button></div><section class="ey-panel"><div class="ey-panel-head"><h2>${esc(secName(s))}</h2>${pill(s)}</div>${renderSummaryDoc()}</section>${pager(p, n, ar)}`;
     const c = s.ready ? CONTENT()[id] : null;
     const body = c ? `<div class="ey-content">${c.blocks.map(renderBlock).join('')}</div>`
       : `<p class="ey-cov"><strong>${X('محتويات الدليل (حسب الفهرس): ', 'Manual contents (per its table of contents): ')}</strong></p><ul class="ey-topics">${s.topics.map((t) => `<li>${esc(T(t))}</li>`).join('')}</ul><div class="ey-placeholder">${X('المحتوى التعليمي والأنشطة لم تُضَف بعد؛ تُنفَّذ في المرحلة ' + s.phase + ' بعد مراجعتك.', 'The learning content and activities have not been added yet; they arrive in phase ' + s.phase + ' after your review.')}</div>`;
@@ -309,6 +340,7 @@
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
       if (b.dataset.act === 'eyx-go') open(b.dataset.id);
+      else if (b.dataset.act === 'eyx-print') window.print();
       else if (b.dataset.act === 'eyx-export') doExport();
       else if (b.dataset.act === 'eyx-import') pickBackup();
       else if (b.dataset.act === 'eyx-erase') doErase();
