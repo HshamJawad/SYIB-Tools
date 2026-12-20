@@ -35,3 +35,6 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 
 ## Phase 4 notes
 - Chapter 4 (functional initiatives: marketing 4.1, operations 4.2, HRM 4.3) as condensed summary; Exercises 18–22 (initiative templates for marketing/operations/HRM, skills gap, delegation). Budget totals are display-only. Version 0.58.0.
+
+## Phase 5 notes
+- Chapter 5 (selecting the growth strategy: consolidate, technical appraisal, financial appraisal, compare) as condensed summary; Exercises 23–31. New widget `appr` (payback period + NPV, inputs stored, results display-only). Fit/risk scores are radios with digit-free values (one…five). Version 0.59.0.
