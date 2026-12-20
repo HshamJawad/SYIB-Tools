@@ -9,7 +9,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error' && !/403|proxy|ERR_/.test(m.text())) errs.push(m.text()); });
   await pg.goto(URL_); await pg.waitForTimeout(1200); await pg.evaluate((k) => localStorage.removeItem(k), KEY);
   const sw = read('service-worker.js'); const reg = read('src/modules/registry.js');
-  rec('Packaging', 'Phase 2 scripts registered and cached; version 0.59.0', ['eyb-content-p2', 'eyb-activities-p2'].every((f) => sw.includes('"./src/modules/' + f + '.js"') && reg.includes('src/modules/' + f + '.js')) && /v0\.59\.0/.test(sw));
+  rec('Packaging', 'Phase 2 scripts registered and cached; version 0.60.0', ['eyb-content-p2', 'eyb-activities-p2'].every((f) => sw.includes('"./src/modules/' + f + '.js"') && reg.includes('src/modules/' + f + '.js')) && /v0\.60\.0/.test(sw));
   await pg.evaluate(() => document.querySelector('[data-tool-head="eyb"]').click()); await pg.waitForFunction(() => window.SIYBEyb && document.querySelector('#eybRoot'));
   const lang = async (l) => { const c = await pg.evaluate(() => document.documentElement.lang); if ((c === 'en') !== (l === 'en')) { await pg.evaluate(() => document.querySelector('#languageToggle').click()); await pg.waitForTimeout(600); } };
   await lang('en'); await pg.evaluate(() => SIYBEyb.open('c2')); await pg.waitForTimeout(250);

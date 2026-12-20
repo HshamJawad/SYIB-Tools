@@ -38,3 +38,6 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 
 ## Phase 5 notes
 - Chapter 5 (selecting the growth strategy: consolidate, technical appraisal, financial appraisal, compare) as condensed summary; Exercises 23–31. New widget `appr` (payback period + NPV, inputs stored, results display-only). Fit/risk scores are radios with digit-free values (one…five). Version 0.59.0.
+
+## Phase 6 notes
+- Chapter 6 (6.1 strategy map; 6.2 strategy control system: traffic-light and IT-based systems, performance measurement card, monitoring, evaluation) as condensed summary; Exercises 32–38 (text-based cause-effect map, measures/targets review, initiative sequence, control system + thresholds, measurement cards, evaluation plan, lessons). No new widgets. Version 0.60.0. Only the summary page (Phase 7) remains a placeholder.

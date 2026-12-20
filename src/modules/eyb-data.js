@@ -4,7 +4,7 @@
    (see Help for the source and copyright position and docs/EYB-MODULE-PLAN.md). */
 window.SIYB_EYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const READY_PHASE = 5;
+  const READY_PHASE = 6;
   const S = (id, no, n, icon, phase, title, topics, acts) => ({ id, no, n, icon, phase, ready: phase <= READY_PHASE, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, B('عن برنامج EYB', 'About the EYB programme'),
@@ -20,7 +20,7 @@ window.SIYB_EYB_DATA = (() => {
     S('c5', '5', 5, '★', 5, B('اختيار استراتيجية النمو المناسبة', 'Selecting the right growth strategy'),
       [B('5.1 لماذا نختار الاستراتيجية المناسبة؟', '5.1 Why select the right growth strategy?'), B('5.2 كيف نختارها؟', '5.2 How to select it')], [23, 31]),
     S('c6', '6', 6, '➜', 6, B('كيف أجعل استراتيجية النمو قابلة للتنفيذ؟', 'How can I make my growth strategy actionable?'),
-      [B('6.1 ارسم خريطة الاستراتيجية', '6.1 Draw a strategy map'), B('6.2 أنشئ نظام متابعة الاستراتيجية', '6.2 Set up a strategy control system')]),
+      [B('6.1 ارسم خريطة الاستراتيجية', '6.1 Draw a strategy map'), B('6.2 أنشئ نظام متابعة الاستراتيجية', '6.2 Set up a strategy control system')], [32, 38]),
     S('sum', '', 7, '⎙', 7, B('ملخص استراتيجية النمو (طباعة / PDF)', 'Growth strategy summary (print / PDF)'),
       [B('رؤيتك وأهدافك ومقاييسك ومستهدفاتك في صفحة واحدة', 'Your vision, objectives, measures and targets in one place'), B('طباعة أو حفظ بصيغة PDF', 'Print or save as PDF')], null)
   ];
