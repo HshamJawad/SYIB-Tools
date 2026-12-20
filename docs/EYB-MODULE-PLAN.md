@@ -28,3 +28,7 @@ Module id `eyb`, sidebar order 8 (last module, immediately before Help). Own sto
 - Chapter 2 content (`eyb-content-p2.js`) and Exercises 5–15 (`eyb-activities-p2.js`); new widgets in `eyb.js`: `ratios` (five financial ratios, display-only, never stored), `sw` (35-area strengths/weaknesses checklist, radios up/avg/down), `pos` (attractiveness × ability matrix with computed direction), plus `h4` block.
 - Matrix reading (3×3 → invest/grow, selective, harvest/divest) is a documented simplification of the manual's nine-cell figure.
 - The manual's Table 17 (consolidated goals) is Exercise 15; Chapter 1 Exercises 1–4 stay as drafts.
+
+## Phase 3 notes (v0.57.0)
+- Chapter 3 content (`eyb-content-p3.js`): planned vs unplanned growth, four growth directions (Ansoff) with pros/cons, three thrusts (cost, differentiation, focus) with pros/cons, direction × thrust matrix with examples and the MJI matrix.
+- Exercises 16 (3×4 growth strategy matrix, new `mat` widget) and 17 (shortlist of candidate strategies, feeds Chapter 5).
