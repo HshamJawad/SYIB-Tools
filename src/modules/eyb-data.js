@@ -4,7 +4,7 @@
    (see Help for the source and copyright position and docs/EYB-MODULE-PLAN.md). */
 window.SIYB_EYB_DATA = (() => {
   const B = (ar, en) => ({ ar, en });
-  const READY_PHASE = 2;
+  const READY_PHASE = 3;
   const S = (id, no, n, icon, phase, title, topics, acts) => ({ id, no, n, icon, phase, ready: phase <= READY_PHASE, title, topics, acts });
   const SECTIONS = [
     S('intro', '', 0, '◇', 1, B('عن برنامج EYB', 'About the EYB programme'),
@@ -14,7 +14,7 @@ window.SIYB_EYB_DATA = (() => {
     S('c2', '2', 2, '▤', 2, B('ما إمكانات نمو مشروعي؟', 'What is the growth potential of my business?'),
       [B('2.1 عوامل النجاح الرئيسية في قطاعك', '2.1 Key success factors of your industry'), B('2.2 الكفاءات الجوهرية لمشروعك', '2.2 Core competencies of your business'), B('2.3 الميزة التنافسية لمشروعك', '2.3 Competitive advantage of your business')], [5, 15]),
     S('c3', '3', 3, '◈', 3, B('كيف أنمّي مشروعي؟', 'How can I grow my business?'),
-      [B('3.1 طيف استراتيجيات النمو', '3.1 The spectrum of growth strategies')]),
+      [B('3.1 طيف استراتيجيات النمو', '3.1 The spectrum of growth strategies')], [16, 17]),
     S('c4', '4', 4, '◉', 4, B('المبادرات الوظيفية الداعمة للنمو', 'Functional initiatives that support growth'),
       [B('4.1 التسويق', '4.1 Marketing'), B('4.2 العمليات الاستراتيجية', '4.2 Strategic operations'), B('4.3 إدارة الموارد البشرية', '4.3 Human resources management')]),
     S('c5', '5', 5, '★', 5, B('اختيار استراتيجية النمو المناسبة', 'Selecting the right growth strategy'),

@@ -191,6 +191,13 @@
     });
   }
 
+
+  function wMat(w) {
+    const head = `<th scope="col"></th>` + w.cols.map((c) => `<th scope="col">${esc(T(c))}</th>`).join('');
+    const body = w.rows.map((r, i) => `<tr><th scope="row">${esc(T(r))}</th>${w.cols.map((c, j) => `<td>${cellInput(`${w.base}.r${i}.c${j}`, 'area', T(r) + ' / ' + T(c))}</td>`).join('')}</tr>`).join('');
+    return `<div class="ey-scroll"><table class="ey-tbl ey-grid ey-mat"><caption>${esc(T(w.cap))}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
   function renderParts(a) {
     return a.parts.map((w) => {
       if (w.w === 'p') return `<p>${esc(T(w.x))}</p>`;
@@ -205,6 +212,7 @@
       if (w.w === 'ratios') return wRatios(w);
       if (w.w === 'sw') return wSw(w);
       if (w.w === 'pos') return wPos(w);
+      if (w.w === 'mat') return wMat(w);
       return '';
     }).join('');
   }
